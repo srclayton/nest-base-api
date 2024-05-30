@@ -1,0 +1,36 @@
+import { NestFactory } from '@nestjs/core';
+import {
+  FastifyAdapter,
+  NestFastifyApplication,
+} from '@nestjs/platform-fastify';
+import { AppModule } from './app.module';
+import { LoggingInterceptor } from './common/interceptors/logging/logging.interceptor';
+import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+import { TypeOrmExceptionsFilter } from './common/filters/type-orm-exceptions/type-orm-exceptions.filter';
+import { ZodExceptionsFilter } from './common/filters/zod-exceptions/zod-exceptions.filter';
+import { fastifyCookie } from '@fastify/cookie';
+
+async function bootstrap() {
+  const app = await NestFactory.create<NestFastifyApplication>(
+    AppModule,
+    new FastifyAdapter({
+      // logger: true,
+    }),
+    {
+      logger: ['error', 'warn', 'log'],
+    },
+  );
+  app.useGlobalInterceptors(new LoggingInterceptor());
+  app.useGlobalFilters(new TypeOrmExceptionsFilter());
+  app.useGlobalFilters(new ZodExceptionsFilter());
+  const swaggerConfig = new DocumentBuilder()
+    .setTitle('NestJS API')
+    .setDescription('API Documentation')
+    .build();
+  const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
+  SwaggerModule.setup('api', app, swaggerDocument);
+
+  app.register(fastifyCookie);
+  await app.listen(process.env.PORT || 8080);
+}
+bootstrap();
