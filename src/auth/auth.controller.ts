@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  ForbiddenException,
   HttpStatus,
   NotFoundException,
   Post,
@@ -12,16 +13,20 @@ import {
 import { AuthService } from './auth.service';
 import { SignInAuthDto } from './dto/sign-in-auth.dto';
 import { z } from 'zod';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiCookieAuth, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { AuthGuard } from './auth.guard';
 
 @Controller('auth')
 @ApiTags('auth')
+@ApiResponse({ status: 500, description: 'Internal server error' })
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post('login')
+  @ApiResponse({ status: 200, description: 'Login successful' })
+  @ApiResponse({ status: 403, description: 'Invalid credentials' })
+  @ApiResponse({ status: 404, description: 'User not found' })
   async login(@Body() signInAuthDto: SignInAuthDto, @Res() res: FastifyReply) {
     const signInAuthSchema = z.object({
       username: z.string().min(4).max(50),
@@ -38,7 +43,7 @@ export class AuthController {
     );
 
     if (!isUserAndPasswordValid)
-      throw new UnauthorizedException('Invalid credentials');
+      throw new ForbiddenException('Invalid credentials');
 
     const payload = { sub: user.id };
 
@@ -49,14 +54,22 @@ export class AuthController {
   }
 
   @UseGuards(AuthGuard)
+  @ApiCookieAuth()
   @Post('logout')
+  @ApiResponse({ status: 200, description: 'Logout successful' })
+  @ApiResponse({ status: 401, description: 'No token provide' })
+  @ApiResponse({ status: 403, description: 'Invalid token' })
   async logout(@Res() res: FastifyReply) {
     this.authService.clearTokensInCookie(res);
     return res.status(HttpStatus.OK).send();
   }
 
   @UseGuards(AuthGuard)
+  @ApiCookieAuth()
   @Post('refreshToken')
+  @ApiResponse({ status: 200, description: 'Refresh token successful' })
+  @ApiResponse({ status: 401, description: 'No token provide' })
+  @ApiResponse({ status: 403, description: 'Invalid token' })
   async refreshToken(@Req() req: FastifyRequest, @Res() res: FastifyReply) {
     const refreshToken = await this.authService.getRefreshTokenFromCookie(req);
     if (!refreshToken) throw new UnauthorizedException('No token provided');
@@ -71,7 +84,11 @@ export class AuthController {
   }
 
   @UseGuards(AuthGuard)
+  @ApiCookieAuth()
   @Post('whoIAm')
+  @ApiResponse({ status: 200, description: 'Who I am successful' })
+  @ApiResponse({ status: 401, description: 'No token provide' })
+  @ApiResponse({ status: 403, description: 'Invalid token' })
   async whoIAm(@Res() res: FastifyReply) {
     return res.status(HttpStatus.OK).send({
       statusCode: HttpStatus.OK,
