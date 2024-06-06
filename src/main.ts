@@ -9,6 +9,7 @@ import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { TypeOrmExceptionsFilter } from './common/filters/type-orm-exceptions/type-orm-exceptions.filter';
 import { ZodExceptionsFilter } from './common/filters/zod-exceptions/zod-exceptions.filter';
 import { fastifyCookie } from '@fastify/cookie';
+import { JwtExceptionsFilter } from './common/filters/jwt-exceptions/jwt-exceptions.filter';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(
@@ -23,6 +24,7 @@ async function bootstrap() {
   app.useGlobalInterceptors(new LoggingInterceptor());
   app.useGlobalFilters(new TypeOrmExceptionsFilter());
   app.useGlobalFilters(new ZodExceptionsFilter());
+  app.useGlobalFilters(new JwtExceptionsFilter());
   const swaggerConfig = new DocumentBuilder()
     .setTitle('NestJS API')
     .setDescription('API Documentation')
