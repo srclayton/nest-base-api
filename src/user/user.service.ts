@@ -4,11 +4,9 @@ import { UpdateUserDto } from './dto/update-user.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from './entities/user.entity';
-import { z } from 'zod';
 import { AuthService } from 'src/auth/auth.service';
 @Injectable()
 export class UserService {
-  // private readonly authService: AuthService = new AuthService();
   constructor(
     @InjectRepository(User)
     private userRepository: Repository<User>,
@@ -16,22 +14,7 @@ export class UserService {
     private authService: AuthService,
   ) {}
   async create(createUserDto: CreateUserDto) {
-    const userSchema = z.object({
-      username: z.string().min(3).max(50),
-      name: z.string().min(3).max(100),
-      password: z.string().min(3).max(24),
-      email: z.string().email(),
-      role: z.string().nullable().optional(),
-    });
-    userSchema.parse(createUserDto);
-    const hashedPassword = await this.authService.hashPassword(
-      createUserDto.password,
-    );
-    const createUserDtoWithHashedPassword = {
-      ...createUserDto,
-      password: hashedPassword,
-    };
-    const user = this.userRepository.create(createUserDtoWithHashedPassword);
+    const user = this.userRepository.create(createUserDto);
     if (await this.userRepository.save(user))
       return { statusCode: HttpStatus.CREATED, id: user.id };
     return { statusCode: HttpStatus.INTERNAL_SERVER_ERROR };
@@ -43,6 +26,13 @@ export class UserService {
 
   findOne(id: number) {
     return `This action returns a #${id} user`;
+  }
+  async findExistingUser(user: string, email: string) {
+    return (await this.userRepository.count({
+      where: [{ username: user }, { email: email }],
+    })) > 0
+      ? true
+      : false;
   }
 
   findByColumn(column: string, value: string) {

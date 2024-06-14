@@ -1,5 +1,4 @@
 import {
-  Get,
   Post,
   Body,
   Patch,
@@ -7,32 +6,57 @@ import {
   Delete,
   UseGuards,
   Controller,
+  Inject,
+  forwardRef,
+  ConflictException,
+  InternalServerErrorException,
+  HttpStatus,
 } from '@nestjs/common';
 import { UserService } from './user.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
-import { ApiProduces, ApiTags } from '@nestjs/swagger';
+import { ApiTags } from '@nestjs/swagger';
 import { AuthGuard } from 'src/auth/auth.guard';
+import { z } from 'zod';
+import { AuthService } from 'src/auth/auth.service';
 @UseGuards(AuthGuard)
 @Controller('user')
 @ApiTags('user')
 export class UserController {
-  constructor(private readonly userService: UserService) {}
+  constructor(
+    @Inject(forwardRef(() => AuthService))
+    private authService: AuthService,
+    private userService: UserService,
+  ) {}
 
   @Post()
-  @ApiProduces('application/json')
-  create(@Body() createUserDto: CreateUserDto) {
-    return this.userService.create(createUserDto);
-  }
-
-  @Get()
-  findAll() {
-    return this.userService.findAll();
-  }
-
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.userService.findOne(+id);
+  async create(@Body() createUserDto: CreateUserDto) {
+    const userSchema = z.object({
+      username: z.string().min(3).max(50).nullable().optional(),
+      name: z.string().min(3).max(100),
+      password: z.string().min(3).max(24),
+      email: z.string().email(),
+      role: z.string().max(5).nullable().optional(),
+    });
+    userSchema.parse(createUserDto);
+    const existingUser = await this.userService.findExistingUser(
+      createUserDto.username,
+      createUserDto.email,
+    );
+    if (existingUser) return new ConflictException('User already exists');
+    const hashedPassword = await this.authService.hashPassword(
+      createUserDto.password,
+    );
+    const createUserWithHashedPasswordDto = {
+      ...createUserDto,
+      password: hashedPassword,
+    };
+    const userId = await this.userService.create(
+      createUserWithHashedPasswordDto,
+    );
+    if (userId.statusCode !== HttpStatus.CREATED)
+      return new InternalServerErrorException('User not created');
+    return userId;
   }
 
   @Patch(':id')
