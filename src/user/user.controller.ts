@@ -11,14 +11,19 @@ import {
   ConflictException,
   InternalServerErrorException,
   HttpStatus,
+  Get,
+  NotFoundException,
+  Res,
 } from '@nestjs/common';
+
 import { UserService } from './user.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiParam, ApiTags } from '@nestjs/swagger';
 import { AuthGuard } from 'src/auth/auth.guard';
 import { z } from 'zod';
 import { AuthService } from 'src/auth/auth.service';
+import { FastifyReply } from 'fastify';
 @UseGuards(AuthGuard)
 @Controller('user')
 @ApiTags('user')
@@ -30,7 +35,7 @@ export class UserController {
   ) {}
 
   @Post()
-  async create(@Body() createUserDto: CreateUserDto) {
+  async create(@Body() createUserDto: CreateUserDto, @Res() res: FastifyReply) {
     const userSchema = z.object({
       username: z.string().min(3).max(50).nullable().optional(),
       name: z.string().min(3).max(100),
@@ -51,12 +56,31 @@ export class UserController {
       ...createUserDto,
       password: hashedPassword,
     };
-    const userId = await this.userService.create(
+    const response = await this.userService.create(
       createUserWithHashedPasswordDto,
     );
-    if (userId.statusCode !== HttpStatus.CREATED)
+    if (response.statusCode !== HttpStatus.CREATED)
       return new InternalServerErrorException('User not created');
-    return userId;
+    return res.status(HttpStatus.CREATED).send(response);
+  }
+
+  @Get(':id')
+  @ApiParam({
+    name: 'id',
+    description: 'UUID of the user',
+    example: '3daff1e0-faba-4a39-b937-dde0238b0962',
+  })
+  async findOne(@Param('id') id: string, @Res() res: FastifyReply) {
+    const findUserSchema = z.object({
+      id: z.string().uuid(),
+    });
+    findUserSchema.parse({ id });
+
+    const response = await this.userService.findOne(id);
+
+    if (response.statusCode === HttpStatus.NOT_FOUND)
+      throw new NotFoundException('User not found');
+    return res.status(HttpStatus.OK).send(response);
   }
 
   @Patch(':id')

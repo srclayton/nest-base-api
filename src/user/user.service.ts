@@ -24,8 +24,13 @@ export class UserService {
     return this.userRepository.find();
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} user`;
+  async findOne(id: string) {
+    const data = await this.userRepository.findOne({
+      select: ['username', 'name', 'email', 'role', 'isActive'],
+      where: { id },
+    });
+    if (!data) return { statusCode: HttpStatus.NOT_FOUND };
+    return { statusCode: HttpStatus.OK, data: data };
   }
   async findExistingUser(user: string, email: string) {
     return (await this.userRepository.count({

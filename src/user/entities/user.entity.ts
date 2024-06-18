@@ -1,4 +1,3 @@
-import { UUID } from 'crypto';
 import { Column, Entity, PrimaryGeneratedColumn, Unique } from 'typeorm';
 
 @Entity()
@@ -18,7 +17,7 @@ export class User {
   }
   @PrimaryGeneratedColumn('uuid')
   @Unique(['id'])
-  readonly id: UUID;
+  readonly id: string;
   //-------------------------------------------------------------------
 
   @Column({ unique: true, type: 'varchar', length: 50, nullable: false })
