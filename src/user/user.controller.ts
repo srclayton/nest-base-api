@@ -71,10 +71,7 @@ export class UserController {
     example: '3daff1e0-faba-4a39-b937-dde0238b0962',
   })
   async findOne(@Param('id') id: string, @Res() res: FastifyReply) {
-    const findUserSchema = z.object({
-      id: z.string().uuid(),
-    });
-    findUserSchema.parse({ id });
+    this.userService.isUuid(id);
 
     const response = await this.userService.findOne(id);
 
@@ -89,7 +86,24 @@ export class UserController {
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.userService.remove(+id);
+  @ApiParam({
+    name: 'id',
+    description: 'UUID of the user',
+    example: '3daff1e0-faba-4a39-b937-dde0238b0962',
+  })
+  async remove(@Param('id') id: string, @Res() res: FastifyReply) {
+    this.userService.isUuid(id);
+    const response = await this.userService.findByColumn('id', id, [
+      'isActive',
+    ]);
+    if (!response) throw new NotFoundException('User not found');
+    if (!response.isActive)
+      throw new ConflictException('User is already inactive');
+    const result = await this.userService.patch(id, 'isActive', 'false');
+    if (result.statusCode === HttpStatus.NOT_FOUND)
+      throw new NotFoundException('User not found');
+    return res
+      .status(HttpStatus.NO_CONTENT)
+      .send({ statusCode: HttpStatus.NO_CONTENT });
   }
 }
