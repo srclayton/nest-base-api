@@ -64,7 +64,8 @@ export class UserService {
       .set({ [column]: value })
       .where({ id })
       .execute();
-    if (user.affected === 0) return { statusCode: HttpStatus.NOT_FOUND };
+    if (user.affected === 0)
+      return { statusCode: HttpStatus.INTERNAL_SERVER_ERROR };
     return { statusCode: HttpStatus.OK };
   }
 

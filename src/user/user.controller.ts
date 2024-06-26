@@ -102,8 +102,8 @@ export class UserController {
       patchUserDto.property,
       patchUserDto.value,
     );
-    if (result.statusCode === HttpStatus.NOT_FOUND)
-      throw new BadRequestException('User not found');
+    if (result.statusCode === HttpStatus.INTERNAL_SERVER_ERROR)
+      throw new InternalServerErrorException('User not updated');
     return res.status(HttpStatus.OK).send();
   }
 
@@ -123,7 +123,7 @@ export class UserController {
       throw new ConflictException('User is already inactive');
     const result = await this.userService.patch(id, 'isActive', 'false');
     if (result.statusCode === HttpStatus.NOT_FOUND)
-      throw new NotFoundException('User not found');
+      throw new InternalServerErrorException('User not deleted');
     return res
       .status(HttpStatus.NO_CONTENT)
       .send({ statusCode: HttpStatus.NO_CONTENT });
