@@ -61,7 +61,7 @@ export class UserService {
     const user = await this.userRepository
       .createQueryBuilder()
       .update(User)
-      .set({ [column]: value })
+      .set({ [column]: value, updatedAt: new Date() })
       .where({ id })
       .execute();
     if (user.affected === 0)
@@ -69,8 +69,14 @@ export class UserService {
     return { statusCode: HttpStatus.OK };
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} user`;
+  async remove(id: string) {
+    const response = await this.userRepository.update(id, {
+      isActive: false,
+      deletedAt: new Date(),
+    });
+    if (response.affected === 0)
+      return { statusCode: HttpStatus.INTERNAL_SERVER_ERROR };
+    return { statusCode: HttpStatus.OK };
   }
 
   isUuid(id: string): boolean {

@@ -14,7 +14,6 @@ import {
   Get,
   NotFoundException,
   Res,
-  BadRequestException,
 } from '@nestjs/common';
 
 import { UserService } from './user.service';
@@ -121,8 +120,8 @@ export class UserController {
     if (!response) throw new NotFoundException('User not found');
     if (!response.isActive)
       throw new ConflictException('User is already inactive');
-    const result = await this.userService.patch(id, 'isActive', 'false');
-    if (result.statusCode === HttpStatus.NOT_FOUND)
+    const result = await this.userService.remove(id);
+    if (result.statusCode === HttpStatus.INTERNAL_SERVER_ERROR)
       throw new InternalServerErrorException('User not deleted');
     return res
       .status(HttpStatus.NO_CONTENT)
