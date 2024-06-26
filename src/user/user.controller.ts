@@ -14,16 +14,17 @@ import {
   Get,
   NotFoundException,
   Res,
+  BadRequestException,
 } from '@nestjs/common';
 
 import { UserService } from './user.service';
 import { CreateUserDto } from './dto/create-user.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
 import { ApiParam, ApiTags } from '@nestjs/swagger';
 import { AuthGuard } from 'src/auth/auth.guard';
 import { z } from 'zod';
 import { AuthService } from 'src/auth/auth.service';
 import { FastifyReply } from 'fastify';
+import { PatchUserDto } from './dto/patch-user.dto';
 @UseGuards(AuthGuard)
 @Controller('user')
 @ApiTags('user')
@@ -81,8 +82,29 @@ export class UserController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
-    return this.userService.update(+id, updateUserDto);
+  @ApiParam({
+    name: 'id',
+    description: 'UUID of the user',
+    example: '3daff1e0-faba-4a39-b937-dde0238b0962',
+  })
+  async update(
+    @Param('id') id: string,
+    @Body() patchUserDto: PatchUserDto,
+    @Res() res: FastifyReply,
+  ) {
+    this.userService.isUuid(id);
+    const response = await this.userService.findOne(id);
+    if (response.statusCode === HttpStatus.NOT_FOUND)
+      throw new NotFoundException('User not found');
+    this.userService.isValidePathUserDto(patchUserDto);
+    const result = await this.userService.patch(
+      id,
+      patchUserDto.property,
+      patchUserDto.value,
+    );
+    if (result.statusCode === HttpStatus.NOT_FOUND)
+      throw new BadRequestException('User not found');
+    return res.status(HttpStatus.OK).send();
   }
 
   @Delete(':id')

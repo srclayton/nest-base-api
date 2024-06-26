@@ -5,7 +5,8 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { FindOneOptions, Repository } from 'typeorm';
 import { User } from './entities/user.entity';
 import { AuthService } from 'src/auth/auth.service';
-import { z } from 'zod';
+import { ZodObject, z } from 'zod';
+import { PatchUserDto } from './dto/patch-user.dto';
 @Injectable()
 export class UserService {
   constructor(
@@ -74,5 +75,37 @@ export class UserService {
   isUuid(id: string): boolean {
     const idSchema = z.string().uuid();
     return idSchema.parse(id) && true;
+  }
+  isValidePathUserDto(patchUserDto: PatchUserDto): boolean {
+    const basePatchUserDtoSchema = z.object({
+      property: z.enum(['name', 'email', 'role']),
+      value: z
+        .string()
+        .min(3)
+        .max(
+          patchUserDto.property === 'role'
+            ? 5
+            : patchUserDto.property === 'name'
+              ? 100
+              : 50,
+        ),
+    });
+    let patchUserDtoSchema: ZodObject<any, any>;
+    switch (patchUserDto.property) {
+      case 'role':
+        patchUserDtoSchema = basePatchUserDtoSchema.extend({
+          value: z.enum(['user', 'admin']),
+        });
+        break;
+      case 'email':
+        patchUserDtoSchema = basePatchUserDtoSchema.extend({
+          value: z.string().email(),
+        });
+        break;
+      default:
+        patchUserDtoSchema = basePatchUserDtoSchema;
+    }
+
+    return patchUserDtoSchema.parse(patchUserDto) && true;
   }
 }
