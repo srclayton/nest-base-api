@@ -10,6 +10,7 @@ import { TypeOrmExceptionsFilter } from './common/filters/type-orm-exceptions/ty
 import { ZodExceptionsFilter } from './common/filters/zod-exceptions/zod-exceptions.filter';
 import { fastifyCookie } from '@fastify/cookie';
 import { JwtExceptionsFilter } from './common/filters/jwt-exceptions/jwt-exceptions.filter';
+import { NotFoundExceptionsFilter } from './common/filters/not-found-exceptions/not-found-exceptions.filter';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(
@@ -25,6 +26,7 @@ async function bootstrap() {
   app.useGlobalFilters(new TypeOrmExceptionsFilter());
   app.useGlobalFilters(new ZodExceptionsFilter());
   app.useGlobalFilters(new JwtExceptionsFilter());
+  app.useGlobalFilters(new NotFoundExceptionsFilter());
   const swaggerConfig = new DocumentBuilder()
     .setTitle('NestJS API')
     .setDescription('API Documentation')

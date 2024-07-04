@@ -48,7 +48,7 @@ export class UserController {
       createUserDto.username,
       createUserDto.email,
     );
-    if (existingUser) return new ConflictException('User already exists');
+    if (existingUser) throw new ConflictException('User already exists');
     const hashedPassword = await this.authService.hashPassword(
       createUserDto.password,
     );
@@ -60,7 +60,7 @@ export class UserController {
       createUserWithHashedPasswordDto,
     );
     if (response.statusCode !== HttpStatus.CREATED)
-      return new InternalServerErrorException('User not created');
+      throw new InternalServerErrorException('User not created');
     return res.status(HttpStatus.CREATED).send(response);
   }
 
