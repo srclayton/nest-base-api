@@ -1,15 +1,23 @@
-import { Inject, Injectable, forwardRef } from '@nestjs/common';
+import { HttpStatus, Inject, Injectable, forwardRef } from '@nestjs/common';
 import { compare, hash } from 'bcrypt';
 import { SignInAuthDto } from './dto/sign-in-auth.dto';
 import { UserService } from 'src/user/user.service';
 import { JwtService } from '@nestjs/jwt';
 import { FastifyReply, FastifyRequest } from 'fastify';
-
+import { z, ZodObject } from 'zod';
+import { ForgotPasswordAuthDto } from './dto/forgot-password-auth.dot';
+import { Repository } from 'typeorm';
+import { OneTimePassword } from 'src/user/entities/one-time-password.entity';
+import { InjectRepository } from '@nestjs/typeorm';
+import { User } from 'src/user/entities/user.entity';
+import * as crypto from 'crypto';
 @Injectable()
 export class AuthService {
   constructor(
     @Inject(forwardRef(() => UserService))
     private userService: UserService,
+    @InjectRepository(OneTimePassword)
+    private temporaryPasswordRepository: Repository<OneTimePassword>,
     private readonly jwtService: JwtService,
   ) {}
   async hashPassword(password: string): Promise<string> {
@@ -72,5 +80,69 @@ export class AuthService {
     return await this.jwtService.verifyAsync(refreshToken, {
       publicKey: process.env.JWT_PUBLIC_REFRESH_TOKEN,
     });
+  }
+
+  isValidForgotPasswordDto(forgotPasswordAuthDto: ForgotPasswordAuthDto) {
+    const baseForgotPasswordAuthDtoSchema = z.object({
+      property: z.enum(['email', 'username']),
+      value: z.string().min(4).max(50),
+    });
+    let forgotPasswordAuthDtoSchema: ZodObject<any, any>;
+    if (forgotPasswordAuthDto.property === 'email')
+      forgotPasswordAuthDtoSchema = baseForgotPasswordAuthDtoSchema.extend({
+        value: z.string().email(),
+      });
+    else forgotPasswordAuthDtoSchema = baseForgotPasswordAuthDtoSchema;
+    return forgotPasswordAuthDtoSchema.parse(forgotPasswordAuthDto) && true;
+  }
+  async findExistingUser(forgotPasswordAuthDto: ForgotPasswordAuthDto) {
+    return await this.userService.findExistingUser(
+      forgotPasswordAuthDto.value,
+      forgotPasswordAuthDto.value,
+    );
+  }
+
+  async generateOTP() {
+    const otp = crypto
+      .randomBytes(Math.floor(Math.random() * (12 - 8 + 1)) + 8)
+      .toString('base64url');
+    return otp;
+  }
+
+  async createTemporaryPassword(data: User) {
+    const temporaryPassword = this.temporaryPasswordRepository.create({
+      user: data,
+      password: data.password,
+      isActive: true,
+    });
+
+    if (await this.temporaryPasswordRepository.save(temporaryPassword))
+      return { statusCode: HttpStatus.CREATED, message: temporaryPassword.id };
+    return { statusCode: HttpStatus.INTERNAL_SERVER_ERROR };
+  }
+  async getUserIdAndEmail(forgotPasswordAuthDto: ForgotPasswordAuthDto) {
+    return await this.userService.findByColumn(
+      forgotPasswordAuthDto.property,
+      forgotPasswordAuthDto.value,
+      ['id', 'email'],
+    );
+  }
+  async findTemporaryPassword(user: User) {
+    const temporaryPassword = await this.temporaryPasswordRepository.findOne({
+      select: ['password', 'id'],
+      where: { user, isActive: true },
+    });
+    if (temporaryPassword)
+      return { statusCode: HttpStatus.OK, message: temporaryPassword.password };
+    return { statusCode: HttpStatus.NOT_FOUND };
+  }
+
+  async deleteTemporaryPassword(user: User) {
+    const response = await this.temporaryPasswordRepository.update(
+      { user, isActive: true },
+      { isActive: false, deletedAt: new Date() },
+    );
+    if (response.affected) return { statusCode: HttpStatus.NO_CONTENT };
+    return { statusCode: HttpStatus.INTERNAL_SERVER_ERROR };
   }
 }

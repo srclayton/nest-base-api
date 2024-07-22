@@ -39,7 +39,7 @@ export class UserController {
     const userSchema = z.object({
       username: z.string().min(3).max(50).nullable().optional(),
       name: z.string().min(3).max(100),
-      password: z.string().min(3).max(24),
+      password: z.string().min(8).max(24),
       email: z.string().email(),
       role: z.string().max(5).nullable().optional(),
     });
@@ -92,10 +92,10 @@ export class UserController {
     @Res() res: FastifyReply,
   ) {
     this.userService.isUuid(id);
+    this.userService.isValidePathUserDto(patchUserDto);
     const response = await this.userService.findOne(id);
     if (response.statusCode === HttpStatus.NOT_FOUND)
       throw new NotFoundException('User not found');
-    this.userService.isValidePathUserDto(patchUserDto);
     const result = await this.userService.patch(
       id,
       patchUserDto.property,

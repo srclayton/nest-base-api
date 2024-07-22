@@ -3,6 +3,7 @@ import {
   Controller,
   ForbiddenException,
   HttpStatus,
+  InternalServerErrorException,
   NotFoundException,
   Post,
   Req,
@@ -16,12 +17,17 @@ import { z } from 'zod';
 import { ApiCookieAuth, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { AuthGuard } from './auth.guard';
+import { ForgotPasswordAuthDto } from './dto/forgot-password-auth.dot';
+import { EmailService } from 'src/email/email.service';
 
 @Controller('auth')
 @ApiTags('auth')
 @ApiResponse({ status: 500, description: 'Internal server error' })
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly emailService: EmailService,
+  ) {}
 
   @Post('login')
   @ApiResponse({ status: 200, description: 'Login successful' })
@@ -93,6 +99,56 @@ export class AuthController {
     return res.status(HttpStatus.OK).send({
       statusCode: HttpStatus.OK,
       message: res.request.headers.user,
+    });
+  }
+
+  @Post('forgotPassword')
+  async forgotPassword(
+    @Res() res: FastifyReply,
+    @Body() forgotPasswordAuthDto: ForgotPasswordAuthDto,
+  ) {
+    this.authService.isValidForgotPasswordDto(forgotPasswordAuthDto);
+    const isUserExists = await this.authService.findExistingUser(
+      forgotPasswordAuthDto,
+    );
+    if (!isUserExists) throw new NotFoundException('User not found');
+    const user = await this.authService.getUserIdAndEmail(
+      forgotPasswordAuthDto,
+    );
+    const haveTemporaryPassword =
+      await this.authService.findTemporaryPassword(user);
+    if (haveTemporaryPassword.statusCode === HttpStatus.OK) {
+      const response = await this.authService.deleteTemporaryPassword(user);
+      if (response.statusCode !== HttpStatus.NO_CONTENT)
+        throw new InternalServerErrorException(
+          'Temporary password not created',
+        );
+    }
+
+    const oneTimePassword = await this.authService.generateOTP();
+    const hashedPassword = await this.authService.hashPassword(oneTimePassword);
+    const data = {
+      ...user,
+      password: hashedPassword,
+    };
+    const response = await this.authService.createTemporaryPassword(data);
+    if (response.statusCode !== HttpStatus.CREATED)
+      throw new InternalServerErrorException('Temporary password not created');
+    const email = await this.emailService.sendEmail(
+      user.email,
+      'claytontof@hotmail.com',
+      'Solicitação de Troca de Senha - One Time Password',
+      oneTimePassword,
+    );
+    if (email.statusCode !== HttpStatus.CREATED)
+      throw new InternalServerErrorException('Email not sent');
+
+    return res.status(HttpStatus.CREATED).send({
+      statusCode: HttpStatus.CREATED,
+      message: {
+        oneTimePasswordId: response.message,
+        emailId: email.messageId,
+      },
     });
   }
 }

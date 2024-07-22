@@ -4,8 +4,12 @@ import { AuthController } from './auth.controller';
 import { UserModule } from 'src/user/user.module';
 import { JwtModule, JwtModuleOptions } from '@nestjs/jwt';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { OneTimePassword } from 'src/user/entities/one-time-password.entity';
+import { EmailService } from 'src/email/email.service';
 @Module({
   imports: [
+    TypeOrmModule.forFeature([OneTimePassword]),
     forwardRef(() => UserModule),
     ConfigModule,
     JwtModule.registerAsync({
@@ -26,7 +30,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService],
+  providers: [AuthService, EmailService],
   exports: [AuthService],
 })
 export class AuthModule {}

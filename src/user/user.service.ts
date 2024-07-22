@@ -34,7 +34,7 @@ export class UserService {
     if (!data) return { statusCode: HttpStatus.NOT_FOUND };
     return { statusCode: HttpStatus.OK, data: data };
   }
-  async findExistingUser(user: string, email: string) {
+  async findExistingUser(user?: string, email?: string) {
     return (await this.userRepository.count({
       where: [{ username: user }, { email: email }],
     })) > 0

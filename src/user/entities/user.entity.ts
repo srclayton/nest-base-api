@@ -1,4 +1,11 @@
-import { Column, Entity, PrimaryGeneratedColumn, Unique } from 'typeorm';
+import {
+  Column,
+  Entity,
+  OneToMany,
+  PrimaryGeneratedColumn,
+  Unique,
+} from 'typeorm';
+import { OneTimePassword } from './one-time-password.entity';
 
 @Entity()
 export class User {
@@ -58,4 +65,8 @@ export class User {
 
   @Column({ type: 'varchar', length: 5, nullable: false, default: 'user' })
   readonly role: string;
+
+  //-------------------------------------------------------------------
+  @OneToMany(() => OneTimePassword, (tempPassword) => tempPassword.user)
+  temporaryPassword: OneTimePassword[];
 }
