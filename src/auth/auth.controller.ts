@@ -19,6 +19,7 @@ import { FastifyReply, FastifyRequest } from 'fastify';
 import { AuthGuard } from './auth.guard';
 import { ForgotPasswordAuthDto } from './dto/forgot-password-auth.dto';
 import { EmailService } from 'src/email/email.service';
+import { User } from 'src/user/entities/user.entity';
 
 @Controller('auth')
 @ApiTags('auth')
@@ -165,6 +166,20 @@ export class AuthController {
         oneTimePasswordId: response.message,
         emailId: email.messageId,
       },
+    });
+  }
+
+  @Post('deleteOTP')
+  @UseGuards(AuthGuard)
+  async deleteOTP(@Req() req: FastifyRequest, @Res() res: FastifyReply) {
+    const userId = req.headers.user;
+    const response = await this.authService.deleteTemporaryPassword({
+      id: userId,
+    } as User);
+    if (response.statusCode !== HttpStatus.NO_CONTENT)
+      throw new InternalServerErrorException('Temporary password not deleted');
+    return res.status(HttpStatus.OK).send({
+      statusCode: HttpStatus.OK,
     });
   }
 }
