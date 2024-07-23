@@ -17,7 +17,7 @@ import { z } from 'zod';
 import { ApiCookieAuth, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { AuthGuard } from './auth.guard';
-import { ForgotPasswordAuthDto } from './dto/forgot-password-auth.dot';
+import { ForgotPasswordAuthDto } from './dto/forgot-password-auth.dto';
 import { EmailService } from 'src/email/email.service';
 
 @Controller('auth')
@@ -47,16 +47,32 @@ export class AuthController {
       signInAuthDto,
       user,
     );
-
-    if (!isUserAndPasswordValid)
-      throw new ForbiddenException('Invalid credentials');
+    if (!isUserAndPasswordValid) {
+      const otp = await this.authService.findTemporaryPassword(user);
+      if (otp.statusCode !== HttpStatus.OK)
+        throw new NotFoundException('Invalid credentials');
+      const isUserAndOtpValid = await this.authService.comparePassword(
+        signInAuthDto,
+        {
+          ...user,
+          password: otp.message,
+        },
+      );
+      if (!isUserAndOtpValid)
+        throw new ForbiddenException('Invalid credentials');
+    }
 
     const payload = { sub: user.id };
-
+    //@TODO - Implementar redirecionamento para a página de troca de senha
     const accessToken = await this.authService.generateAccessToken(payload);
     const refreshToken = await this.authService.generateRefreshToken(user.id);
     this.authService.setTokensInCookie(res, accessToken, refreshToken);
-    return res.status(HttpStatus.OK).send();
+    return res.status(HttpStatus.OK).send({
+      statusCode: HttpStatus.OK,
+      message: {
+        otp: !isUserAndPasswordValid ? true : false,
+      },
+    });
   }
 
   @UseGuards(AuthGuard)

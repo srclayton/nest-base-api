@@ -5,7 +5,7 @@ import { UserService } from 'src/user/user.service';
 import { JwtService } from '@nestjs/jwt';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { z, ZodObject } from 'zod';
-import { ForgotPasswordAuthDto } from './dto/forgot-password-auth.dot';
+import { ForgotPasswordAuthDto } from './dto/forgot-password-auth.dto';
 import { Repository } from 'typeorm';
 import { OneTimePassword } from 'src/user/entities/one-time-password.entity';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -130,7 +130,12 @@ export class AuthService {
   async findTemporaryPassword(user: User) {
     const temporaryPassword = await this.temporaryPasswordRepository.findOne({
       select: ['password', 'id'],
-      where: { user, isActive: true },
+      where: {
+        user: {
+          id: user.id,
+        },
+        isActive: true,
+      },
     });
     if (temporaryPassword)
       return { statusCode: HttpStatus.OK, message: temporaryPassword.password };
