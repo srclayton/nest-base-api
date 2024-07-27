@@ -1,9 +1,5 @@
 import { MailerService } from '@nestjs-modules/mailer';
-import {
-  HttpStatus,
-  Injectable,
-  InternalServerErrorException,
-} from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -21,7 +17,6 @@ export class EmailService {
       '{{ password }}',
       text,
     );
-    console.log('htmlTemplate:', htmlTemplateWithPassword);
     const mailOptions = {
       from: `${process.env.EMAIL_FROM_NAME} <${process.env.EMAIL_FROM_ADDRESS}>`,
       to,

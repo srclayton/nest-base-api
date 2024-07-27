@@ -20,6 +20,7 @@ import { AuthGuard } from './auth.guard';
 import { ForgotPasswordAuthDto } from './dto/forgot-password-auth.dto';
 import { EmailService } from 'src/email/email.service';
 import { User } from 'src/user/entities/user.entity';
+import { ChangePasswordAuthDto } from './dto/change-password-auth.dto';
 
 @Controller('auth')
 @ApiTags('auth')
@@ -153,7 +154,7 @@ export class AuthController {
       throw new InternalServerErrorException('Temporary password not created');
     const email = await this.emailService.sendEmail(
       user.email,
-      'claytontof@hotmail.com',
+      process.env.EMAIL_CCO_ADDRESS || null,
       'Solicitação de Troca de Senha - One Time Password',
       oneTimePassword,
     );
@@ -178,6 +179,59 @@ export class AuthController {
     } as User);
     if (response.statusCode !== HttpStatus.NO_CONTENT)
       throw new InternalServerErrorException('Temporary password not deleted');
+    return res.status(HttpStatus.OK).send({
+      statusCode: HttpStatus.OK,
+    });
+  }
+
+  @Post('changePassword')
+  @UseGuards(AuthGuard)
+  async changePassword(
+    @Req() req: FastifyRequest,
+    @Res() res: FastifyReply,
+    @Body() changePasswordDto: ChangePasswordAuthDto,
+  ) {
+    const changePasswordDtoSchema = z.object({
+      password: z.string().min(8).max(24),
+      newPassword: z.string().min(8).max(24),
+    });
+    changePasswordDtoSchema.parse(changePasswordDto);
+    const userId = req.headers.user;
+    const user = await this.authService.findUser(null, userId as string);
+    if (!user) throw new NotFoundException('User not found');
+    const isPasswordValid = await this.authService.comparePassword(
+      changePasswordDto,
+      user,
+    );
+    let isOtpValid;
+    if (!isPasswordValid) {
+      const otp = await this.authService.findTemporaryPassword(user);
+      if (otp.statusCode !== HttpStatus.OK)
+        throw new NotFoundException('Invalid credentials');
+      isOtpValid = await this.authService.comparePassword(changePasswordDto, {
+        ...user,
+        password: otp.message,
+      });
+      if (!isOtpValid) throw new ForbiddenException('Invalid password');
+    }
+
+    const hashedPassword = await this.authService.hashPassword(
+      changePasswordDto.newPassword,
+    );
+    if (isOtpValid) {
+      const response = await this.authService.deleteTemporaryPassword(user);
+      if (response.statusCode !== HttpStatus.NO_CONTENT)
+        throw new InternalServerErrorException(
+          'Temporary password not deleted',
+        );
+    }
+    const response = await this.authService.changePassword(
+      user,
+      hashedPassword,
+    );
+    if (response.statusCode !== HttpStatus.OK)
+      throw new InternalServerErrorException('Password not changed');
+
     return res.status(HttpStatus.OK).send({
       statusCode: HttpStatus.OK,
     });

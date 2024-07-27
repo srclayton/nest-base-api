@@ -11,6 +11,7 @@ import { OneTimePassword } from 'src/user/entities/one-time-password.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from 'src/user/entities/user.entity';
 import * as crypto from 'crypto';
+import { ChangePasswordAuthDto } from './dto/change-password-auth.dto';
 @Injectable()
 export class AuthService {
   constructor(
@@ -24,15 +25,17 @@ export class AuthService {
     return await hash(password, 10);
   }
 
-  async comparePassword(signInAuthDto: SignInAuthDto, user: SignInAuthDto) {
-    return await compare(signInAuthDto.password, user.password);
+  async comparePassword(
+    data: SignInAuthDto | ChangePasswordAuthDto,
+    user: SignInAuthDto,
+  ) {
+    return await compare(data.password, user.password);
   }
 
-  async findUser(signInAuthDto: SignInAuthDto) {
-    return await this.userService.findByColumn(
-      'username',
-      signInAuthDto.username,
-    );
+  async findUser(signInAuthDto?: SignInAuthDto, id?: string) {
+    const column = id ? 'id' : 'username';
+    const value = id ? id : signInAuthDto.username;
+    return await this.userService.findByColumn(column, value);
   }
 
   async generateAccessToken(payload: any) {
@@ -149,5 +152,16 @@ export class AuthService {
     );
     if (response.affected) return { statusCode: HttpStatus.NO_CONTENT };
     return { statusCode: HttpStatus.INTERNAL_SERVER_ERROR };
+  }
+
+  async findUserById(id: string) {
+    const response = await this.userService.findOne(id);
+    if (response.statusCode === HttpStatus.OK)
+      return { statusCode: HttpStatus.OK, user: response.data };
+    return { statusCode: HttpStatus.NOT_FOUND };
+  }
+
+  async changePassword(user: User, newPassword: string) {
+    return await this.userService.patch(user.id, 'password', newPassword);
   }
 }
