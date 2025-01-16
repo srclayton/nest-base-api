@@ -33,8 +33,10 @@ async function bootstrap() {
     .build();
   const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
   SwaggerModule.setup('api', app, swaggerDocument);
-
-  app.register(fastifyCookie);
+  app.enableCors({
+    origin: JSON.parse(process.env.API_CORS_ORIGIN),
+    credentials: true,
+  });  app.register(fastifyCookie);
   await app.listen(process.env.PORT || 8080);
 }
 bootstrap();
