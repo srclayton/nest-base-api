@@ -14,13 +14,19 @@ import {
 import { AuthService } from './auth.service';
 import { SignInAuthDto } from './dto/sign-in-auth.dto';
 import { z } from 'zod';
-import { ApiCookieAuth, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiCookieAuth,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { AuthGuard } from './auth.guard';
 import { ForgotPasswordAuthDto } from './dto/forgot-password-auth.dto';
 import { EmailService } from 'src/email/email.service';
 import { User } from 'src/user/entities/user.entity';
 import { ChangePasswordAuthDto } from './dto/change-password-auth.dto';
+import { ResponseLoginAuthDto } from './dto/response-login-auth.dto';
 
 @Controller('auth')
 @ApiTags('auth')
@@ -32,7 +38,15 @@ export class AuthController {
   ) {}
 
   @Post('login')
-  @ApiResponse({ status: 200, description: 'Login successful' })
+  @ApiOperation({
+    summary: 'Login',
+    description: 'Login with username and password',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Login successful',
+    type: ResponseLoginAuthDto,
+  })
   @ApiResponse({ status: 403, description: 'Invalid credentials' })
   @ApiResponse({ status: 404, description: 'User not found' })
   async login(@Body() signInAuthDto: SignInAuthDto, @Res() res: FastifyReply) {
@@ -43,7 +57,7 @@ export class AuthController {
 
     signInAuthSchema.parse(signInAuthDto);
     const user = await this.authService.findUser(signInAuthDto);
-    if (!user) throw new NotFoundException('Invalid credentials');
+    if (!user) throw new NotFoundException('User not found');
 
     const isUserAndPasswordValid = await this.authService.comparePassword(
       signInAuthDto,
@@ -52,7 +66,7 @@ export class AuthController {
     if (!isUserAndPasswordValid) {
       const otp = await this.authService.findTemporaryPassword(user);
       if (otp.statusCode !== HttpStatus.OK)
-        throw new NotFoundException('Invalid credentials');
+        throw new ForbiddenException('Invalid credentials');
       const isUserAndOtpValid = await this.authService.comparePassword(
         signInAuthDto,
         {
@@ -71,9 +85,7 @@ export class AuthController {
     this.authService.setTokensInCookie(res, accessToken, refreshToken);
     return res.status(HttpStatus.OK).send({
       statusCode: HttpStatus.OK,
-      message: {
-        otp: !isUserAndPasswordValid ? true : false,
-      },
+      otp: !isUserAndPasswordValid ? true : false,
     });
   }
 
