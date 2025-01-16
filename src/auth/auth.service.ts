@@ -67,12 +67,14 @@ export class AuthService {
       secure: true,
       sameSite: 'strict',
       path: '/',
+      expires: new Date(Date.now() + 1000 * 60 * 60 * 24),
     });
     res.setCookie('refreshToken', refreshToken, {
       httpOnly: true,
       secure: true,
       sameSite: 'strict',
       path: '/',
+      expires: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7),
     });
   }
 

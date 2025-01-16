@@ -36,7 +36,8 @@ async function bootstrap() {
   app.enableCors({
     origin: JSON.parse(process.env.API_CORS_ORIGIN),
     credentials: true,
-  });  app.register(fastifyCookie);
-  await app.listen(process.env.PORT || 8080);
+  });
+  app.register(fastifyCookie);
+  await app.listen(process.env.PORT || 8080, '0.0.0.0');
 }
 bootstrap();
