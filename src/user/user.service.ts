@@ -7,6 +7,13 @@ import { User } from './entities/user.entity';
 import { AuthService } from 'src/auth/auth.service';
 import { ZodObject, z } from 'zod';
 import { PatchUserDto } from './dto/patch-user.dto';
+
+export type UserAccess = {
+  id: string;
+  role: string;
+  isActive: boolean;
+};
+
 @Injectable()
 export class UserService {
   constructor(
@@ -34,6 +41,13 @@ export class UserService {
     if (!data) return { statusCode: HttpStatus.NOT_FOUND };
     return { statusCode: HttpStatus.OK, data: data };
   }
+  async findAccessById(id: string): Promise<UserAccess | null> {
+    return await this.userRepository.findOne({
+      select: ['id', 'role', 'isActive'],
+      where: { id },
+    });
+  }
+
   async findExistingUser(user?: string, email?: string) {
     return (await this.userRepository.count({
       where: [{ username: user }, { email: email }],

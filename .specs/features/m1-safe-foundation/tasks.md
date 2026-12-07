@@ -196,10 +196,10 @@ T12
 
 **Done when**:
 
-- [ ] `findAccessById` selects only `id`, `role`, `isActive`
-- [ ] Unit tests cover found and absent
-- [ ] Gate check passes: `yarn test`
-- [ ] Test count: 2 unit tests pass
+- [x] `findAccessById` selects only `id`, `role`, `isActive`
+- [x] Unit tests cover found and absent
+- [x] Gate check passes: `yarn test`
+- [x] Test count: 2 unit tests pass
 
 **Tests**: unit
 **Gate**: quick

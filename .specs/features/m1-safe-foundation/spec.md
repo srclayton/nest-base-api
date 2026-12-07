@@ -123,8 +123,8 @@
 | BASE-08 | P1: Authorization follows the admin model | Design | Pending |
 | BASE-09 | P1: Authorization follows the admin model | Design | Pending |
 | BASE-10 | P1: Authorization follows the admin model | Design | Pending |
-| BASE-11 | P1: Authorization follows the admin model | Design | Pending |
-| BASE-12 | P1: Authorization follows the admin model | Design | Pending |
+| BASE-11 | P1: Authorization follows the admin model | Design | Implementing |
+| BASE-12 | P1: Authorization follows the admin model | Design | Implementing |
 | BASE-13 | P1: Authorization follows the admin model | Design | Pending |
 | BASE-14 | P1: Schema is controlled by migrations | Design | Verified |
 | BASE-15 | P1: Schema is controlled by migrations | Design | Verified |
