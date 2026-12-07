@@ -415,7 +415,7 @@ Proof: run unit | ✓ rejects a missing environment variable without touching th
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** none
-**Dispatched:** batch 1 (T1–T5) → general sub-agent at `cb222de` — returned. Batch 2 (T6–T12) → general sub-agent at `9f6aa60` — running
+**Dispatched:** batch 1 (T1–T5) → general sub-agent at `cb222de` — returned. Batch 2 (T6–T12) → general sub-agent at `9f6aa60` — returned. Verifier → fresh sub-agent at `ff4632d` — running
 **Walked:** not walked yet - the feature has no screen
 
 ---
