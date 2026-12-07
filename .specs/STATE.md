@@ -1,0 +1,61 @@
+# STATE
+
+## Decisions
+
+### AD-001
+- **Decision**: `nest-base-api` is the upstream template; each project forks it into a fresh history instead of sharing its commits.
+- **Reason**: the code is reused across products, and a project must not inherit the base's remote or commit history.
+- **Trade-off**: later base fixes are ported (manually or with `git subtree`), never merged.
+- **Scope**: repository layout and release process.
+- **Date**: 2026-12-07
+- **Status**: active
+
+### AD-002
+- **Decision**: An admin manages users (create, delete, change role); a non-admin edits only their own `name` and `email`.
+- **Reason**: closes the privilege escalation in the current code, where any authenticated user can create users and promote themselves.
+- **Trade-off**: no self-registration; the first admin comes from a seed command.
+- **Scope**: all user endpoints and any future admin endpoint.
+- **Date**: 2026-12-07
+- **Status**: active
+
+### AD-003
+- **Decision**: Schema changes are applied only through TypeORM migrations; `synchronize` stays `false`.
+- **Reason**: `synchronize` rewrites the schema at boot and leaves no history, which a template reused across projects cannot afford.
+- **Trade-off**: deploy gains a `migration:run` step and every entity change needs a migration.
+- **Scope**: all entities.
+- **Date**: 2026-12-07
+- **Status**: active
+
+### AD-004
+- **Decision**: Authentication failures never reveal whether an account exists: login returns 401 `Invalid credentials` and `forgotPassword` returns 202 with a generic body.
+- **Reason**: the current 404/403 split tells an attacker which usernames are valid.
+- **Trade-off**: `forgotPassword` no longer returns `oneTimePasswordId` or `emailId`.
+- **Scope**: `/auth/login`, `/auth/forgotPassword`.
+- **Date**: 2026-12-07
+- **Status**: active
+
+### AD-005
+- **Decision**: Rate limiting keeps its counters in process memory.
+- **Reason**: the base runs a single instance; sharing counters needs Redis, which M3 introduces for the role cache.
+- **Trade-off**: counters do not share across instances, so a second instance multiplies the effective limit.
+- **Scope**: throttler configuration.
+- **Date**: 2026-12-07
+- **Status**: active
+
+### AD-006
+- **Decision**: The database is authoritative for a user's `role` and `isActive`, read per authenticated request. From M3 the pair is cached in Redis and invalidated on role change and deactivation.
+- **Reason**: the cache removes a query from the hot path without changing the source of truth; a cache miss or a Redis failure falls back to the database.
+- **Trade-off**: a missed invalidation can hold a stale role for the TTL; credentials and OTPs must never be cached.
+- **Scope**: the authentication guard and all authorization reads.
+- **Date**: 2026-12-07
+- **Status**: active
+
+### AD-007
+- **Decision**: Behaviour is proved by e2e tests against PostgreSQL; unit tests cover only pure logic.
+- **Reason**: migrations, guards and throttling fail in ways mocks cannot show.
+- **Trade-off**: the test suite needs Docker running and is slower.
+- **Scope**: all features.
+- **Date**: 2026-12-07
+- **Status**: active
+
+## Handoff
