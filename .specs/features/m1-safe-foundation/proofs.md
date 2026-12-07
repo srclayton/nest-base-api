@@ -1,6 +1,6 @@
 # m1-safe-foundation proofs
 
-**HEAD**: ec8743a
+**HEAD**: 443913d
 **Tree**: clean
 **Shell**: /bin/sh
 **Result**: 23 pass, 0 fail
@@ -37,18 +37,18 @@
 
 ```
   initial schema migration
-    ✓ creates the user and one_time_password tables on an empty database (76 ms)
-    ✓ accepts a 20 character role (37 ms)
-    ✓ applies no migration when run a second time (35 ms)
-    ✓ boots the app with synchronize disabled without altering the migrated schema (111 ms)
+    ✓ creates the user and one_time_password tables on an empty database (108 ms)
+    ✓ accepts a 20 character role (38 ms)
+    ✓ applies no migration when run a second time (36 ms)
+    ✓ boots the app with synchronize disabled without altering the migrated schema (115 ms)
 
 PASS test/auth.e2e-spec.ts
   auth whoIAm (e2e)
-    ✓ returns the caller id and role from whoIAm (110 ms)
+    ✓ returns the caller id and role from whoIAm (109 ms)
 
 Test Suites: 4 passed, 4 total
 Tests:       21 passed, 21 total
 Snapshots:   0 total
-Time:        6.814 s, estimated 8 s
+Time:        7.046 s
 Ran all test suites.
 ```
