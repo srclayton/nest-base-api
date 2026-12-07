@@ -149,11 +149,11 @@ T12
 
 **Done when**:
 
-- [ ] `resetDatabase()` creates both tables from the migration alone
-- [ ] `user.role` is `varchar(20)`
-- [ ] A second `runMigrations()` applies zero migrations
-- [ ] Gate check passes: `yarn test && yarn test:e2e`
-- [ ] Test count: 3 e2e tests pass
+- [x] `resetDatabase()` creates both tables from the migration alone
+- [x] `user.role` is `varchar(20)`
+- [x] A second `runMigrations()` applies zero migrations
+- [x] Gate check passes: `yarn test && yarn test:e2e`
+- [x] Test count: 3 e2e tests pass
 
 **Tests**: e2e
 **Gate**: full
@@ -391,13 +391,13 @@ Proof: run e2e | ✓ whoIAm returns the id and the role
 Proof: run unit | ✓ the data source disables synchronize
 
 **C15** - Migrating an empty database creates both tables (BASE-15, AC 2)
-Proof: run e2e | ✓ migrating an empty database creates the user and one-time-password tables
+Proof: run e2e | ✓ creates the user and one_time_password tables on an empty database
 
 **C16** - The role column accepts 20 characters (BASE-16, AC 3)
-Proof: run e2e | ✓ the role column accepts 20 characters
+Proof: run e2e | ✓ accepts a 20 character role
 
 **C17** - A second migration run applies nothing (BASE-17, AC 4)
-Proof: run e2e | ✓ running migrations twice applies nothing the second time
+Proof: run e2e | ✓ applies no migration when run a second time
 
 **C18** - The seed creates an active admin with a bcrypt password (BASE-18, AC 1)
 Proof: run e2e | ✓ the seed creates an admin with a bcrypt password
