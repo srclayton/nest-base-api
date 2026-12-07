@@ -415,7 +415,7 @@ Proof: run e2e | ✓ exits with a non-zero status when a variable is missing and
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** none
-**Dispatched:** batch 1 (T1–T5) → general sub-agent at `cb222de` — returned. Batch 2 (T6–T12) → general sub-agent at `9f6aa60` — returned. Verifier → fresh sub-agent at `ff4632d` — running
+**Dispatched:** batch 1 (T1–T5) → general sub-agent at `cb222de` — returned. Batch 2 (T6–T12) → general sub-agent at `9f6aa60` — returned. Verifier → fresh sub-agent at `ff4632d` — returned (FAIL, findings F1/F2/F3); fixed in commits ec8743a, 8fb2ddb and a057f29; deterministic gate now PASS.
 **Walked:** not walked yet - the feature has no screen
 
 ---
