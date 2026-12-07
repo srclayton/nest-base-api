@@ -7,8 +7,8 @@ Milestones are built on `feature/<slug>` branches from `development` (see `AGENT
 | Milestone | State | Exit criteria |
 | --- | --- | --- |
 | **M0 — Foundation** | in progress | History restored, Yarn is the lockfile, `.specs/`, `AGENTS.md` and `ROADMAP.md` committed |
-| **M1 — Safe to build on** | next | A non-admin cannot create, delete or promote users; a user edits only their own profile; an empty database migrates; a seeded admin can log in |
-| **M2 — Hardened auth** | planned | OTPs expire after 10 minutes; login, `forgotPassword` and `changePassword` return 429 over their limits; login and `forgotPassword` do not reveal whether an account exists |
+| **M1 — Safe to build on** | done | A non-admin cannot create, delete or promote users; a user edits only their own profile; an empty database migrates; a seeded admin can log in |
+| **M2 — Hardened auth** | in progress | The `role` is a controlled enum of `user` and `admin`; successful logins record `lastLoginAt` (`m2-enum-and-last-login`). OTP expiry, rate limits and enumeration-safe responses remain |
 | **M3 — Scale-ready** | triggered | The role is read from Redis with correct invalidation and a database fallback |
 | **M4 — Operations** | out of scope | Health check, structured logs, CI |
 

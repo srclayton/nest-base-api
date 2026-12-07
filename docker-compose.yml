@@ -24,6 +24,9 @@ services:
     ports:
       - 5432:5432
 
+    volumes:
+      - ./docker/initdb:/docker-entrypoint-initdb.d
+
     environment:
       POSTGRES_USER: encurtai # The PostgreSQL user (useful to connect to the database)
       POSTGRES_PASSWORD: encurtai # The PostgreSQL password (useful to connect to the database)

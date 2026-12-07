@@ -63,7 +63,7 @@ export class User {
   readonly isActive: boolean;
   //-------------------------------------------------------------------
 
-  @Column({ type: 'varchar', length: 5, nullable: false, default: 'user' })
+  @Column({ type: 'varchar', length: 20, nullable: false, default: 'user' })
   readonly role: string;
 
   //-------------------------------------------------------------------

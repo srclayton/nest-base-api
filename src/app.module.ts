@@ -3,13 +3,12 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { UserModule } from './user/user.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { User } from './user/entities/user.entity';
 import { ConfigModule } from '@nestjs/config';
 import { AuthModule } from './auth/auth.module';
 import { JwtModule } from '@nestjs/jwt';
-import { OneTimePassword } from './user/entities/one-time-password.entity';
 import { EmailService } from './email/email.service';
 import { MailerModule } from '@nestjs-modules/mailer';
+import { AppDataSource } from './database/data-source';
 
 @Module({
   imports: [
@@ -29,16 +28,8 @@ import { MailerModule } from '@nestjs-modules/mailer';
       },
     }),
     TypeOrmModule.forRoot({
-      type: process.env.DB_TYPE as any,
-      host: process.env.DB_HOST,
-      port: parseInt(process.env.DB_PORT),
-      username: process.env.DB_USER,
-      password: process.env.DB_PASSWORD,
-      database: process.env.DB_DATABASE,
-      entities: [User, OneTimePassword],
-      synchronize: true,
+      ...AppDataSource.options,
       autoLoadEntities: true,
-      logging: true,
     }),
   ],
   controllers: [AppController],
