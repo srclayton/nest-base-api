@@ -1,4 +1,6 @@
 import { compare } from 'bcrypt';
+import { spawnSync } from 'child_process';
+import { resolve } from 'path';
 import { DataSource, Repository } from 'typeorm';
 import { seedAdmin } from '../src/database/seeds/admin.seed';
 import { User } from '../src/user/entities/user.entity';
@@ -9,6 +11,27 @@ const ENV = {
   ADMIN_EMAIL: 'admin@example.com',
   ADMIN_PASSWORD: 'secret123',
 };
+
+const seedCliPath = resolve(__dirname, '../src/database/seeds/admin.seed.ts');
+
+function runSeedCli(): { status: number | null } {
+  const result = spawnSync(
+    process.execPath,
+    ['-r', 'ts-node/register/transpile-only', seedCliPath],
+    {
+      cwd: process.cwd(),
+      encoding: 'utf8',
+      env: {
+        ...process.env,
+        ADMIN_USERNAME: 'admin',
+        ADMIN_EMAIL: 'admin@example.com',
+        ADMIN_PASSWORD: '',
+        DB_DATABASE: 'esquadri_test',
+      } as NodeJS.ProcessEnv,
+    },
+  );
+  return { status: result.status };
+}
 
 describe('admin seed (e2e)', () => {
   let dataSource: DataSource;
@@ -54,5 +77,12 @@ describe('admin seed (e2e)', () => {
     expect(after.id).toBe(before.id);
     expect(after.password).toBe(before.password);
     expect(await users.count({ where: { role: 'admin' } })).toBe(1);
+  });
+
+  it('exits with a non-zero status when a variable is missing and creates no user', async () => {
+    const { status } = runSeedCli();
+
+    expect(status).toBe(1);
+    expect(await users.count()).toBe(0);
   });
 });
