@@ -1,5 +1,15 @@
 import { DataSource } from 'typeorm';
-import { resetDatabase } from './support/database';
+import { createTestApp, resetDatabase } from './support/database';
+
+async function listTables(dataSource: DataSource): Promise<string[]> {
+  const tables: { table_name: string }[] = await dataSource.query(
+    `SELECT table_name
+       FROM information_schema.tables
+      WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
+      ORDER BY table_name`,
+  );
+  return tables.map((table) => table.table_name);
+}
 
 describe('initial schema migration', () => {
   let dataSource: DataSource;
@@ -13,14 +23,7 @@ describe('initial schema migration', () => {
   });
 
   it('creates the user and one_time_password tables on an empty database', async () => {
-    const tables: { table_name: string }[] = await dataSource.query(
-      `SELECT table_name
-         FROM information_schema.tables
-        WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
-        ORDER BY table_name`,
-    );
-
-    expect(tables.map((table) => table.table_name)).toEqual([
+    expect(await listTables(dataSource)).toEqual([
       'migrations',
       'one_time_password',
       'user',
@@ -91,5 +94,21 @@ describe('initial schema migration', () => {
     const applied = await dataSource.runMigrations();
 
     expect(applied).toHaveLength(0);
+  });
+
+  it('boots the app with synchronize disabled without altering the migrated schema', async () => {
+    const schemaBefore = await listTables(dataSource);
+
+    const app = await createTestApp();
+    try {
+      const appDataSource = app.get(DataSource);
+      expect(appDataSource.options.synchronize).toBe(false);
+
+      const schemaAfter = await listTables(dataSource);
+      expect(schemaAfter).toEqual(schemaBefore);
+      expect(schemaAfter).toEqual(['migrations', 'one_time_password', 'user']);
+    } finally {
+      await app.close();
+    }
   });
 });

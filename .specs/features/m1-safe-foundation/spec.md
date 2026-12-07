@@ -126,7 +126,7 @@
 | BASE-11 | P1: Authorization follows the admin model | Design | Pending |
 | BASE-12 | P1: Authorization follows the admin model | Design | Pending |
 | BASE-13 | P1: Authorization follows the admin model | Design | Pending |
-| BASE-14 | P1: Schema is controlled by migrations | Design | Implementing |
+| BASE-14 | P1: Schema is controlled by migrations | Design | Verified |
 | BASE-15 | P1: Schema is controlled by migrations | Design | Verified |
 | BASE-16 | P1: Schema is controlled by migrations | Design | Verified |
 | BASE-17 | P1: Schema is controlled by migrations | Design | Verified |

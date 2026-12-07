@@ -172,10 +172,10 @@ T12
 
 **Done when**:
 
-- [ ] The Nest app boots with `synchronize: false`
-- [ ] The e2e suite creates its schema by migration and the app adds no table
-- [ ] Gate check passes: `yarn test && yarn test:e2e`
-- [ ] Test count: 4 e2e tests pass
+- [x] The Nest app boots with `synchronize: false`
+- [x] The e2e suite creates its schema by migration and the app adds no table
+- [x] Gate check passes: `yarn test && yarn test:e2e`
+- [x] Test count: 4 e2e tests pass
 
 **Tests**: e2e
 **Gate**: full
@@ -388,7 +388,7 @@ Proof: run e2e | ✓ a token for a deleted user gets 401
 Proof: run e2e | ✓ whoIAm returns the id and the role
 
 **C14** - The data source runs with synchronize disabled (BASE-14, AC 1)
-Proof: run unit | ✓ the data source disables synchronize
+Proof: run e2e | ✓ boots the app with synchronize disabled without altering the migrated schema
 
 **C15** - Migrating an empty database creates both tables (BASE-15, AC 2)
 Proof: run e2e | ✓ creates the user and one_time_password tables on an empty database
