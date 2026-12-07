@@ -2,6 +2,8 @@
 
 `nest-base-api` is a template. Each milestone is a shippable state of the base; a project forks from the latest one.
 
+Milestones are built on `feature/<slug>` branches from `development` (see `AGENTS.md`). `main` moves only when a milestone is released.
+
 | Milestone | State | Exit criteria |
 | --- | --- | --- |
 | **M0 — Foundation** | in progress | History restored, Yarn is the lockfile, `.specs/`, `AGENTS.md` and `ROADMAP.md` committed |
