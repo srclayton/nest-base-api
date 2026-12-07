@@ -264,11 +264,11 @@ T12
 
 **Done when**:
 
-- [ ] Admin may patch every property of any user
-- [ ] A user may patch only their own `name` and `email`
-- [ ] Every other combination returns false
-- [ ] Gate check passes: `yarn test`
-- [ ] Test count: 5 unit tests pass
+- [x] Admin may patch every property of any user
+- [x] A user may patch only their own `name` and `email`
+- [x] Every other combination returns false
+- [x] Gate check passes: `yarn test`
+- [x] Test count: 5 unit tests pass
 
 **Tests**: unit
 **Gate**: quick

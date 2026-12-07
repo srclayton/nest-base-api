@@ -117,8 +117,8 @@
 | BASE-02 | P1: Authorization follows the admin model | Design | Implementing |
 | BASE-03 | P1: Authorization follows the admin model | Design | Pending |
 | BASE-04 | P1: Authorization follows the admin model | Design | Implementing |
-| BASE-05 | P1: Authorization follows the admin model | Design | Pending |
-| BASE-06 | P1: Authorization follows the admin model | Design | Pending |
+| BASE-05 | P1: Authorization follows the admin model | Design | Implementing |
+| BASE-06 | P1: Authorization follows the admin model | Design | Implementing |
 | BASE-07 | P1: Authorization follows the admin model | Design | Pending |
 | BASE-08 | P1: Authorization follows the admin model | Design | Implementing |
 | BASE-09 | P1: Authorization follows the admin model | Design | Pending |
