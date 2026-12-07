@@ -108,8 +108,8 @@ T12
 
 **Done when**:
 
-- [ ] `docker compose down -v && docker compose up -d` creates both databases
-- [ ] `docker compose exec database psql -U encurtai -l` lists `esquadri_test`
+- [x] `docker compose down -v && docker compose up -d` creates both databases
+- [x] `docker compose exec database psql -U encurtai -l` lists `esquadri_test`
 
 **Tests**: none
 **Gate**: build
