@@ -130,9 +130,9 @@
 | BASE-15 | P1: Schema is controlled by migrations | Design | Verified |
 | BASE-16 | P1: Schema is controlled by migrations | Design | Verified |
 | BASE-17 | P1: Schema is controlled by migrations | Design | Verified |
-| BASE-18 | P2: The first admin is provisioned by a command | Design | Pending |
-| BASE-19 | P2: The first admin is provisioned by a command | Design | Pending |
-| BASE-20 | P2: The first admin is provisioned by a command | Design | Pending |
+| BASE-18 | P2: The first admin is provisioned by a command | Design | Verified |
+| BASE-19 | P2: The first admin is provisioned by a command | Design | Verified |
+| BASE-20 | P2: The first admin is provisioned by a command | Design | Verified |
 
 **ID format:** `BASE-[NUMBER]`
 

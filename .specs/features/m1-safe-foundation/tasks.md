@@ -333,11 +333,11 @@ T12
 
 **Done when**:
 
-- [ ] The seed creates one active admin with a bcrypt hash
-- [ ] A second run leaves one admin and exits 0
-- [ ] A missing variable exits non-zero and creates nothing
-- [ ] Gate check passes: `yarn test && yarn test:e2e`
-- [ ] Test count: 2 e2e + 1 unit tests pass
+- [x] The seed creates one active admin with a bcrypt hash
+- [x] A second run leaves one admin and exits 0
+- [x] A missing variable exits non-zero and creates nothing
+- [x] Gate check passes: `yarn test && yarn test:e2e`
+- [x] Test count: 2 e2e + 1 unit tests pass
 
 **Tests**: e2e
 **Gate**: full
