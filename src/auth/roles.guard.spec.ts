@@ -1,6 +1,5 @@
 import { ExecutionContext, ForbiddenException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { FastifyRequest } from 'fastify';
 import { RolesGuard } from './roles.guard';
 
 function contextFor(request: unknown): ExecutionContext {

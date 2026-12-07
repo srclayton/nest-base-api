@@ -287,10 +287,10 @@ T12
 
 **Done when**:
 
-- [ ] Every criterion BASE-01 to BASE-12 has a passing e2e test
-- [ ] A non-admin cannot create, delete, promote or read another profile
-- [ ] Gate check passes: `yarn test && yarn test:e2e`
-- [ ] Test count: 12 e2e tests pass
+- [x] Every criterion BASE-01 to BASE-12 has a passing e2e test
+- [x] A non-admin cannot create, delete, promote or read another profile
+- [x] Gate check passes: `yarn test && yarn test:e2e`
+- [x] Test count: 12 e2e tests pass
 
 **Tests**: e2e
 **Gate**: full

@@ -9,7 +9,5 @@ export function canPatchUser(
   property: string,
 ): boolean {
   if (actor.role === 'admin') return true;
-  return (
-    actor.id === targetId && (property === 'name' || property === 'email')
-  );
+  return actor.id === targetId && (property === 'name' || property === 'email');
 }
