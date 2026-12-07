@@ -114,15 +114,15 @@
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
 | BASE-01 | P1: Authorization follows the admin model | Design | Pending |
-| BASE-02 | P1: Authorization follows the admin model | Design | Pending |
+| BASE-02 | P1: Authorization follows the admin model | Design | Implementing |
 | BASE-03 | P1: Authorization follows the admin model | Design | Pending |
-| BASE-04 | P1: Authorization follows the admin model | Design | Pending |
+| BASE-04 | P1: Authorization follows the admin model | Design | Implementing |
 | BASE-05 | P1: Authorization follows the admin model | Design | Pending |
 | BASE-06 | P1: Authorization follows the admin model | Design | Pending |
 | BASE-07 | P1: Authorization follows the admin model | Design | Pending |
-| BASE-08 | P1: Authorization follows the admin model | Design | Pending |
+| BASE-08 | P1: Authorization follows the admin model | Design | Implementing |
 | BASE-09 | P1: Authorization follows the admin model | Design | Pending |
-| BASE-10 | P1: Authorization follows the admin model | Design | Pending |
+| BASE-10 | P1: Authorization follows the admin model | Design | Implementing |
 | BASE-11 | P1: Authorization follows the admin model | Design | Implementing |
 | BASE-12 | P1: Authorization follows the admin model | Design | Implementing |
 | BASE-13 | P1: Authorization follows the admin model | Design | Pending |

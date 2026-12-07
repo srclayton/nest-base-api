@@ -241,11 +241,11 @@ T12
 
 **Done when**:
 
-- [ ] A matching role is allowed
-- [ ] A non-matching role gets 403
-- [ ] A handler without `@Roles` is allowed
-- [ ] Gate check passes: `yarn test`
-- [ ] Test count: 3 unit tests pass
+- [x] A matching role is allowed
+- [x] A non-matching role gets 403
+- [x] A handler without `@Roles` is allowed
+- [x] Gate check passes: `yarn test`
+- [x] Test count: 3 unit tests pass
 
 **Tests**: unit
 **Gate**: quick
