@@ -218,11 +218,11 @@ T12
 
 **Done when**:
 
-- [ ] Active user passes and `request.user` is set
-- [ ] Absent user returns 401
-- [ ] Inactive user returns 401
-- [ ] Gate check passes: `yarn test`
-- [ ] Test count: 3 unit tests pass
+- [x] Active user passes and `request.user` is set
+- [x] Absent user returns 401
+- [x] Inactive user returns 401
+- [x] Gate check passes: `yarn test`
+- [x] Test count: 3 unit tests pass
 
 **Tests**: unit
 **Gate**: quick
