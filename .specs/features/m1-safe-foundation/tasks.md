@@ -349,43 +349,43 @@ T12
 ## Checks
 
 **C1** - An admin creating a user receives 201 and the user exists (BASE-01, AC 1)
-Proof: run e2e | ✓ admin creates a user and gets 201
+Proof: run e2e | ✓ lets an admin create a user and rejects a duplicate email with 409
 
 **C2** - A non-admin creating a user receives 403 and no user is created (BASE-02, AC 2)
-Proof: run e2e | ✓ non-admin gets 403 and creates no user
+Proof: run e2e | ✓ forbids a non-admin from creating a user
 
 **C3** - An admin changing a role receives 200 and the role is persisted (BASE-03, AC 3)
-Proof: run e2e | ✓ admin changes a role and gets 200
+Proof: run e2e | ✓ lets an admin change a role, rejects a missing target with 404, and applies a self-demotion on the next request
 
 **C4** - A non-admin changing a role receives 403 and the role is unchanged (BASE-04, AC 4)
-Proof: run e2e | ✓ a non-admin changing a role gets 403 and the role is unchanged
+Proof: run e2e | ✓ forbids a non-admin from changing a role and rejects an unknown property with 422
 
 **C5** - A user updating their own name receives 200 and the value is persisted (BASE-05, AC 5)
-Proof: run e2e | ✓ a user updates their own name and gets 200
+Proof: run e2e | ✓ lets a user update their own name
 
 **C6** - A user updating another profile receives 403 (BASE-06, AC 6)
-Proof: run e2e | ✓ a user updating another profile gets 403
+Proof: run e2e | ✓ forbids a user from updating another profile
 
 **C7** - An admin deleting a user receives 200 and the user is soft-deleted (BASE-07, AC 7)
-Proof: run e2e | ✓ admin soft-deletes a user and gets 200
+Proof: run e2e | ✓ lets an admin soft-delete a user
 
 **C8** - A non-admin deleting a user receives 403 and the user stays active (BASE-08, AC 8)
-Proof: run e2e | ✓ a non-admin deleting a user gets 403 and the user stays active
+Proof: run e2e | ✓ forbids a non-admin from deleting a user
 
 **C9** - A user reading their own profile receives 200 (BASE-09, AC 9)
-Proof: run e2e | ✓ a user reads their own profile and gets 200
+Proof: run e2e | ✓ lets a user read their own profile
 
 **C10** - A non-admin reading another profile receives 403 (BASE-10, AC 10)
-Proof: run e2e | ✓ a non-admin reading another profile gets 403
+Proof: run e2e | ✓ forbids a non-admin from reading another profile
 
 **C11** - An inactive user receives 401 on a guarded endpoint (BASE-11, AC 11)
-Proof: run e2e | ✓ an inactive user gets 401
+Proof: run e2e | ✓ rejects an inactive user on a guarded endpoint with 401
 
 **C12** - A token for a deleted user receives 401 on a guarded endpoint (BASE-12, AC 12)
-Proof: run e2e | ✓ a token for a deleted user gets 401
+Proof: run e2e | ✓ rejects a token whose user no longer exists with 401
 
 **C13** - whoIAm returns the caller id and role (BASE-13, AC 13)
-Proof: run e2e | ✓ whoIAm returns the id and the role
+Proof: run e2e | ✓ returns the caller id and role from whoIAm
 
 **C14** - The data source runs with synchronize disabled (BASE-14, AC 1)
 Proof: run e2e | ✓ boots the app with synchronize disabled without altering the migrated schema
@@ -400,13 +400,13 @@ Proof: run e2e | ✓ accepts a 20 character role
 Proof: run e2e | ✓ applies no migration when run a second time
 
 **C18** - The seed creates an active admin with a bcrypt password (BASE-18, AC 1)
-Proof: run e2e | ✓ the seed creates an admin with a bcrypt password
+Proof: run e2e | ✓ creates one active admin with a bcrypt password
 
 **C19** - A second seed run leaves exactly one admin (BASE-19, AC 2)
-Proof: run e2e | ✓ running the seed twice keeps one admin
+Proof: run e2e | ✓ leaves the existing admin unchanged on a second run
 
 **C20** - The seed exits non-zero when a variable is missing (BASE-20, AC 3)
-Proof: run unit | ✓ the seed rejects a missing environment variable
+Proof: run unit | ✓ rejects a missing environment variable without touching the database
 
 ---
 
