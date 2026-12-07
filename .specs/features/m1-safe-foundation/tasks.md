@@ -415,7 +415,7 @@ Proof: run unit | ✓ the seed rejects a missing environment variable
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** none
-**Dispatched:** batch 1 (T1–T5) → general sub-agent at `cb222de` — running
+**Dispatched:** batch 1 (T1–T5) → general sub-agent at `cb222de` — returned. Batch 2 (T6–T12) → general sub-agent at `9f6aa60` — running
 **Walked:** not walked yet - the feature has no screen
 
 ---
