@@ -309,10 +309,10 @@ T12
 
 **Done when**:
 
-- [ ] `whoIAm` returns `{ statusCode: 200, message: { id, role } }`
-- [ ] No controller reads `request.headers.user`
-- [ ] Gate check passes: `yarn test && yarn test:e2e`
-- [ ] Test count: 1 e2e test passes
+- [x] `whoIAm` returns `{ statusCode: 200, message: { id, role } }`
+- [x] No controller reads `request.headers.user`
+- [x] Gate check passes: `yarn test && yarn test:e2e`
+- [x] Test count: 1 e2e test passes
 
 **Tests**: e2e
 **Gate**: full

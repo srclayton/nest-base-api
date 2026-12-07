@@ -125,10 +125,10 @@ export class AuthController {
   @ApiResponse({ status: 200, description: 'Who I am successful' })
   @ApiResponse({ status: 401, description: 'No token provide' })
   @ApiResponse({ status: 403, description: 'Invalid token' })
-  async whoIAm(@Res() res: FastifyReply) {
+  async whoIAm(@Req() req: FastifyRequest, @Res() res: FastifyReply) {
     return res.status(HttpStatus.OK).send({
       statusCode: HttpStatus.OK,
-      message: res.request.headers.user,
+      message: { id: req.user.id, role: req.user.role },
     });
   }
 
@@ -185,7 +185,7 @@ export class AuthController {
   @Post('deleteOTP')
   @UseGuards(AuthGuard)
   async deleteOTP(@Req() req: FastifyRequest, @Res() res: FastifyReply) {
-    const userId = req.headers.user;
+    const userId = req.user.id;
     const response = await this.authService.deleteTemporaryPassword({
       id: userId,
     } as User);
@@ -208,7 +208,7 @@ export class AuthController {
       newPassword: z.string().min(8).max(24),
     });
     changePasswordDtoSchema.parse(changePasswordDto);
-    const userId = req.headers.user;
+    const userId = req.user.id;
     const user = await this.authService.findUser(null, userId as string);
     if (!user) throw new NotFoundException('User not found');
     const isPasswordValid = await this.authService.comparePassword(

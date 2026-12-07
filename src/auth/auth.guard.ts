@@ -42,7 +42,6 @@ export class AuthGuard implements CanActivate {
       throw new UnauthorizedException('Account is not active');
     }
     this.request.user = { id: access.id, role: access.role };
-    this.request.headers.user = payload.sub;
     return true;
   }
 }
