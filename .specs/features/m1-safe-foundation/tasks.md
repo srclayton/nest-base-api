@@ -128,9 +128,9 @@ T12
 
 **Done when**:
 
-- [ ] `yarn test:e2e` discovers suites under `test/` and runs them serially
-- [ ] `resetDatabase()` leaves the schema created only by migrations
-- [ ] `yarn build` passes
+- [x] `yarn test:e2e` discovers suites under `test/` and runs them serially
+- [x] `resetDatabase()` leaves the schema created only by migrations
+- [x] `yarn build` passes
 
 **Tests**: none
 **Gate**: build
