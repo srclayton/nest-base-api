@@ -87,9 +87,9 @@ T12
 
 **Done when**:
 
-- [ ] `AppDataSource` exports a Postgres `DataSource` with the two entities and the migrations glob
-- [ ] `dotenv/config` is imported so the CLI and the seed read `.env`
-- [ ] `yarn build` passes
+- [x] `AppDataSource` exports a Postgres `DataSource` with the two entities and the migrations glob
+- [x] `dotenv/config` is imported so the CLI and the seed read `.env`
+- [x] `yarn build` passes
 
 **Tests**: none
 **Gate**: build
