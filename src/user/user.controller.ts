@@ -93,7 +93,7 @@ export class UserController {
       name: z.string().min(3).max(100),
       password: z.string().min(8).max(24),
       email: z.string().email(),
-      role: z.string().max(5).nullable().optional(),
+      role: z.string().max(20).nullable().optional(),
     });
     userSchema.parse(createUserDto);
     const existingUser = await this.userService.findExistingUser(

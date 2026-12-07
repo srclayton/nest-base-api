@@ -105,7 +105,7 @@ export class UserService {
         .min(3)
         .max(
           patchUserDto.property === 'role'
-            ? 5
+            ? 20
             : patchUserDto.property === 'name'
               ? 100
               : 50,

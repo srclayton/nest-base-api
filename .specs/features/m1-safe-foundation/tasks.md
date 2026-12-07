@@ -394,7 +394,7 @@ Proof: run e2e | ✓ boots the app with synchronize disabled without altering th
 Proof: run e2e | ✓ creates the user and one_time_password tables on an empty database
 
 **C16** - The role column accepts 20 characters (BASE-16, AC 3)
-Proof: run e2e | ✓ accepts a 20 character role
+Proof: run e2e | ✓ lets an admin create a user with a role longer than five characters
 
 **C17** - A second migration run applies nothing (BASE-17, AC 4)
 Proof: run e2e | ✓ applies no migration when run a second time
@@ -406,7 +406,7 @@ Proof: run e2e | ✓ creates one active admin with a bcrypt password
 Proof: run e2e | ✓ leaves the existing admin unchanged on a second run
 
 **C20** - The seed exits non-zero when a variable is missing (BASE-20, AC 3)
-Proof: run unit | ✓ rejects a missing environment variable without touching the database
+Proof: run e2e | ✓ exits with a non-zero status when a variable is missing and creates no user
 
 ---
 

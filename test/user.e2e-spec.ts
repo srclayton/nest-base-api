@@ -108,6 +108,24 @@ describe('user authorization (e2e)', () => {
     );
   });
 
+  it('lets an admin create a user with a role longer than five characters', async () => {
+    const agent = await login('admin');
+
+    await agent
+      .post('/user')
+      .send({
+        username: 'dave',
+        name: 'Dave',
+        password: PASSWORD,
+        email: 'dave@example.com',
+        role: 'manager',
+      })
+      .expect(201);
+
+    const created = await users.findOne({ where: { username: 'dave' } });
+    expect(created?.role).toBe('manager');
+  });
+
   it('forbids a non-admin from creating a user', async () => {
     const agent = await login('alice');
 
