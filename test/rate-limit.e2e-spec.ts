@@ -68,6 +68,10 @@ describe('rate limiting (e2e)', () => {
       payload: { username: 'nobody', password: 'wrong-password' },
     });
     expect(blocked.statusCode).toBe(429);
+    expect(JSON.parse(blocked.body)).toEqual({
+      statusCode: 429,
+      message: 'Too many requests',
+    });
     const rawRetryAfter = String(blocked.headers['retry-after'] ?? '');
     expect(rawRetryAfter).toMatch(/^[1-9]\d*$/);
     const retryAfter = Number(rawRetryAfter);
@@ -100,6 +104,10 @@ describe('rate limiting (e2e)', () => {
       payload: { property: 'email', value: 'missing@example.com' },
     });
     expect(blocked.statusCode).toBe(429);
+    expect(JSON.parse(blocked.body)).toEqual({
+      statusCode: 429,
+      message: 'Too many requests',
+    });
     const rawRetryAfter = String(blocked.headers['retry-after'] ?? '');
     expect(rawRetryAfter).toMatch(/^[1-9]\d*$/);
     const retryAfter = Number(rawRetryAfter);
@@ -157,6 +165,10 @@ describe('rate limiting (e2e)', () => {
       remoteAddress: '10.1.0.6',
     });
     expect(blocked.statusCode).toBe(429);
+    expect(JSON.parse(blocked.body)).toEqual({
+      statusCode: 429,
+      message: 'Too many requests',
+    });
     const rawRetryAfter = String(blocked.headers['retry-after'] ?? '');
     expect(rawRetryAfter).toMatch(/^[1-9]\d*$/);
     const retryAfter = Number(rawRetryAfter);

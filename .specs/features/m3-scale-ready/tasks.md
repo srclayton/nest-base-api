@@ -298,10 +298,10 @@ Proof: run unit | ✓ allows omitted or empty REDIS_PASSWORD
 Proof: run unit | ✓ parses a complete valid environment
 
 **C4** - `.env.example` documents all 5 `REDIS_*` vars and `docker-compose.yml` defines `redis:alpine` on `6379:6379` (BASE-47, AC 4)
-Proof: `grep -q "REDIS_ROLE_CACHE_TTL_SECONDS" .env.example && grep -q "REDIS_COMMAND_TIMEOUT_MS" .env.example && grep -q "redis:alpine" docker-compose.yml && grep -q "6379:6379" docker-compose.yml`
+Proof: `grep -q "REDIS_HOST" .env.example && grep -q "REDIS_PORT" .env.example && grep -q "REDIS_PASSWORD" .env.example && grep -q "REDIS_ROLE_CACHE_TTL_SECONDS" .env.example && grep -q "REDIS_COMMAND_TIMEOUT_MS" .env.example && grep -q "redis:" docker-compose.yml && grep -q "redis:alpine" docker-compose.yml && grep -q "6379:6379" docker-compose.yml`
 
 **C5** - `RedisService` configures `commandTimeout`, omits blank password, logs `'error'` events safely, scans on `deleteByPattern`, and closes on destroy (BASE-48, AC 5)
-Proof: run unit | ✓ configures commandTimeout and omits blank password
+Proof: `yarn test --runInBand src/common/redis/redis.service.spec.ts`
 
 **C6** - `UserService.findAccessById` returns valid cached `user:access:<id>` without querying PostgreSQL (BASE-49, AC 1)
 Proof: run e2e | ✓ serves cached user access from Redis without querying PostgreSQL
