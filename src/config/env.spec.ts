@@ -28,6 +28,10 @@ function buildValidEnv(): Record<string, string> {
     LOGIN_RATE_LIMIT_WINDOW_SECONDS: '60',
     FORGOT_PASSWORD_RATE_LIMIT_MAX: '3',
     FORGOT_PASSWORD_RATE_LIMIT_WINDOW_SECONDS: '60',
+    REDIS_HOST: '127.0.0.1',
+    REDIS_PORT: '6379',
+    REDIS_ROLE_CACHE_TTL_SECONDS: '60',
+    REDIS_COMMAND_TIMEOUT_MS: '500',
   };
 }
 
@@ -45,6 +49,11 @@ describe('validateEnv', () => {
     expect(parsed.LOGIN_RATE_LIMIT_WINDOW_SECONDS).toBe(60);
     expect(parsed.FORGOT_PASSWORD_RATE_LIMIT_MAX).toBe(3);
     expect(parsed.FORGOT_PASSWORD_RATE_LIMIT_WINDOW_SECONDS).toBe(60);
+    expect(parsed.REDIS_HOST).toBe('127.0.0.1');
+    expect(parsed.REDIS_PORT).toBe(6379);
+    expect(parsed.REDIS_ROLE_CACHE_TTL_SECONDS).toBe(60);
+    expect(parsed.REDIS_COMMAND_TIMEOUT_MS).toBe(500);
+    expect(parsed.REDIS_PASSWORD).toBeUndefined();
     expect(parsed.EMAIL_CCO_ADDRESS).toBeUndefined();
   });
 
@@ -93,5 +102,53 @@ describe('validateEnv', () => {
     const overflowEnv = buildValidEnv();
     overflowEnv.OTP_TTL_MINUTES = '9007199254740991';
     expect(() => validateEnv(overflowEnv)).toThrow('OTP_TTL_MINUTES');
+  });
+
+  it('throws listing invalid or out-of-range Redis keys without exposing values', () => {
+    const env = buildValidEnv();
+    env.REDIS_HOST = '   ';
+    env.REDIS_PORT = '65536';
+    env.REDIS_ROLE_CACHE_TTL_SECONDS = '2147483648';
+    env.REDIS_COMMAND_TIMEOUT_MS = '0';
+    env.REDIS_PASSWORD = 'super-secret-redis-password';
+
+    let thrown: Error | undefined;
+    try {
+      validateEnv(env);
+    } catch (error) {
+      thrown = error as Error;
+    }
+
+    expect(thrown).toBeDefined();
+    expect(thrown?.message).toContain('REDIS_HOST');
+    expect(thrown?.message).toContain('REDIS_PORT');
+    expect(thrown?.message).toContain('REDIS_ROLE_CACHE_TTL_SECONDS');
+    expect(thrown?.message).toContain('REDIS_COMMAND_TIMEOUT_MS');
+    expect(thrown?.message).not.toContain('REDIS_PASSWORD');
+    expect(thrown?.message).not.toContain('super-secret-redis-password');
+    expect(thrown?.message).not.toContain('65536');
+    expect(thrown?.message).not.toContain('2147483648');
+
+    const missingEnv = buildValidEnv();
+    delete missingEnv.REDIS_HOST;
+    delete missingEnv.REDIS_PORT;
+    delete missingEnv.REDIS_ROLE_CACHE_TTL_SECONDS;
+    delete missingEnv.REDIS_COMMAND_TIMEOUT_MS;
+    expect(() => validateEnv(missingEnv)).toThrow(
+      /REDIS_HOST.*REDIS_PORT.*REDIS_ROLE_CACHE_TTL_SECONDS.*REDIS_COMMAND_TIMEOUT_MS/,
+    );
+  });
+
+  it('allows omitted or empty REDIS_PASSWORD', () => {
+    const omitted = buildValidEnv();
+    expect(validateEnv(omitted).REDIS_PASSWORD).toBeUndefined();
+
+    const empty = buildValidEnv();
+    empty.REDIS_PASSWORD = '';
+    expect(validateEnv(empty).REDIS_PASSWORD).toBe('');
+
+    const whitespace = buildValidEnv();
+    whitespace.REDIS_PASSWORD = '   ';
+    expect(validateEnv(whitespace).REDIS_PASSWORD).toBe('   ');
   });
 });

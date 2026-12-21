@@ -108,11 +108,11 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Missing/empty/out-of-range Redis keys throw naming only offending keys with no secret values (including `REDIS_PASSWORD`)
-- [ ] Omitted or empty `REDIS_PASSWORD` passes validation
-- [ ] Valid env parses `REDIS_PORT`, `REDIS_ROLE_CACHE_TTL_SECONDS`, and `REDIS_COMMAND_TIMEOUT_MS` as numbers
-- [ ] Gate check passes: `yarn test --runInBand`
-- [ ] Test count: all existing env tests plus new Redis env tests pass
+- [x] Missing/empty/out-of-range Redis keys throw naming only offending keys with no secret values (including `REDIS_PASSWORD`)
+- [x] Omitted or empty `REDIS_PASSWORD` passes validation
+- [x] Valid env parses `REDIS_PORT`, `REDIS_ROLE_CACHE_TTL_SECONDS`, and `REDIS_COMMAND_TIMEOUT_MS` as numbers
+- [x] Gate check passes: `yarn test --runInBand`
+- [x] Test count: all existing env tests plus new Redis env tests pass
 
 **Tests**: unit
 **Gate**: quick
