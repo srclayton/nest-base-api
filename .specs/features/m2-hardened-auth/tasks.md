@@ -155,11 +155,11 @@ T6 → T7
 
 **Done when**:
 
-- [ ] `createTemporaryPassword` sets `expiresAt` using `OTP_TTL_MINUTES` from `ConfigService`
-- [ ] `findTemporaryPassword` rejects OTPs with `expiresAt <= now`
-- [ ] `findUserForForgotPassword` looks up strictly by `property` and `value`
-- [ ] Gate check passes: `yarn test`
-- [ ] Test count: new unit tests pass alongside existing unit tests
+- [x] `createTemporaryPassword` sets `expiresAt` using `OTP_TTL_MINUTES` from `ConfigService`
+- [x] `findTemporaryPassword` rejects OTPs with `expiresAt <= now`
+- [x] `findUserForForgotPassword` looks up strictly by `property` and `value`
+- [x] Gate check passes: `yarn test`
+- [x] Test count: new unit tests pass alongside existing unit tests
 
 **Tests**: unit
 **Gate**: quick

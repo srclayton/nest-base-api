@@ -1,4 +1,5 @@
 import { HttpStatus, Inject, Injectable, forwardRef } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { compare, hash } from 'bcrypt';
 import { SignInAuthDto } from './dto/sign-in-auth.dto';
 import { UserService } from 'src/user/user.service';
@@ -20,6 +21,7 @@ export class AuthService {
     @InjectRepository(OneTimePassword)
     private temporaryPasswordRepository: Repository<OneTimePassword>,
     private readonly jwtService: JwtService,
+    private readonly configService: ConfigService,
   ) {}
   async hashPassword(password: string): Promise<string> {
     return await hash(password, 10);
@@ -114,11 +116,24 @@ export class AuthService {
     return otp;
   }
 
+  async findUserForForgotPassword(
+    forgotPasswordAuthDto: ForgotPasswordAuthDto,
+  ) {
+    return await this.userService.findByColumn(
+      forgotPasswordAuthDto.property,
+      forgotPasswordAuthDto.value,
+      ['id', 'email', 'isActive'],
+    );
+  }
+
   async createTemporaryPassword(data: User) {
+    const ttlMinutes = this.configService.getOrThrow<number>('OTP_TTL_MINUTES');
+    const expiresAt = new Date(Date.now() + ttlMinutes * 60_000);
     const temporaryPassword = this.temporaryPasswordRepository.create({
       user: data,
       password: data.password,
       isActive: true,
+      expiresAt,
     });
 
     if (await this.temporaryPasswordRepository.save(temporaryPassword))
@@ -134,7 +149,7 @@ export class AuthService {
   }
   async findTemporaryPassword(user: User) {
     const temporaryPassword = await this.temporaryPasswordRepository.findOne({
-      select: ['password', 'id'],
+      select: ['password', 'id', 'expiresAt'],
       where: {
         user: {
           id: user.id,
@@ -142,9 +157,19 @@ export class AuthService {
         isActive: true,
       },
     });
-    if (temporaryPassword)
+    if (
+      temporaryPassword &&
+      temporaryPassword.expiresAt.getTime() > Date.now()
+    )
       return { statusCode: HttpStatus.OK, message: temporaryPassword.password };
     return { statusCode: HttpStatus.NOT_FOUND };
+  }
+
+  async deactivateActiveTemporaryPasswords(user: User): Promise<void> {
+    await this.temporaryPasswordRepository.update(
+      { user: { id: user.id }, isActive: true },
+      { isActive: false, deletedAt: new Date() },
+    );
   }
 
   async deleteTemporaryPassword(user: User) {
