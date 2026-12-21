@@ -138,7 +138,7 @@ After M2 (`m2-hardened-auth`), every authenticated request reads `role` and `isA
 | BASE-44 | P1: Redis client configuration & startup validation ⭐ MVP | In Tasks | Implementing |
 | BASE-45 | P1: Redis client configuration & startup validation ⭐ MVP | In Tasks | Implementing |
 | BASE-46 | P1: Redis client configuration & startup validation ⭐ MVP | In Tasks | Implementing |
-| BASE-47 | P1: Redis client configuration & startup validation ⭐ MVP | In Tasks | Pending |
+| BASE-47 | P1: Redis client configuration & startup validation ⭐ MVP | In Tasks | Implementing |
 | BASE-48 | P1: Redis client configuration & startup validation ⭐ MVP | In Tasks | Implementing |
 | BASE-49 | P1: Redis role and `isActive` cache with invalidation & DB fallback ⭐ MVP | In Tasks | Pending |
 | BASE-50 | P1: Redis role and `isActive` cache with invalidation & DB fallback ⭐ MVP | In Tasks | Pending |

@@ -131,9 +131,9 @@ T8 → T9
 
 **Done when**:
 
-- [ ] `.env.example` lists all 5 `REDIS_*` variables with recommended example values
-- [ ] `docker-compose.yml` defines a `redis` service using `redis:alpine` exposing `6379:6379`
-- [ ] Gate check passes: `yarn build && yarn typecheck && yarn lint:check`
+- [x] `.env.example` lists all 5 `REDIS_*` variables with recommended example values
+- [x] `docker-compose.yml` defines a `redis` service using `redis:alpine` exposing `6379:6379`
+- [x] Gate check passes: `yarn build && yarn typecheck && yarn lint:check`
 
 **Tests**: none
 **Gate**: build
