@@ -59,4 +59,34 @@ describe('auth whoIAm (e2e)', () => {
       message: { id: admin.id, role: 'admin' },
     });
   });
+
+  it('records lastLoginAt on a successful login', async () => {
+    const agent = request.agent(app.getHttpServer());
+    await agent
+      .post('/auth/login')
+      .send({ username: 'admin', password: PASSWORD })
+      .expect(200);
+
+    const user = await users.findOne({ where: { username: 'admin' } });
+    expect(user?.lastLoginAt).not.toBeNull();
+  });
+
+  it('leaves lastLoginAt unchanged on a failed login', async () => {
+    const agent = request.agent(app.getHttpServer());
+    await agent
+      .post('/auth/login')
+      .send({ username: 'admin', password: PASSWORD })
+      .expect(200);
+
+    const before = await users.findOne({ where: { username: 'admin' } });
+    expect(before?.lastLoginAt).not.toBeNull();
+
+    await request(app.getHttpServer())
+      .post('/auth/login')
+      .send({ username: 'admin', password: 'wrong-password' })
+      .expect(403);
+
+    const after = await users.findOne({ where: { username: 'admin' } });
+    expect(after?.lastLoginAt).toEqual(before?.lastLoginAt);
+  });
 });

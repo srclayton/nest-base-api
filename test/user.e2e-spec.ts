@@ -108,7 +108,24 @@ describe('user authorization (e2e)', () => {
     );
   });
 
-  it('lets an admin create a user with a role longer than five characters', async () => {
+  it('defaults the role to user when no role is provided', async () => {
+    const agent = await login('admin');
+
+    await agent
+      .post('/user')
+      .send({
+        username: 'dave',
+        name: 'Dave',
+        password: PASSWORD,
+        email: 'dave@example.com',
+      })
+      .expect(201);
+
+    const created = await users.findOne({ where: { username: 'dave' } });
+    expect(created?.role).toBe('user');
+  });
+
+  it('rejects a create with a role outside the enum domain and creates no user', async () => {
     const agent = await login('admin');
 
     await agent
@@ -120,10 +137,9 @@ describe('user authorization (e2e)', () => {
         email: 'dave@example.com',
         role: 'manager',
       })
-      .expect(201);
+      .expect(422);
 
-    const created = await users.findOne({ where: { username: 'dave' } });
-    expect(created?.role).toBe('manager');
+    expect(await users.findOne({ where: { username: 'dave' } })).toBeNull();
   });
 
   it('forbids a non-admin from creating a user', async () => {

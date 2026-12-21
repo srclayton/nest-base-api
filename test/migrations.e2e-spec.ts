@@ -34,8 +34,9 @@ describe('initial schema migration', () => {
       data_type: string;
       character_maximum_length: number | null;
       is_nullable: string;
+      udt_name: string;
     }[] = await dataSource.query(
-      `SELECT column_name, data_type, character_maximum_length, is_nullable
+      `SELECT column_name, data_type, character_maximum_length, is_nullable, udt_name
          FROM information_schema.columns
         WHERE table_schema = 'public' AND table_name = 'user'
         ORDER BY ordinal_position`,
@@ -52,6 +53,7 @@ describe('initial schema migration', () => {
       'deletedAt',
       'isActive',
       'role',
+      'lastLoginAt',
     ]);
 
     const byName = Object.fromEntries(
@@ -67,27 +69,25 @@ describe('initial schema migration', () => {
     expect(byName.updatedAt.data_type).toBe('timestamp without time zone');
     expect(byName.deletedAt.is_nullable).toBe('YES');
     expect(byName.isActive.data_type).toBe('boolean');
-    expect(byName.role.data_type).toBe('character varying');
-    expect(byName.role.character_maximum_length).toBe(20);
+    expect(byName.role.udt_name).toBe('user_role_enum');
+    expect(byName.lastLoginAt.data_type).toBe('timestamp without time zone');
+    expect(byName.lastLoginAt.is_nullable).toBe('YES');
   });
 
-  it('accepts a 20 character role', async () => {
-    const role = 'a'.repeat(20);
-
-    await dataSource.query(
-      `INSERT INTO "user" (username, email, name, password, role)
-       VALUES ($1, $2, $3, $4, $5)`,
-      ['role-user', 'role@example.com', 'Role User', 'password', role],
-    );
-
-    const rows: { role: string; length: string }[] = await dataSource.query(
-      `SELECT role, length(role) AS length FROM "user" WHERE username = $1`,
-      ['role-user'],
-    );
-
-    expect(rows).toHaveLength(1);
-    expect(rows[0].role).toBe(role);
-    expect(Number(rows[0].length)).toBe(20);
+  it('rejects a role outside the enum domain', async () => {
+    await expect(
+      dataSource.query(
+        `INSERT INTO "user" (username, email, name, password, role)
+         VALUES ($1, $2, $3, $4, $5)`,
+        [
+          'role-user',
+          'role@example.com',
+          'Role User',
+          'password',
+          'superadmin',
+        ],
+      ),
+    ).rejects.toThrow();
   });
 
   it('applies no migration when run a second time', async () => {

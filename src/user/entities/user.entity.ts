@@ -63,7 +63,15 @@ export class User {
   readonly isActive: boolean;
   //-------------------------------------------------------------------
 
-  @Column({ type: 'varchar', length: 20, nullable: false, default: 'user' })
+  @Column({ type: 'timestamp', nullable: true })
+  readonly lastLoginAt: Date;
+
+  @Column({
+    type: 'enum',
+    enum: ['user', 'admin'],
+    nullable: false,
+    default: 'user',
+  })
   readonly role: string;
 
   //-------------------------------------------------------------------
