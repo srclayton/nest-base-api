@@ -1,10 +1,18 @@
-import { HttpStatus, Inject, Injectable, forwardRef } from '@nestjs/common';
+import {
+  HttpStatus,
+  Inject,
+  Injectable,
+  Logger,
+  forwardRef,
+} from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { FindOneOptions, Repository } from 'typeorm';
 import { User } from './entities/user.entity';
 import { AuthService } from 'src/auth/auth.service';
+import { RedisService } from 'src/common/redis/redis.service';
 import { ZodObject, z } from 'zod';
 import { PatchUserDto } from './dto/patch-user.dto';
 
@@ -14,13 +22,49 @@ export type UserAccess = {
   isActive: boolean;
 };
 
+function accessCacheKey(id: string): string {
+  return `user:access:${id}`;
+}
+
+function parseCachedAccess(raw: string, expectedId: string): UserAccess | null {
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (
+      typeof parsed !== 'object' ||
+      parsed === null ||
+      Array.isArray(parsed)
+    ) {
+      return null;
+    }
+    const candidate = parsed as Record<string, unknown>;
+    if (
+      candidate.id !== expectedId ||
+      typeof candidate.role !== 'string' ||
+      typeof candidate.isActive !== 'boolean'
+    ) {
+      return null;
+    }
+    return {
+      id: candidate.id,
+      role: candidate.role,
+      isActive: candidate.isActive,
+    };
+  } catch {
+    return null;
+  }
+}
+
 @Injectable()
 export class UserService {
+  private readonly logger = new Logger(UserService.name);
+
   constructor(
     @InjectRepository(User)
     private userRepository: Repository<User>,
     @Inject(forwardRef(() => AuthService))
     private authService: AuthService,
+    private redisService: RedisService,
+    private configService: ConfigService,
   ) {}
   async create(createUserDto: CreateUserDto) {
     const user = this.userRepository.create(createUserDto);
@@ -42,10 +86,51 @@ export class UserService {
     return { statusCode: HttpStatus.OK, data: data };
   }
   async findAccessById(id: string): Promise<UserAccess | null> {
-    return await this.userRepository.findOne({
+    const key = accessCacheKey(id);
+    try {
+      const cached = await this.redisService.get(key);
+      if (cached !== null) {
+        const parsed = parseCachedAccess(cached, id);
+        if (parsed) return parsed;
+        this.logger.warn(`Ignoring malformed cached user access for ${id}`);
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      this.logger.error(
+        `Redis get failed for user access ${id}, falling back to DB: ${message}`,
+      );
+    }
+
+    const row = await this.userRepository.findOne({
       select: ['id', 'role', 'isActive'],
       where: { id },
     });
+    if (!row) return null;
+
+    const access: UserAccess = {
+      id: row.id,
+      role: row.role,
+      isActive: row.isActive,
+    };
+    const ttlSeconds = this.configService.get<number>(
+      'REDIS_ROLE_CACHE_TTL_SECONDS',
+    );
+    try {
+      await this.redisService.set(key, JSON.stringify(access), ttlSeconds);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      this.logger.error(`Redis set failed for user access ${id}: ${message}`);
+    }
+    return access;
+  }
+
+  private async invalidateAccessCache(id: string): Promise<void> {
+    try {
+      await this.redisService.del(accessCacheKey(id));
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      this.logger.error(`Redis del failed for user access ${id}: ${message}`);
+    }
   }
 
   async findExistingUser(user?: string, email?: string) {
@@ -80,6 +165,7 @@ export class UserService {
       .execute();
     if (user.affected === 0)
       return { statusCode: HttpStatus.INTERNAL_SERVER_ERROR };
+    if (column === 'role') await this.invalidateAccessCache(id);
     return { statusCode: HttpStatus.OK };
   }
 
@@ -100,6 +186,7 @@ export class UserService {
     });
     if (response.affected === 0)
       return { statusCode: HttpStatus.INTERNAL_SERVER_ERROR };
+    await this.invalidateAccessCache(id);
     return { statusCode: HttpStatus.OK };
   }
 

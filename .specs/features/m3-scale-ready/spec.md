@@ -140,12 +140,12 @@ After M2 (`m2-hardened-auth`), every authenticated request reads `role` and `isA
 | BASE-46 | P1: Redis client configuration & startup validation ⭐ MVP | In Tasks | Implementing |
 | BASE-47 | P1: Redis client configuration & startup validation ⭐ MVP | In Tasks | Implementing |
 | BASE-48 | P1: Redis client configuration & startup validation ⭐ MVP | In Tasks | Implementing |
-| BASE-49 | P1: Redis role and `isActive` cache with invalidation & DB fallback ⭐ MVP | In Tasks | Pending |
-| BASE-50 | P1: Redis role and `isActive` cache with invalidation & DB fallback ⭐ MVP | In Tasks | Pending |
-| BASE-51 | P1: Redis role and `isActive` cache with invalidation & DB fallback ⭐ MVP | In Tasks | Pending |
-| BASE-52 | P1: Redis role and `isActive` cache with invalidation & DB fallback ⭐ MVP | In Tasks | Pending |
-| BASE-53 | P1: Redis role and `isActive` cache with invalidation & DB fallback ⭐ MVP | In Tasks | Pending |
-| BASE-54 | P1: Redis role and `isActive` cache with invalidation & DB fallback ⭐ MVP | In Tasks | Pending |
+| BASE-49 | P1: Redis role and `isActive` cache with invalidation & DB fallback ⭐ MVP | In Tasks | Implementing |
+| BASE-50 | P1: Redis role and `isActive` cache with invalidation & DB fallback ⭐ MVP | In Tasks | Implementing |
+| BASE-51 | P1: Redis role and `isActive` cache with invalidation & DB fallback ⭐ MVP | In Tasks | Implementing |
+| BASE-52 | P1: Redis role and `isActive` cache with invalidation & DB fallback ⭐ MVP | In Tasks | Implementing |
+| BASE-53 | P1: Redis role and `isActive` cache with invalidation & DB fallback ⭐ MVP | In Tasks | Implementing |
+| BASE-54 | P1: Redis role and `isActive` cache with invalidation & DB fallback ⭐ MVP | In Tasks | Implementing |
 | BASE-55 | P1: Redis-primary rate limiting with atomic Lua script & in-memory fallback ⭐ MVP | In Tasks | Pending |
 | BASE-56 | P1: Redis-primary rate limiting with atomic Lua script & in-memory fallback ⭐ MVP | In Tasks | Pending |
 | BASE-57 | P1: Redis-primary rate limiting with atomic Lua script & in-memory fallback ⭐ MVP | In Tasks | Pending |

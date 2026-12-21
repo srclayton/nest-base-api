@@ -201,12 +201,12 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Valid cache hit returns `{ id, role, isActive }` without calling `userRepository.findOne`
-- [ ] Miss or malformed JSON / mismatched `id` queries DB, caches `{ id, role, isActive }` with `REDIS_ROLE_CACHE_TTL_SECONDS`, and does not cache `null`
-- [ ] `patch` invalidates `user:access:<id>` only when `column === 'role'` and `affected !== 0`; `remove` invalidates only when `affected !== 0`
-- [ ] Redis `GET`/`SET`/`DEL` failures log errors and fall back cleanly without failing requests or rolling back DB writes
-- [ ] Gate check passes: `yarn test --runInBand`
-- [ ] Test count: all UserService unit tests pass alongside existing unit tests
+- [x] Valid cache hit returns `{ id, role, isActive }` without calling `userRepository.findOne`
+- [x] Miss or malformed JSON / mismatched `id` queries DB, caches `{ id, role, isActive }` with `REDIS_ROLE_CACHE_TTL_SECONDS`, and does not cache `null`
+- [x] `patch` invalidates `user:access:<id>` only when `column === 'role'` and `affected !== 0`; `remove` invalidates only when `affected !== 0`
+- [x] Redis `GET`/`SET`/`DEL` failures log errors and fall back cleanly without failing requests or rolling back DB writes
+- [x] Gate check passes: `yarn test --runInBand`
+- [x] Test count: all UserService unit tests pass alongside existing unit tests
 
 **Tests**: unit
 **Gate**: quick
