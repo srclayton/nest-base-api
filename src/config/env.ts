@@ -58,10 +58,9 @@ const envSchema = z.object({
     (seconds) => seconds <= 2_147_483_647,
     { message: 'must be at most 2147483647' },
   ),
-  REDIS_COMMAND_TIMEOUT_MS: positiveInt().refine(
-    (ms) => ms <= 2_147_483_647,
-    { message: 'must be at most 2147483647' },
-  ),
+  REDIS_COMMAND_TIMEOUT_MS: positiveInt().refine((ms) => ms <= 2_147_483_647, {
+    message: 'must be at most 2147483647',
+  }),
 });
 
 export type EnvConfig = z.infer<typeof envSchema>;
