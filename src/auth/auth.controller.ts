@@ -4,6 +4,7 @@ import {
   ForbiddenException,
   HttpStatus,
   InternalServerErrorException,
+  Logger,
   NotFoundException,
   Post,
   Req,
@@ -31,10 +32,22 @@ import { UserService } from 'src/user/user.service';
 import { ChangePasswordAuthDto } from './dto/change-password-auth.dto';
 import { ResponseLoginAuthDto } from './dto/response-login-auth.dto';
 
+const INVALID_CREDENTIALS_BODY = {
+  statusCode: HttpStatus.UNAUTHORIZED,
+  message: 'Invalid credentials',
+};
+
+const FORGOT_PASSWORD_ACCEPTED_BODY = {
+  statusCode: HttpStatus.ACCEPTED,
+  message: 'If the account exists, a temporary password has been sent.',
+};
+
 @Controller('auth')
 @ApiTags('auth')
 @ApiResponse({ status: 500, description: 'Internal server error' })
 export class AuthController {
+  private readonly logger = new Logger(AuthController.name);
+
   constructor(
     private readonly authService: AuthService,
     private readonly emailService: EmailService,
@@ -52,8 +65,7 @@ export class AuthController {
     description: 'Login successful',
     type: ResponseLoginAuthDto,
   })
-  @ApiResponse({ status: 403, description: 'Invalid credentials' })
-  @ApiResponse({ status: 404, description: 'User not found' })
+  @ApiResponse({ status: 401, description: 'Invalid credentials' })
   async login(@Body() signInAuthDto: SignInAuthDto, @Res() res: FastifyReply) {
     const signInAuthSchema = z.object({
       username: z.string().min(4).max(50),
@@ -62,7 +74,8 @@ export class AuthController {
 
     signInAuthSchema.parse(signInAuthDto);
     const user = await this.authService.findUser(signInAuthDto);
-    if (!user) throw new NotFoundException('User not found');
+    if (!user || !user.isActive)
+      return res.status(HttpStatus.UNAUTHORIZED).send(INVALID_CREDENTIALS_BODY);
 
     const isUserAndPasswordValid = await this.authService.comparePassword(
       signInAuthDto,
@@ -71,7 +84,9 @@ export class AuthController {
     if (!isUserAndPasswordValid) {
       const otp = await this.authService.findTemporaryPassword(user);
       if (otp.statusCode !== HttpStatus.OK)
-        throw new ForbiddenException('Invalid credentials');
+        return res
+          .status(HttpStatus.UNAUTHORIZED)
+          .send(INVALID_CREDENTIALS_BODY);
       const isUserAndOtpValid = await this.authService.comparePassword(
         signInAuthDto,
         {
@@ -80,7 +95,9 @@ export class AuthController {
         },
       );
       if (!isUserAndOtpValid)
-        throw new ForbiddenException('Invalid credentials');
+        return res
+          .status(HttpStatus.UNAUTHORIZED)
+          .send(INVALID_CREDENTIALS_BODY);
     }
 
     await this.userService.touchLastLogin(user.id);
@@ -140,53 +157,55 @@ export class AuthController {
   }
 
   @Post('forgotPassword')
+  @ApiResponse({
+    status: 202,
+    description: 'Request accepted if the account exists',
+  })
   async forgotPassword(
     @Res() res: FastifyReply,
     @Body() forgotPasswordAuthDto: ForgotPasswordAuthDto,
   ) {
     this.authService.isValidForgotPasswordDto(forgotPasswordAuthDto);
-    const isUserExists = await this.authService.findExistingUser(
+    const user = await this.authService.findUserForForgotPassword(
       forgotPasswordAuthDto,
     );
-    if (!isUserExists) throw new NotFoundException('User not found');
-    const user = await this.authService.getUserIdAndEmail(
-      forgotPasswordAuthDto,
-    );
-    const haveTemporaryPassword =
-      await this.authService.findTemporaryPassword(user);
-    if (haveTemporaryPassword.statusCode === HttpStatus.OK) {
-      const response = await this.authService.deleteTemporaryPassword(user);
-      if (response.statusCode !== HttpStatus.NO_CONTENT)
-        throw new InternalServerErrorException(
-          'Temporary password not created',
-        );
+    if (!user || !user.isActive)
+      return res
+        .status(HttpStatus.ACCEPTED)
+        .send(FORGOT_PASSWORD_ACCEPTED_BODY);
+
+    try {
+      await this.authService.deactivateActiveTemporaryPasswords(user);
+      const oneTimePassword = await this.authService.generateOTP();
+      const hashedPassword =
+        await this.authService.hashPassword(oneTimePassword);
+      const response = await this.authService.createTemporaryPassword({
+        ...user,
+        password: hashedPassword,
+      });
+      if (response.statusCode !== HttpStatus.CREATED) {
+        this.logger.error('Temporary password could not be created');
+        return res
+          .status(HttpStatus.ACCEPTED)
+          .send(FORGOT_PASSWORD_ACCEPTED_BODY);
+      }
+      const email = await this.emailService.sendEmail(
+        user.email,
+        process.env.EMAIL_CCO_ADDRESS || null,
+        'Solicitação de Troca de Senha - One Time Password',
+        oneTimePassword,
+      );
+      if (email.statusCode !== HttpStatus.CREATED) {
+        this.logger.error('OTP email could not be sent');
+      }
+    } catch (error) {
+      this.logger.error(
+        'Failed to process forgotPassword request',
+        error instanceof Error ? error.stack : undefined,
+      );
     }
 
-    const oneTimePassword = await this.authService.generateOTP();
-    const hashedPassword = await this.authService.hashPassword(oneTimePassword);
-    const data = {
-      ...user,
-      password: hashedPassword,
-    };
-    const response = await this.authService.createTemporaryPassword(data);
-    if (response.statusCode !== HttpStatus.CREATED)
-      throw new InternalServerErrorException('Temporary password not created');
-    const email = await this.emailService.sendEmail(
-      user.email,
-      process.env.EMAIL_CCO_ADDRESS || null,
-      'Solicitação de Troca de Senha - One Time Password',
-      oneTimePassword,
-    );
-    if (email.statusCode !== HttpStatus.CREATED)
-      throw new InternalServerErrorException('Email not sent');
-
-    return res.status(HttpStatus.CREATED).send({
-      statusCode: HttpStatus.CREATED,
-      message: {
-        oneTimePasswordId: response.message,
-        emailId: email.messageId,
-      },
-    });
+    return res.status(HttpStatus.ACCEPTED).send(FORGOT_PASSWORD_ACCEPTED_BODY);
   }
 
   @Post('deleteOTP')
@@ -226,7 +245,9 @@ export class AuthController {
     if (!isPasswordValid) {
       const otp = await this.authService.findTemporaryPassword(user);
       if (otp.statusCode !== HttpStatus.OK)
-        throw new NotFoundException('Invalid credentials');
+        return res
+          .status(HttpStatus.UNAUTHORIZED)
+          .send(INVALID_CREDENTIALS_BODY);
       isOtpValid = await this.authService.comparePassword(changePasswordDto, {
         ...user,
         password: otp.message,

@@ -180,12 +180,12 @@ T6 → T7
 
 **Done when**:
 
-- [ ] Login returns identical `401` `{ statusCode: 401, message: 'Invalid credentials' }` for unknown user, wrong password, inactive user (leaving `lastLoginAt` unchanged), and expired OTP
-- [ ] `forgotPassword` returns identical `202` generic body with no IDs for existing, missing, inactive, and email-failure cases (creating no OTP for missing/inactive, replacing OTP with fresh TTL for existing)
-- [ ] Valid non-expired OTP logs in with `200` `{ statusCode: 200, otp: true }`, stays active, and works in `changePassword` which deactivates it
-- [ ] Expired OTP in `changePassword` returns `401` and leaves password unchanged
-- [ ] Gate check passes: `yarn test && yarn test:e2e`
-- [ ] Test count: all auth e2e tests pass
+- [x] Login returns identical `401` `{ statusCode: 401, message: 'Invalid credentials' }` for unknown user, wrong password, inactive user (leaving `lastLoginAt` unchanged), and expired OTP
+- [x] `forgotPassword` returns identical `202` generic body with no IDs for existing, missing, inactive, and email-failure cases (creating no OTP for missing/inactive, replacing OTP with fresh TTL for existing)
+- [x] Valid non-expired OTP logs in with `200` `{ statusCode: 200, otp: true }`, stays active, and works in `changePassword` which deactivates it
+- [x] Expired OTP in `changePassword` returns `401` and leaves password unchanged
+- [x] Gate check passes: `yarn test && yarn test:e2e`
+- [x] Test count: all auth e2e tests pass
 
 **Tests**: e2e
 **Gate**: full

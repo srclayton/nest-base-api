@@ -152,17 +152,17 @@ After `m2-enum-and-last-login`, the authentication endpoints still leak account 
 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
-| BASE-25 | P1: Enumeration-safe auth responses ⭐ MVP | Design | Pending |
-| BASE-26 | P1: Enumeration-safe auth responses ⭐ MVP | Design | Pending |
-| BASE-27 | P1: Enumeration-safe auth responses ⭐ MVP | Design | Pending |
-| BASE-28 | P1: Enumeration-safe auth responses ⭐ MVP | Design | Pending |
-| BASE-29 | P1: Enumeration-safe auth responses ⭐ MVP | Design | Pending |
-| BASE-30 | P1: Enumeration-safe auth responses ⭐ MVP | Design | Pending |
-| BASE-31 | P1: OTP expiry ⭐ MVP | Design | Pending |
+| BASE-25 | P1: Enumeration-safe auth responses ⭐ MVP | Implemented | T5 |
+| BASE-26 | P1: Enumeration-safe auth responses ⭐ MVP | Implemented | T5 |
+| BASE-27 | P1: Enumeration-safe auth responses ⭐ MVP | Implemented | T5 |
+| BASE-28 | P1: Enumeration-safe auth responses ⭐ MVP | Implemented | T5 |
+| BASE-29 | P1: Enumeration-safe auth responses ⭐ MVP | Implemented | T5 |
+| BASE-30 | P1: Enumeration-safe auth responses ⭐ MVP | Implemented | T5 |
+| BASE-31 | P1: OTP expiry ⭐ MVP | Implemented | T4, T5 |
 | BASE-32 | P1: OTP expiry ⭐ MVP | Implemented | T3 |
-| BASE-33 | P1: OTP expiry ⭐ MVP | Design | Pending |
-| BASE-34 | P1: OTP expiry ⭐ MVP | Design | Pending |
-| BASE-35 | P1: OTP expiry ⭐ MVP | Design | Pending |
+| BASE-33 | P1: OTP expiry ⭐ MVP | Implemented | T4, T5 |
+| BASE-34 | P1: OTP expiry ⭐ MVP | Implemented | T4, T5 |
+| BASE-35 | P1: OTP expiry ⭐ MVP | Implemented | T4, T5 |
 | BASE-36 | P1: In-memory per-IP rate limiting ⭐ MVP | Design | Pending |
 | BASE-37 | P1: In-memory per-IP rate limiting ⭐ MVP | Design | Pending |
 | BASE-38 | P1: In-memory per-IP rate limiting ⭐ MVP | Design | Pending |
