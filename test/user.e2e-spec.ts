@@ -3,6 +3,7 @@ import { hash } from 'bcrypt';
 import * as request from 'supertest';
 import { DataSource, Repository } from 'typeorm';
 import { User } from '../src/user/entities/user.entity';
+import { RateLimitService } from '../src/common/rate-limit/rate-limit.service';
 import { createTestApp, resetDatabase, truncate } from './support/database';
 
 const PASSWORD = 'password123';
@@ -28,6 +29,7 @@ describe('user authorization (e2e)', () => {
 
   beforeEach(async () => {
     await truncate();
+    app.get(RateLimitService).reset();
     admin = await createUser('admin', 'admin@example.com', 'admin');
     alice = await createUser('alice', 'alice@example.com', 'user');
     bob = await createUser('bob', 'bob@example.com', 'user');

@@ -66,4 +66,12 @@
 - **Date**: 2026-12-07
 - **Status**: active
 
+### AD-009
+- **Decision**: Configurable constants (TTLs, rate-limit thresholds, windows, and similar operational parameters) must be read from environment variables (`.env`) and documented in `.env.example`, never hardcoded inline.
+- **Reason**: `nest-base-api` is a reusable template; forked projects need to tune timeouts, limits, and operational values per environment without editing source code.
+- **Trade-off**: slightly larger `.env.example` and a config/parsing step (with validation) at boot or call site.
+- **Scope**: all features and configuration constants across the repository.
+- **Date**: 2026-12-21
+- **Status**: active
+
 ## Handoff

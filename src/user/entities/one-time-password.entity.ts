@@ -41,4 +41,8 @@ export class OneTimePassword {
   @Column({ type: 'timestamp', nullable: true })
   readonly deletedAt: Date;
   //-------------------------------------------------------------------
+
+  @Column({ type: 'timestamp', nullable: false })
+  readonly expiresAt: Date;
+  //-------------------------------------------------------------------
 }

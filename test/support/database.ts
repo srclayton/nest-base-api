@@ -18,6 +18,8 @@ const TEST_DATABASE = process.env.DB_TEST_DATABASE || 'esquadri_test';
  */
 export function useTestDatabase(): void {
   process.env.DB_DATABASE = TEST_DATABASE;
+  if (!process.env.EMAIL_USER?.trim()) process.env.EMAIL_USER = 'test-user';
+  if (!process.env.EMAIL_PASS?.trim()) process.env.EMAIL_PASS = 'test-pass';
 }
 
 export async function getTestDataSource(): Promise<DataSource> {

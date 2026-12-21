@@ -3,6 +3,7 @@ import {
   FastifyAdapter,
   NestFastifyApplication,
 } from '@nestjs/platform-fastify';
+import { ConfigService } from '@nestjs/config';
 import { AppModule } from './app.module';
 import { LoggingInterceptor } from './common/interceptors/logging/logging.interceptor';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
@@ -33,11 +34,12 @@ async function bootstrap() {
     .build();
   const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
   SwaggerModule.setup('api', app, swaggerDocument);
+  const configService = app.get(ConfigService);
   app.enableCors({
-    origin: JSON.parse(process.env.API_CORS_ORIGIN),
+    origin: JSON.parse(configService.getOrThrow<string>('API_CORS_ORIGIN')),
     credentials: true,
   });
   app.register(fastifyCookie);
-  await app.listen(process.env.PORT || 8080, '0.0.0.0');
+  await app.listen(configService.getOrThrow<number>('PORT'), '0.0.0.0');
 }
 bootstrap();
