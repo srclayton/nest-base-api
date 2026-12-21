@@ -70,7 +70,7 @@ describe('AuthService OTP expiry and lookup', () => {
       expiresAt: now,
     } as OneTimePassword);
     await expect(service.findTemporaryPassword(user)).resolves.toEqual({
-      statusCode: HttpStatus.NOT_FOUND,
+      statusCode: HttpStatus.GONE,
     });
 
     otpRepository.findOne.mockResolvedValueOnce({
@@ -78,6 +78,11 @@ describe('AuthService OTP expiry and lookup', () => {
       password: 'hash',
       expiresAt: new Date(now.getTime() - 1000),
     } as OneTimePassword);
+    await expect(service.findTemporaryPassword(user)).resolves.toEqual({
+      statusCode: HttpStatus.GONE,
+    });
+
+    otpRepository.findOne.mockResolvedValueOnce(null);
     await expect(service.findTemporaryPassword(user)).resolves.toEqual({
       statusCode: HttpStatus.NOT_FOUND,
     });

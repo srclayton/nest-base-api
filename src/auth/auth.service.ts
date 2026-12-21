@@ -157,9 +157,10 @@ export class AuthService {
         isActive: true,
       },
     });
-    if (temporaryPassword && temporaryPassword.expiresAt.getTime() > Date.now())
-      return { statusCode: HttpStatus.OK, message: temporaryPassword.password };
-    return { statusCode: HttpStatus.NOT_FOUND };
+    if (!temporaryPassword) return { statusCode: HttpStatus.NOT_FOUND };
+    if (temporaryPassword.expiresAt.getTime() <= Date.now())
+      return { statusCode: HttpStatus.GONE };
+    return { statusCode: HttpStatus.OK, message: temporaryPassword.password };
   }
 
   async deactivateActiveTemporaryPasswords(user: User): Promise<void> {

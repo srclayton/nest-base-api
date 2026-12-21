@@ -8,9 +8,13 @@ const positiveInt = () =>
     .transform((value) =>
       typeof value === 'string' ? value.trim() : String(value),
     )
-    .refine((value) => /^[1-9]\d*$/.test(value), {
-      message: 'must be a positive integer',
-    })
+    .refine(
+      (value) =>
+        /^[1-9]\d*$/.test(value) && Number.isSafeInteger(Number(value)),
+      {
+        message: 'must be a safe positive integer',
+      },
+    )
     .transform((value) => Number.parseInt(value, 10));
 
 const envSchema = z.object({
@@ -34,7 +38,11 @@ const envSchema = z.object({
   JWT_PRIVATE_ACCESS_TOKEN: nonEmptyString(),
   JWT_PUBLIC_REFRESH_TOKEN: nonEmptyString(),
   JWT_PRIVATE_REFRESH_TOKEN: nonEmptyString(),
-  OTP_TTL_MINUTES: positiveInt(),
+  OTP_TTL_MINUTES: positiveInt().refine(
+    (minutes) =>
+      Number.isFinite(new Date(Date.now() + minutes * 60_000).getTime()),
+    { message: 'exceeds valid date range' },
+  ),
   RATE_LIMIT_GLOBAL_MAX: positiveInt(),
   RATE_LIMIT_GLOBAL_WINDOW_SECONDS: positiveInt(),
   LOGIN_RATE_LIMIT_MAX: positiveInt(),

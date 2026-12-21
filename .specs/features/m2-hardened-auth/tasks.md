@@ -308,7 +308,7 @@ Proof: run unit | ✓ parses a complete valid environment
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** EMAIL_USER/EMAIL_PASS empty in local `.env` during T3 e2e — user: "(Recommended) Manter EMAIL_USER e EMAIL_PASS obrigatórios em `env.ts` e preencher defaults apenas no helper de teste e2e (`test/support/database.ts`), sem mexer no `.env` real"
-**Dispatched:** none
+**Dispatched:** Verifier at `ad7cd11` (returned: FAIL, 4 findings closed in fix pass)
 **Walked:** not walked yet - the feature has no screen
 
 ---

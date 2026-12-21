@@ -42,6 +42,9 @@ describe('rate limiting (e2e)', () => {
 
   it('returns 429 with Retry-After after exceeding login limit', async () => {
     const max = configService.getOrThrow<number>('LOGIN_RATE_LIMIT_MAX');
+    const windowSeconds = configService.getOrThrow<number>(
+      'LOGIN_RATE_LIMIT_WINDOW_SECONDS',
+    );
 
     for (let i = 0; i < max; i += 1) {
       const allowed = await app.inject({
@@ -60,13 +63,19 @@ describe('rate limiting (e2e)', () => {
       payload: { username: 'nobody', password: 'wrong-password' },
     });
     expect(blocked.statusCode).toBe(429);
-    const retryAfter = Number(blocked.headers['retry-after']);
+    const rawRetryAfter = String(blocked.headers['retry-after'] ?? '');
+    expect(rawRetryAfter).toMatch(/^[1-9]\d*$/);
+    const retryAfter = Number(rawRetryAfter);
     expect(retryAfter).toBeGreaterThanOrEqual(1);
+    expect(retryAfter).toBeLessThanOrEqual(windowSeconds);
   });
 
   it('returns 429 with Retry-After after exceeding forgotPassword limit', async () => {
     const max = configService.getOrThrow<number>(
       'FORGOT_PASSWORD_RATE_LIMIT_MAX',
+    );
+    const windowSeconds = configService.getOrThrow<number>(
+      'FORGOT_PASSWORD_RATE_LIMIT_WINDOW_SECONDS',
     );
 
     for (let i = 0; i < max; i += 1) {
@@ -86,8 +95,11 @@ describe('rate limiting (e2e)', () => {
       payload: { property: 'email', value: 'missing@example.com' },
     });
     expect(blocked.statusCode).toBe(429);
-    const retryAfter = Number(blocked.headers['retry-after']);
+    const rawRetryAfter = String(blocked.headers['retry-after'] ?? '');
+    expect(rawRetryAfter).toMatch(/^[1-9]\d*$/);
+    const retryAfter = Number(rawRetryAfter);
     expect(retryAfter).toBeGreaterThanOrEqual(1);
+    expect(retryAfter).toBeLessThanOrEqual(windowSeconds);
   });
 
   it('keeps accepting requests from a different IP while one IP is throttled', async () => {
@@ -121,6 +133,9 @@ describe('rate limiting (e2e)', () => {
 
   it('returns 429 with Retry-After after exceeding global limit', async () => {
     const max = configService.getOrThrow<number>('RATE_LIMIT_GLOBAL_MAX');
+    const windowSeconds = configService.getOrThrow<number>(
+      'RATE_LIMIT_GLOBAL_WINDOW_SECONDS',
+    );
 
     for (let i = 0; i < max; i += 1) {
       const allowed = await app.inject({
@@ -137,7 +152,10 @@ describe('rate limiting (e2e)', () => {
       remoteAddress: '10.1.0.6',
     });
     expect(blocked.statusCode).toBe(429);
-    const retryAfter = Number(blocked.headers['retry-after']);
+    const rawRetryAfter = String(blocked.headers['retry-after'] ?? '');
+    expect(rawRetryAfter).toMatch(/^[1-9]\d*$/);
+    const retryAfter = Number(rawRetryAfter);
     expect(retryAfter).toBeGreaterThanOrEqual(1);
+    expect(retryAfter).toBeLessThanOrEqual(windowSeconds);
   });
 });

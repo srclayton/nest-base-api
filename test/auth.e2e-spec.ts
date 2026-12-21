@@ -169,6 +169,68 @@ describe('auth (e2e)', () => {
     expect(await otps.count()).toBe(0);
   });
 
+  it('returns generic 202 without creating OTP or sending email for an inactive user', async () => {
+    await users.save(
+      users.create({
+        username: 'inactive-fp',
+        name: 'Inactive FP',
+        password: await hash(PASSWORD, 10),
+        email: 'inactive-fp@example.com',
+        role: 'user',
+        isActive: false,
+      }),
+    );
+
+    const response = await request(app.getHttpServer())
+      .post('/auth/forgotPassword')
+      .send({ property: 'email', value: 'inactive-fp@example.com' })
+      .expect(202);
+
+    expect(response.body).toEqual(GENERIC_FORGOT_BODY);
+    expect(sendEmailSpy).not.toHaveBeenCalled();
+    expect(await otps.count()).toBe(0);
+  });
+
+  it('deactivates an existing OTP and creates a fresh one on forgotPassword', async () => {
+    const previous = await otps.save(
+      otps.create({
+        user: admin,
+        password: await hash('oldOtp1234', 10),
+        isActive: true,
+        expiresAt: new Date(Date.now() - 60_000),
+      }),
+    );
+
+    const response = await request(app.getHttpServer())
+      .post('/auth/forgotPassword')
+      .send({ property: 'email', value: admin.email })
+      .expect(202);
+
+    expect(response.body).toEqual(GENERIC_FORGOT_BODY);
+    const oldReloaded = await otps.findOne({ where: { id: previous.id } });
+    expect(oldReloaded?.isActive).toBe(false);
+    expect(oldReloaded?.deletedAt).not.toBeNull();
+
+    const activeOtps = await otps.find({
+      where: { user: { id: admin.id }, isActive: true },
+    });
+    expect(activeOtps).toHaveLength(1);
+    expect(activeOtps[0].id).not.toBe(previous.id);
+    expect(new Date(activeOtps[0].expiresAt).getTime()).toBeGreaterThan(
+      Date.now(),
+    );
+  });
+
+  it('keeps returning 404 on changePassword when password is wrong and no OTP exists', async () => {
+    const cookie = await loginAs('admin', PASSWORD);
+
+    await request(app.getHttpServer())
+      .post('/auth/changePassword')
+      .set('Cookie', cookie)
+      .send({ password: 'wrongPassword1', newPassword: 'newPassword123' })
+      .expect(404);
+  });
+
   it('returns generic 202 when sending the OTP email fails', async () => {
     const errorSpy = jest
       .spyOn(Logger.prototype, 'error')

@@ -74,6 +74,7 @@ describe('validateEnv', () => {
     env.OTP_TTL_MINUTES = '-5';
     env.LOGIN_RATE_LIMIT_MAX = '1.5';
     env.RATE_LIMIT_GLOBAL_WINDOW_SECONDS = 'abc';
+    env.FORGOT_PASSWORD_RATE_LIMIT_MAX = '9007199254740993';
 
     let thrown: Error | undefined;
     try {
@@ -87,5 +88,10 @@ describe('validateEnv', () => {
     expect(thrown?.message).toContain('OTP_TTL_MINUTES');
     expect(thrown?.message).toContain('LOGIN_RATE_LIMIT_MAX');
     expect(thrown?.message).toContain('RATE_LIMIT_GLOBAL_WINDOW_SECONDS');
+    expect(thrown?.message).toContain('FORGOT_PASSWORD_RATE_LIMIT_MAX');
+
+    const overflowEnv = buildValidEnv();
+    overflowEnv.OTP_TTL_MINUTES = '9007199254740991';
+    expect(() => validateEnv(overflowEnv)).toThrow('OTP_TTL_MINUTES');
   });
 });

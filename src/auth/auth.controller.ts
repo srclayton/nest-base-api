@@ -247,10 +247,12 @@ export class AuthController {
     let isOtpValid;
     if (!isPasswordValid) {
       const otp = await this.authService.findTemporaryPassword(user);
-      if (otp.statusCode !== HttpStatus.OK)
+      if (otp.statusCode === HttpStatus.GONE)
         return res
           .status(HttpStatus.UNAUTHORIZED)
           .send(INVALID_CREDENTIALS_BODY);
+      if (otp.statusCode !== HttpStatus.OK)
+        throw new NotFoundException('Invalid credentials');
       isOtpValid = await this.authService.comparePassword(changePasswordDto, {
         ...user,
         password: otp.message,
