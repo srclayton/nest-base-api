@@ -110,9 +110,9 @@ T10
 
 **Done when**:
 
-- [ ] `.env.example` documents `LOG_LEVEL=info` and `HEALTH_CHECK_TIMEOUT_MS=2000`
-- [ ] `test/support/database.ts` sets `LOG_LEVEL` and `HEALTH_CHECK_TIMEOUT_MS` only when missing from `process.env`
-- [ ] Gate check passes: `yarn build && yarn typecheck && yarn lint:check`
+- [x] `.env.example` documents `LOG_LEVEL=info` and `HEALTH_CHECK_TIMEOUT_MS=2000`
+- [x] `test/support/database.ts` sets `LOG_LEVEL` and `HEALTH_CHECK_TIMEOUT_MS` only when missing from `process.env`
+- [x] Gate check passes: `yarn build && yarn typecheck && yarn lint:check`
 
 **Tests**: none
 **Gate**: build

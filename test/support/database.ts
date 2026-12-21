@@ -20,6 +20,9 @@ export function useTestDatabase(): void {
   process.env.DB_DATABASE = TEST_DATABASE;
   if (!process.env.EMAIL_USER?.trim()) process.env.EMAIL_USER = 'test-user';
   if (!process.env.EMAIL_PASS?.trim()) process.env.EMAIL_PASS = 'test-pass';
+  if (!process.env.LOG_LEVEL?.trim()) process.env.LOG_LEVEL = 'info';
+  if (!process.env.HEALTH_CHECK_TIMEOUT_MS?.trim())
+    process.env.HEALTH_CHECK_TIMEOUT_MS = '2000';
 }
 
 export async function getTestDataSource(): Promise<DataSource> {

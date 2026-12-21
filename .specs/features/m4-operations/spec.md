@@ -168,7 +168,7 @@ Before a project forked from `nest-base-api` can deploy to production, operators
 | --- | --- | --- | --- |
 | OPS-01 | P1: Operational Environment Configuration | Phase 1 (T1) | Implemented |
 | OPS-02 | P1: Operational Environment Configuration | Phase 1 (T1) | Implemented |
-| OPS-03 | P1: Operational Environment Configuration | Phase 1 (T1) | Implemented |
+| OPS-03 | P1: Operational Environment Configuration | Phase 1 (T1, T2) | Implemented |
 | OPS-04 | P1: Health Check Endpoints | Design | Pending |
 | OPS-05 | P1: Health Check Endpoints | Design | Pending |
 | OPS-06 | P1: Health Check Endpoints | Design | Pending |
