@@ -168,9 +168,9 @@ After `m2-enum-and-last-login`, the authentication endpoints still leak account 
 | BASE-38 | P1: In-memory per-IP rate limiting ⭐ MVP | Design | Pending |
 | BASE-39 | P1: In-memory per-IP rate limiting ⭐ MVP | Design | Pending |
 | BASE-40 | P1: In-memory per-IP rate limiting ⭐ MVP | Design | Pending |
-| BASE-41 | P1: Startup environment validation ⭐ MVP | Design | Pending |
+| BASE-41 | P1: Startup environment validation ⭐ MVP | Implemented | T1, T2 |
 | BASE-42 | P1: Startup environment validation ⭐ MVP | Implemented | T1 |
-| BASE-43 | P1: Startup environment validation ⭐ MVP | Design | Pending |
+| BASE-43 | P1: Startup environment validation ⭐ MVP | Implemented | T1, T2 |
 
 **ID format:** `BASE-[NUMBER]`
 

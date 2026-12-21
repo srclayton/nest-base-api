@@ -109,10 +109,10 @@ T6 → T7
 
 **Done when**:
 
-- [ ] `AppModule` runs `validateEnv` at startup with `isGlobal: true`
-- [ ] `main.ts` reads `PORT` and `API_CORS_ORIGIN` from `ConfigService` with no hardcoded port fallback
-- [ ] `.env.example` lists all 7 new variables with recommended example values
-- [ ] Gate check passes: `yarn build && yarn typecheck && yarn lint:check`
+- [x] `AppModule` runs `validateEnv` at startup with `isGlobal: true`
+- [x] `main.ts` reads `PORT` and `API_CORS_ORIGIN` from `ConfigService` with no hardcoded port fallback
+- [x] `.env.example` lists all 7 new variables with recommended example values
+- [x] Gate check passes: `yarn build && yarn typecheck && yarn lint:check`
 
 **Tests**: none
 **Gate**: build
