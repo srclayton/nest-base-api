@@ -201,9 +201,9 @@ T10
 
 **Done when**:
 
-- [ ] `AppModule` imports `LoggerModule` and registers `LoggingInterceptor` as `APP_INTERCEPTOR`
-- [ ] `main.ts` uses `bufferLogs: true` and binds `app.useLogger(app.get(StructuredLoggerService))` without double-registering `LoggingInterceptor`
-- [ ] Gate check passes: `yarn build && yarn typecheck && yarn lint:check`
+- [x] `AppModule` imports `LoggerModule` and registers `LoggingInterceptor` as `APP_INTERCEPTOR`
+- [x] `main.ts` uses `bufferLogs: true` and binds `app.useLogger(app.get(StructuredLoggerService))` without double-registering `LoggingInterceptor`
+- [x] Gate check passes: `yarn build && yarn typecheck && yarn lint:check`
 
 **Tests**: none
 **Gate**: build
@@ -375,7 +375,7 @@ Proof: run unit | ✓ runs build, typecheck, lint:check, unit, and e2e commands
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** none
-**Dispatched:** M4 Batch Worker 1 (T1-T6) at `95fe9bf` (in progress)
+**Dispatched:** M4 Batch Worker 1 (T1-T6) returned (Phases 1-2 complete)
 **Walked:** not walked yet - the feature has no screen
 
 ---

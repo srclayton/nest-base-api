@@ -176,11 +176,11 @@ Before a project forked from `nest-base-api` can deploy to production, operators
 | OPS-08 | P1: Structured JSON Logging with Secret Redaction | Phase 2 (T3) | Implemented |
 | OPS-09 | P1: Structured JSON Logging with Secret Redaction | Phase 2 (T3) | Implemented |
 | OPS-10 | P1: Structured JSON Logging with Secret Redaction | Phase 2 (T3) | Implemented |
-| OPS-11 | P1: Structured JSON Logging with Secret Redaction | Phase 2 (T3) | Implemented |
-| OPS-12 | P1: Request Correlation ID and HTTP Access Logging | Phase 2 (T4) | Implemented |
-| OPS-13 | P1: Request Correlation ID and HTTP Access Logging | Phase 2 (T4) | Implemented |
-| OPS-14 | P1: Request Correlation ID and HTTP Access Logging | Phase 2 (T4) | Implemented |
-| OPS-15 | P1: Request Correlation ID and HTTP Access Logging | Phase 2 (T4) | Implemented |
+| OPS-11 | P1: Structured JSON Logging with Secret Redaction | Phase 2 (T3, T5, T6) | Implemented |
+| OPS-12 | P1: Request Correlation ID and HTTP Access Logging | Phase 2 (T4, T6) | Implemented |
+| OPS-13 | P1: Request Correlation ID and HTTP Access Logging | Phase 2 (T4, T6) | Implemented |
+| OPS-14 | P1: Request Correlation ID and HTTP Access Logging | Phase 2 (T4, T6) | Implemented |
+| OPS-15 | P1: Request Correlation ID and HTTP Access Logging | Phase 2 (T4, T6) | Implemented |
 | OPS-16 | P1: Continuous Integration Workflow | Design | Pending |
 | OPS-17 | P1: Continuous Integration Workflow | Design | Pending |
 | OPS-18 | P1: Continuous Integration Workflow | Design | Pending |
