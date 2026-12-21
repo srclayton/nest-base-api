@@ -72,12 +72,21 @@ describe('auth whoIAm (e2e)', () => {
   });
 
   it('leaves lastLoginAt unchanged on a failed login', async () => {
+    const agent = request.agent(app.getHttpServer());
+    await agent
+      .post('/auth/login')
+      .send({ username: 'admin', password: PASSWORD })
+      .expect(200);
+
+    const before = await users.findOne({ where: { username: 'admin' } });
+    expect(before?.lastLoginAt).not.toBeNull();
+
     await request(app.getHttpServer())
       .post('/auth/login')
       .send({ username: 'admin', password: 'wrong-password' })
       .expect(403);
 
-    const user = await users.findOne({ where: { username: 'admin' } });
-    expect(user?.lastLoginAt).toBeNull();
+    const after = await users.findOne({ where: { username: 'admin' } });
+    expect(after?.lastLoginAt).toEqual(before?.lastLoginAt);
   });
 });
