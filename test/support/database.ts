@@ -1,0 +1,71 @@
+import 'dotenv/config';
+import { Test } from '@nestjs/testing';
+import {
+  FastifyAdapter,
+  NestFastifyApplication,
+} from '@nestjs/platform-fastify';
+import { fastifyCookie } from '@fastify/cookie';
+import { DataSource } from 'typeorm';
+import { TypeOrmExceptionsFilter } from '../../src/common/filters/type-orm-exceptions/type-orm-exceptions.filter';
+import { ZodExceptionsFilter } from '../../src/common/filters/zod-exceptions/zod-exceptions.filter';
+import { JwtExceptionsFilter } from '../../src/common/filters/jwt-exceptions/jwt-exceptions.filter';
+import { NotFoundExceptionsFilter } from '../../src/common/filters/not-found-exceptions/not-found-exceptions.filter';
+
+const TEST_DATABASE = process.env.DB_TEST_DATABASE || 'esquadri_test';
+
+/**
+ * Point the process at the test database before any module reads DB_DATABASE.
+ */
+export function useTestDatabase(): void {
+  process.env.DB_DATABASE = TEST_DATABASE;
+}
+
+export async function getTestDataSource(): Promise<DataSource> {
+  useTestDatabase();
+  const { AppDataSource } = await import('../../src/database/data-source');
+  if (!AppDataSource.isInitialized) await AppDataSource.initialize();
+  return AppDataSource;
+}
+
+/**
+ * Drop the public schema and rebuild it from migrations only.
+ */
+export async function resetDatabase(): Promise<DataSource> {
+  const dataSource = await getTestDataSource();
+  await dataSource.query('DROP SCHEMA IF EXISTS public CASCADE');
+  await dataSource.query('CREATE SCHEMA public');
+  await dataSource.runMigrations();
+  return dataSource;
+}
+
+/**
+ * Remove every row from the tables created by the initial migration.
+ */
+export async function truncate(): Promise<void> {
+  const dataSource = await getTestDataSource();
+  await dataSource.query(
+    'TRUNCATE TABLE "user", "one_time_password" RESTART IDENTITY CASCADE',
+  );
+}
+
+/**
+ * Boot the Nest app against the test database, faithfully to main.ts.
+ */
+export async function createTestApp(): Promise<NestFastifyApplication> {
+  useTestDatabase();
+  const { AppModule } = await import('../../src/app.module');
+  const moduleRef = await Test.createTestingModule({
+    imports: [AppModule],
+  }).compile();
+  const app = moduleRef.createNestApplication<NestFastifyApplication>(
+    new FastifyAdapter(),
+  );
+  app.useGlobalFilters(new TypeOrmExceptionsFilter());
+  app.useGlobalFilters(new ZodExceptionsFilter());
+  app.useGlobalFilters(new JwtExceptionsFilter());
+  app.useGlobalFilters(new NotFoundExceptionsFilter());
+  await app.register(fastifyCookie);
+  await app.init();
+  await app.getHttpAdapter().getInstance().ready();
+  return app;
+}

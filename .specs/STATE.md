@@ -58,4 +58,12 @@
 - **Date**: 2026-12-07
 - **Status**: active
 
+### AD-008
+- **Decision**: Development follows a simplified git-flow: `main` holds the released state, `development` integrates, and work happens on short-lived `feature/<slug>` branches that branch from and merge back into `development`. Hotfixes branch from `main` and merge into both `main` and `development`.
+- **Reason**: continuous development needs an integration line that never puts unfinished work on what is released, and short-lived branches keep each spec reviewable on its own.
+- **Trade-off**: two long-lived branches and merge commits; a hotfix must be back-merged, and `main` never receives direct commits.
+- **Scope**: every change in this repository.
+- **Date**: 2026-12-07
+- **Status**: active
+
 ## Handoff

@@ -9,10 +9,12 @@ import {
   Inject,
   forwardRef,
   ConflictException,
+  ForbiddenException,
   InternalServerErrorException,
   HttpStatus,
   Get,
   NotFoundException,
+  Req,
   Res,
 } from '@nestjs/common';
 
@@ -26,9 +28,11 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { AuthGuard } from 'src/auth/auth.guard';
+import { Roles, RolesGuard } from 'src/auth/roles.guard';
+import { canPatchUser } from './user.policy';
 import { z } from 'zod';
 import { AuthService } from 'src/auth/auth.service';
-import { FastifyReply } from 'fastify';
+import { FastifyReply, FastifyRequest } from 'fastify';
 import { PatchUserDto } from './dto/patch-user.dto';
 import { ErrorCommonDto } from 'src/common/dto/error-common.dto';
 import { ResponseCreateUserDto } from './dto/response-create-user.dto';
@@ -71,6 +75,8 @@ export class UserController {
   ) {}
 
   @Post()
+  @Roles('admin')
+  @UseGuards(RolesGuard)
   @ApiOperation({
     summary: 'Create a New User',
     description:
@@ -87,7 +93,7 @@ export class UserController {
       name: z.string().min(3).max(100),
       password: z.string().min(8).max(24),
       email: z.string().email(),
-      role: z.string().max(5).nullable().optional(),
+      role: z.string().max(20).nullable().optional(),
     });
     userSchema.parse(createUserDto);
     const existingUser = await this.userService.findExistingUser(
@@ -126,8 +132,14 @@ export class UserController {
     description: 'User found',
     type: ResponseGetByIdUserDto,
   })
-  async findOne(@Param('id') id: string, @Res() res: FastifyReply) {
+  async findOne(
+    @Param('id') id: string,
+    @Req() req: FastifyRequest,
+    @Res() res: FastifyReply,
+  ) {
     this.userService.isUuid(id);
+    if (req.user.role !== 'admin' && req.user.id !== id)
+      throw new ForbiddenException('Forbidden resource');
 
     const response = await this.userService.findOne(id);
 
@@ -155,10 +167,13 @@ export class UserController {
   async update(
     @Param('id') id: string,
     @Body() patchUserDto: PatchUserDto,
+    @Req() req: FastifyRequest,
     @Res() res: FastifyReply,
   ) {
-    this.userService.isUuid(id);
     this.userService.isValidePathUserDto(patchUserDto);
+    if (!canPatchUser(req.user, id, patchUserDto.property))
+      throw new ForbiddenException('Forbidden resource');
+    this.userService.isUuid(id);
     const response = await this.userService.findOne(id);
     if (response.statusCode === HttpStatus.NOT_FOUND)
       throw new NotFoundException('User not found');
@@ -176,6 +191,8 @@ export class UserController {
   }
 
   @Delete(':id')
+  @Roles('admin')
+  @UseGuards(RolesGuard)
   @ApiParam({
     name: 'id',
     description: 'UUID of the user',
