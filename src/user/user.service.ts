@@ -83,6 +83,16 @@ export class UserService {
     return { statusCode: HttpStatus.OK };
   }
 
+  async touchLastLogin(userId: string): Promise<void> {
+    const now = new Date();
+    await this.userRepository
+      .createQueryBuilder()
+      .update(User)
+      .set({ lastLoginAt: now, updatedAt: now })
+      .where({ id: userId })
+      .execute();
+  }
+
   async remove(id: string) {
     const response = await this.userRepository.update(id, {
       isActive: false,
