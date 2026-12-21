@@ -133,10 +133,10 @@ T6 → T7
 
 **Done when**:
 
-- [ ] Empty database migration creates `one_time_password.expiresAt` as `timestamp NOT NULL`
-- [ ] Running migrations twice remains a no-op
-- [ ] Gate check passes: `yarn test && yarn test:e2e`
-- [ ] Test count: all existing migration tests plus `expiresAt` assertion pass
+- [x] Empty database migration creates `one_time_password.expiresAt` as `timestamp NOT NULL`
+- [x] Running migrations twice remains a no-op
+- [x] Gate check passes: `yarn test && yarn test:e2e`
+- [x] Test count: all existing migration tests plus `expiresAt` assertion pass
 
 **Tests**: e2e
 **Gate**: full
@@ -307,7 +307,7 @@ Proof: run unit | ✓ parses a complete valid environment
 
 The feature's live state, written as it happens - a compaction gives no warning.
 
-**Settled mid-build:** none
+**Settled mid-build:** EMAIL_USER/EMAIL_PASS empty in local `.env` during T3 e2e — user: "(Recommended) Manter EMAIL_USER e EMAIL_PASS obrigatórios em `env.ts` e preencher defaults apenas no helper de teste e2e (`test/support/database.ts`), sem mexer no `.env` real"
 **Dispatched:** none
 **Walked:** not walked yet - the feature has no screen
 

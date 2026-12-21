@@ -72,6 +72,22 @@ describe('initial schema migration', () => {
     expect(byName.role.udt_name).toBe('user_role_enum');
     expect(byName.lastLoginAt.data_type).toBe('timestamp without time zone');
     expect(byName.lastLoginAt.is_nullable).toBe('YES');
+
+    const otpColumns: {
+      column_name: string;
+      data_type: string;
+      is_nullable: string;
+    }[] = await dataSource.query(
+      `SELECT column_name, data_type, is_nullable
+         FROM information_schema.columns
+        WHERE table_schema = 'public' AND table_name = 'one_time_password'
+        ORDER BY ordinal_position`,
+    );
+    const otpByName = Object.fromEntries(
+      otpColumns.map((column) => [column.column_name, column]),
+    );
+    expect(otpByName.expiresAt.data_type).toBe('timestamp without time zone');
+    expect(otpByName.expiresAt.is_nullable).toBe('NO');
   });
 
   it('rejects a role outside the enum domain', async () => {

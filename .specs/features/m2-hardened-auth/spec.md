@@ -159,7 +159,7 @@ After `m2-enum-and-last-login`, the authentication endpoints still leak account 
 | BASE-29 | P1: Enumeration-safe auth responses ⭐ MVP | Design | Pending |
 | BASE-30 | P1: Enumeration-safe auth responses ⭐ MVP | Design | Pending |
 | BASE-31 | P1: OTP expiry ⭐ MVP | Design | Pending |
-| BASE-32 | P1: OTP expiry ⭐ MVP | Design | Pending |
+| BASE-32 | P1: OTP expiry ⭐ MVP | Implemented | T3 |
 | BASE-33 | P1: OTP expiry ⭐ MVP | Design | Pending |
 | BASE-34 | P1: OTP expiry ⭐ MVP | Design | Pending |
 | BASE-35 | P1: OTP expiry ⭐ MVP | Design | Pending |
