@@ -157,12 +157,12 @@ T10
 
 **Done when**:
 
-- [ ] Valid trimmed `x-request-id` (`^[A-Za-z0-9_-]{1,128}$`) is echoed on response header and logged
-- [ ] Missing, array, empty, oversized, or invalid `x-request-id` is replaced with a UUID v4 from `crypto.randomUUID()`
-- [ ] Completion emits `info` JSON with `requestId`, `method`, query-stripped `path`, `statusCode`, and `durationMs`
-- [ ] Errors emit `error` JSON with derived `statusCode` (`HttpException.getStatus()` or `500`) and rethrow unchanged
-- [ ] Gate check passes: `yarn test --runInBand`
-- [ ] Test count: all unit tests in `src/common/interceptors/logging/logging.interceptor.spec.ts` pass
+- [x] Valid trimmed `x-request-id` (`^[A-Za-z0-9_-]{1,128}$`) is echoed on response header and logged
+- [x] Missing, array, empty, oversized, or invalid `x-request-id` is replaced with a UUID v4 from `crypto.randomUUID()`
+- [x] Completion emits `info` JSON with `requestId`, `method`, query-stripped `path`, `statusCode`, and `durationMs`
+- [x] Errors emit `error` JSON with derived `statusCode` (`HttpException.getStatus()` or `500`) and rethrow unchanged
+- [x] Gate check passes: `yarn test --runInBand`
+- [x] Test count: all unit tests in `src/common/interceptors/logging/logging.interceptor.spec.ts` pass
 
 **Tests**: unit
 **Gate**: quick
