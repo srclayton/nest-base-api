@@ -46,10 +46,7 @@ export function stripQueryString(url: string | undefined): string {
 export class LoggingInterceptor implements NestInterceptor {
   constructor(private readonly logger: StructuredLoggerService) {}
 
-  intercept(
-    context: ExecutionContext,
-    next: CallHandler,
-  ): Observable<unknown> {
+  intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
     const http = context.switchToHttp();
     const request = http.getRequest<HttpRequestLike>();
     const response = http.getResponse<HttpResponseLike>();

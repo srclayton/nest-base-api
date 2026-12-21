@@ -181,8 +181,8 @@ T10
 
 **Done when**:
 
-- [ ] `LoggerModule` is `@Global()` and exports `StructuredLoggerService` using `ConfigService`
-- [ ] Gate check passes: `yarn build && yarn typecheck && yarn lint:check`
+- [x] `LoggerModule` is `@Global()` and exports `StructuredLoggerService` using `ConfigService`
+- [x] Gate check passes: `yarn build && yarn typecheck && yarn lint:check`
 
 **Tests**: none
 **Gate**: build

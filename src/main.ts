@@ -6,6 +6,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { AppModule } from './app.module';
 import { LoggingInterceptor } from './common/interceptors/logging/logging.interceptor';
+import { StructuredLoggerService } from './common/logging/structured-logger.service';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { TypeOrmExceptionsFilter } from './common/filters/type-orm-exceptions/type-orm-exceptions.filter';
 import { ZodExceptionsFilter } from './common/filters/zod-exceptions/zod-exceptions.filter';
@@ -23,7 +24,9 @@ async function bootstrap() {
       logger: ['error', 'warn', 'log'],
     },
   );
-  app.useGlobalInterceptors(new LoggingInterceptor());
+  app.useGlobalInterceptors(
+    new LoggingInterceptor(new StructuredLoggerService('info')),
+  );
   app.useGlobalFilters(new TypeOrmExceptionsFilter());
   app.useGlobalFilters(new ZodExceptionsFilter());
   app.useGlobalFilters(new JwtExceptionsFilter());
