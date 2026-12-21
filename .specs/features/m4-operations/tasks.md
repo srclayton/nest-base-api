@@ -88,10 +88,10 @@ T10
 
 **Done when**:
 
-- [ ] `LOG_LEVEL` accepts trimmed `debug`, `info`, `warn`, `error` and rejects missing or invalid values naming `LOG_LEVEL` without exposing secret values
-- [ ] `HEALTH_CHECK_TIMEOUT_MS` accepts safe positive integers and rejects missing, zero, negative, float, non-numeric, or unsafe integers naming `HEALTH_CHECK_TIMEOUT_MS`
-- [ ] Gate check passes: `yarn test --runInBand`
-- [ ] Test count: all unit tests in `src/config/env.spec.ts` pass with no silent deletions
+- [x] `LOG_LEVEL` accepts trimmed `debug`, `info`, `warn`, `error` and rejects missing or invalid values naming `LOG_LEVEL` without exposing secret values
+- [x] `HEALTH_CHECK_TIMEOUT_MS` accepts safe positive integers and rejects missing, zero, negative, float, non-numeric, or unsafe integers naming `HEALTH_CHECK_TIMEOUT_MS`
+- [x] Gate check passes: `yarn test --runInBand`
+- [x] Test count: all unit tests in `src/config/env.spec.ts` pass with no silent deletions
 
 **Tests**: unit
 **Gate**: quick
@@ -375,7 +375,7 @@ Proof: run unit | ✓ runs build, typecheck, lint:check, unit, and e2e commands
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** none
-**Dispatched:** none
+**Dispatched:** M4 Batch Worker 1 (T1-T6) at `95fe9bf` (in progress)
 **Walked:** not walked yet - the feature has no screen
 
 ---

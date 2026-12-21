@@ -17,6 +17,11 @@ const positiveInt = () =>
     )
     .transform((value) => Number.parseInt(value, 10));
 
+export const LOG_LEVELS = ['debug', 'info', 'warn', 'error'] as const;
+export type LogLevel = (typeof LOG_LEVELS)[number];
+
+const logLevel = () => z.string().trim().pipe(z.enum(LOG_LEVELS));
+
 const envSchema = z.object({
   DB_TYPE: nonEmptyString(),
   DB_HOST: nonEmptyString(),
@@ -49,6 +54,8 @@ const envSchema = z.object({
   LOGIN_RATE_LIMIT_WINDOW_SECONDS: positiveInt(),
   FORGOT_PASSWORD_RATE_LIMIT_MAX: positiveInt(),
   FORGOT_PASSWORD_RATE_LIMIT_WINDOW_SECONDS: positiveInt(),
+  LOG_LEVEL: logLevel(),
+  HEALTH_CHECK_TIMEOUT_MS: positiveInt(),
 });
 
 export type EnvConfig = z.infer<typeof envSchema>;
