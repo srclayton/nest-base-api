@@ -87,9 +87,9 @@ T8 → T9
 
 **Done when**:
 
-- [ ] `ioredis` `5.8.2` is listed under `dependencies` in `package.json` and locked in `yarn.lock`
-- [ ] `bcrypt` native binding loads without rebuild errors
-- [ ] Gate check passes: `yarn build && yarn typecheck && yarn lint:check`
+- [x] `ioredis` `5.8.2` is listed under `dependencies` in `package.json` and locked in `yarn.lock`
+- [x] `bcrypt` native binding loads without rebuild errors
+- [x] Gate check passes: `yarn build && yarn typecheck && yarn lint:check`
 
 **Tests**: none
 **Gate**: build
@@ -346,7 +346,7 @@ Proof: run e2e | ✓ keeps accepting requests from a different IP while one IP i
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** none
-**Dispatched:** none
+**Dispatched:** M3 Batch Worker 1 (T1–T7, Phases 1–3) on 2026-12-21 at base `06e3006`
 **Walked:** not walked yet - the feature has no screen
 
 ---
