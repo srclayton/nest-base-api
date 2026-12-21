@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: `.specs/features/m4-operations/design.md`
-**Status**: Approved
+**Status**: Done
 **Approved**: 2026-12-21 - user: "Você está autorizado a iniciar imediatamente o desenvolvimento dos módulos M3 e M4, sem necessidade de aguardar novas confirmações ou autorizações minhas."
 **Build**: `yarn build; yarn typecheck; yarn lint:check`
 **Run unit**: `yarn test --runInBand --verbose`
@@ -295,12 +295,12 @@ T10
 
 **Done when**:
 
-- [ ] Triggers on `push` and `pull_request` for `main` and `development`
-- [ ] Configures Node.js 22 with Yarn cache, `yarn install --frozen-lockfile`, and `postgres:16-alpine` with `pg_isready` health check
-- [ ] Sets all non-secret `validateEnv` env vars (including `LOG_LEVEL` and `HEALTH_CHECK_TIMEOUT_MS`) and generates ephemeral RS256 JWT keys via `openssl`
-- [ ] Runs `yarn build`, `yarn typecheck`, `yarn lint:check`, `yarn test --runInBand`, and `yarn test:e2e --runInBand`
-- [ ] Gate check passes: `yarn test --runInBand && yarn test:e2e --runInBand`
-- [ ] Test count: all unit and e2e tests pass
+- [x] Triggers on `push` and `pull_request` for `main` and `development`
+- [x] Configures Node.js 22 with Yarn cache, `yarn install --frozen-lockfile`, and `postgres:16-alpine` with `pg_isready` health check
+- [x] Sets all non-secret `validateEnv` env vars (including `LOG_LEVEL` and `HEALTH_CHECK_TIMEOUT_MS`) and generates ephemeral RS256 JWT keys via `openssl`
+- [x] Runs `yarn build`, `yarn typecheck`, `yarn lint:check`, `yarn test --runInBand`, and `yarn test:e2e --runInBand`
+- [x] Gate check passes: `yarn test --runInBand && yarn test:e2e --runInBand`
+- [x] Test count: all unit and e2e tests pass
 
 **Tests**: unit
 **Gate**: full
@@ -375,7 +375,7 @@ Proof: run unit | ✓ runs build, typecheck, lint:check, unit, and e2e commands
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** none
-**Dispatched:** M4 Batch Worker 1 (T1-T6) returned (Phases 1-2 complete); M4 Batch Worker 2 (T7-T10) running
+**Dispatched:** M4 Batch Worker 1 (T1-T6) returned (Phases 1-2 complete); M4 Batch Worker 2 (T7-T10) returned (Phases 3-4 complete)
 **Walked:** not walked yet - the feature has no screen
 
 ---

@@ -181,10 +181,10 @@ Before a project forked from `nest-base-api` can deploy to production, operators
 | OPS-13 | P1: Request Correlation ID and HTTP Access Logging | Phase 2 (T4, T6) | Implemented |
 | OPS-14 | P1: Request Correlation ID and HTTP Access Logging | Phase 2 (T4, T6) | Implemented |
 | OPS-15 | P1: Request Correlation ID and HTTP Access Logging | Phase 2 (T4, T6) | Implemented |
-| OPS-16 | P1: Continuous Integration Workflow | Design | Pending |
-| OPS-17 | P1: Continuous Integration Workflow | Design | Pending |
-| OPS-18 | P1: Continuous Integration Workflow | Design | Pending |
-| OPS-19 | P1: Continuous Integration Workflow | Design | Pending |
+| OPS-16 | P1: Continuous Integration Workflow | Phase 4 (T10) | Implemented |
+| OPS-17 | P1: Continuous Integration Workflow | Phase 4 (T10) | Implemented |
+| OPS-18 | P1: Continuous Integration Workflow | Phase 4 (T10) | Implemented |
+| OPS-19 | P1: Continuous Integration Workflow | Phase 4 (T10) | Implemented |
 
 **Coverage:** 19 total, 19 mapped to tasks, 0 unmapped.
 
