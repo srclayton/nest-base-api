@@ -25,11 +25,15 @@ describe('RateLimitService', () => {
     const service = new RateLimitService();
     const start = 1_000_000;
 
-    expect(service.consume('login', '10.0.0.1', 1, 60, start).allowed).toBe(true);
+    expect(service.consume('login', '10.0.0.1', 1, 60, start).allowed).toBe(
+      true,
+    );
     expect(service.consume('login', '10.0.0.1', 1, 60, start).allowed).toBe(
       false,
     );
-    expect(service.consume('login', '10.0.0.2', 1, 60, start).allowed).toBe(true);
+    expect(service.consume('login', '10.0.0.2', 1, 60, start).allowed).toBe(
+      true,
+    );
     expect(
       service.consume('forgotPassword', '10.0.0.1', 1, 60, start).allowed,
     ).toBe(true);
@@ -39,7 +43,9 @@ describe('RateLimitService', () => {
     const service = new RateLimitService();
     const start = 1_000_000;
 
-    expect(service.consume('login', '10.0.0.1', 1, 60, start).allowed).toBe(true);
+    expect(service.consume('login', '10.0.0.1', 1, 60, start).allowed).toBe(
+      true,
+    );
     expect(service.consume('login', '10.0.0.1', 1, 60, start).allowed).toBe(
       false,
     );
