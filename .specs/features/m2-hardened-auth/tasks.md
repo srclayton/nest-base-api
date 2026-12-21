@@ -206,11 +206,11 @@ T6 → T7
 
 **Done when**:
 
-- [ ] `consume()` enforces `max` per `windowSeconds` per `(bucket, ip)`, computes `retryAfterSeconds >= 1`, and resets after the window expires
-- [ ] Distinct IPs maintain independent counters
-- [ ] Guard reads all limits from `ConfigService` and sets `Retry-After` on `429`
-- [ ] Gate check passes: `yarn test`
-- [ ] Test count: rate-limit unit tests pass
+- [x] `consume()` enforces `max` per `windowSeconds` per `(bucket, ip)`, computes `retryAfterSeconds >= 1`, and resets after the window expires
+- [x] Distinct IPs maintain independent counters
+- [x] Guard reads all limits from `ConfigService` and sets `Retry-After` on `429`
+- [x] Gate check passes: `yarn test`
+- [x] Test count: rate-limit unit tests pass
 
 **Tests**: unit
 **Gate**: quick
