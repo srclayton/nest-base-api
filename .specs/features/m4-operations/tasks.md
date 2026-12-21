@@ -246,11 +246,11 @@ T10
 
 **Done when**:
 
-- [ ] `getLiveness()` returns `{ status: 'ok', uptimeSeconds, timestamp }` with non-negative integer uptime and ISO-8601 timestamp without querying the DB
-- [ ] `checkReadiness()` returns `{ status: 'ok', checks: { database: 'up' } }` when `SELECT 1` succeeds in time
-- [ ] `checkReadiness()` clears its timer and throws `ServiceUnavailableException({ status: 'error', checks: { database: 'down' } })` on DB rejection or timeout without logging or returning secrets
-- [ ] Gate check passes: `yarn test --runInBand`
-- [ ] Test count: all unit tests in `src/health/health.service.spec.ts` pass
+- [x] `getLiveness()` returns `{ status: 'ok', uptimeSeconds, timestamp }` with non-negative integer uptime and ISO-8601 timestamp without querying the DB
+- [x] `checkReadiness()` returns `{ status: 'ok', checks: { database: 'up' } }` when `SELECT 1` succeeds in time
+- [x] `checkReadiness()` clears its timer and throws `ServiceUnavailableException({ status: 'error', checks: { database: 'down' } })` on DB rejection or timeout without logging or returning secrets
+- [x] Gate check passes: `yarn test --runInBand`
+- [x] Test count: all unit tests in `src/health/health.service.spec.ts` pass
 
 **Tests**: unit
 **Gate**: quick
