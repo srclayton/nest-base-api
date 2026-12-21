@@ -269,12 +269,12 @@ T10
 
 **Done when**:
 
-- [ ] `GET /health` returns `200` with liveness payload without calling `DataSource.query`
-- [ ] `GET /health/ready` returns `200` when PostgreSQL responds and `503` without secret leakage on query failure or timeout
-- [ ] Both endpoints return `200` even after the client IP exceeds `RATE_LIMIT_GLOBAL_MAX` on `GET /`
-- [ ] Responses echo valid `x-request-id` or replace missing/invalid ones with UUID v4, and emit single-line JSON access logs with query-stripped `path` and redacted secrets
-- [ ] Gate check passes: `yarn test --runInBand && yarn test:e2e --runInBand`
-- [ ] Test count: all unit and e2e tests pass against `esquadri_test_m4`
+- [x] `GET /health` returns `200` with liveness payload without calling `DataSource.query`
+- [x] `GET /health/ready` returns `200` when PostgreSQL responds and `503` without secret leakage on query failure or timeout
+- [x] Both endpoints return `200` even after the client IP exceeds `RATE_LIMIT_GLOBAL_MAX` on `GET /`
+- [x] Responses echo valid `x-request-id` or replace missing/invalid ones with UUID v4, and emit single-line JSON access logs with query-stripped `path` and redacted secrets
+- [x] Gate check passes: `yarn test --runInBand && yarn test:e2e --runInBand`
+- [x] Test count: all unit and e2e tests pass against `esquadri_test_m4`
 
 **Tests**: e2e
 **Gate**: full

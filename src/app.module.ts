@@ -10,6 +10,7 @@ import { RateLimitGuard } from './common/rate-limit/rate-limit.guard';
 import { RateLimitModule } from './common/rate-limit/rate-limit.module';
 import { LoggerModule } from './common/logging/logger.module';
 import { LoggingInterceptor } from './common/interceptors/logging/logging.interceptor';
+import { HealthModule } from './health/health.module';
 import { AuthModule } from './auth/auth.module';
 import { JwtModule } from '@nestjs/jwt';
 import { EmailService } from './email/email.service';
@@ -22,6 +23,7 @@ import { AppDataSource } from './database/data-source';
     AuthModule,
     JwtModule,
     LoggerModule,
+    HealthModule,
     RateLimitModule,
     ConfigModule.forRoot({
       isGlobal: true,
