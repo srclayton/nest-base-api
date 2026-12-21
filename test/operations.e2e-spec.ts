@@ -114,12 +114,14 @@ describe('operations (e2e)', () => {
     expect(failureResponse.body).not.toContain('postgres://');
 
     const originalGetOrThrow = configService.getOrThrow.bind(configService);
-    jest.spyOn(configService, 'getOrThrow').mockImplementation((key: string) => {
-      if (key === 'HEALTH_CHECK_TIMEOUT_MS') {
-        return 30;
-      }
-      return originalGetOrThrow(key);
-    });
+    jest
+      .spyOn(configService, 'getOrThrow')
+      .mockImplementation((key: string) => {
+        if (key === 'HEALTH_CHECK_TIMEOUT_MS') {
+          return 30;
+        }
+        return originalGetOrThrow(key);
+      });
 
     let resolveHangingQuery: ((value: unknown) => void) | undefined;
     jest.spyOn(appDataSource, 'query').mockImplementationOnce(
