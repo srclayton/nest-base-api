@@ -172,7 +172,7 @@ Before a project forked from `nest-base-api` can deploy to production, operators
 | OPS-04 | P1: Health Check Endpoints | Design | Pending |
 | OPS-05 | P1: Health Check Endpoints | Design | Pending |
 | OPS-06 | P1: Health Check Endpoints | Design | Pending |
-| OPS-07 | P1: Health Check Endpoints | Design | Pending |
+| OPS-07 | P1: Health Check Endpoints | Phase 3 (T7) | Implemented |
 | OPS-08 | P1: Structured JSON Logging with Secret Redaction | Phase 2 (T3) | Implemented |
 | OPS-09 | P1: Structured JSON Logging with Secret Redaction | Phase 2 (T3) | Implemented |
 | OPS-10 | P1: Structured JSON Logging with Secret Redaction | Phase 2 (T3) | Implemented |

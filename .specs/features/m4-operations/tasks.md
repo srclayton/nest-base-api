@@ -224,10 +224,10 @@ T10
 
 **Done when**:
 
-- [ ] Handlers or classes decorated with `@SkipRateLimit()` bypass `RateLimitService.consume` and return `true`
-- [ ] Non-decorated handlers still enforce global/scoped rate limits unchanged
-- [ ] Gate check passes: `yarn test --runInBand`
-- [ ] Test count: all unit tests in `src/common/rate-limit/rate-limit.guard.spec.ts` pass
+- [x] Handlers or classes decorated with `@SkipRateLimit()` bypass `RateLimitService.consume` and return `true`
+- [x] Non-decorated handlers still enforce global/scoped rate limits unchanged
+- [x] Gate check passes: `yarn test --runInBand`
+- [x] Test count: all unit tests in `src/common/rate-limit/rate-limit.guard.spec.ts` pass
 
 **Tests**: unit
 **Gate**: quick
@@ -375,7 +375,7 @@ Proof: run unit | ✓ runs build, typecheck, lint:check, unit, and e2e commands
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** none
-**Dispatched:** M4 Batch Worker 1 (T1-T6) returned (Phases 1-2 complete)
+**Dispatched:** M4 Batch Worker 1 (T1-T6) returned (Phases 1-2 complete); M4 Batch Worker 2 (T7-T10) running
 **Walked:** not walked yet - the feature has no screen
 
 ---

@@ -8,7 +8,11 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
 import { FastifyReply, FastifyRequest } from 'fastify';
-import { RATE_LIMIT_SCOPE_KEY, RateLimitScope } from './rate-limit.decorator';
+import {
+  RATE_LIMIT_SCOPE_KEY,
+  RateLimitScope,
+  SKIP_RATE_LIMIT_KEY,
+} from './rate-limit.decorator';
 import { RateLimitService } from './rate-limit.service';
 
 const SCOPE_ENV_KEYS: Record<
@@ -38,6 +42,14 @@ export class RateLimitGuard implements CanActivate {
   ) {}
 
   canActivate(context: ExecutionContext): boolean {
+    const skipRateLimit = this.reflector.getAllAndOverride<boolean>(
+      SKIP_RATE_LIMIT_KEY,
+      [context.getHandler(), context.getClass()],
+    );
+    if (skipRateLimit) {
+      return true;
+    }
+
     const scope =
       this.reflector.getAllAndOverride<RateLimitScope>(RATE_LIMIT_SCOPE_KEY, [
         context.getHandler(),
