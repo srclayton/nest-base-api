@@ -20,6 +20,12 @@ export function useTestDatabase(): void {
   process.env.DB_DATABASE = TEST_DATABASE;
   if (!process.env.EMAIL_USER?.trim()) process.env.EMAIL_USER = 'test-user';
   if (!process.env.EMAIL_PASS?.trim()) process.env.EMAIL_PASS = 'test-pass';
+  if (!process.env.REDIS_HOST?.trim()) process.env.REDIS_HOST = '127.0.0.1';
+  if (!process.env.REDIS_PORT?.trim()) process.env.REDIS_PORT = '6379';
+  if (!process.env.REDIS_ROLE_CACHE_TTL_SECONDS?.trim())
+    process.env.REDIS_ROLE_CACHE_TTL_SECONDS = '60';
+  if (!process.env.REDIS_COMMAND_TIMEOUT_MS?.trim())
+    process.env.REDIS_COMMAND_TIMEOUT_MS = '500';
 }
 
 export async function getTestDataSource(): Promise<DataSource> {

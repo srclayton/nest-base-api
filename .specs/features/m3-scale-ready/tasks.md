@@ -178,9 +178,9 @@ T8 → T9
 
 **Done when**:
 
-- [ ] `RedisModule` is globally exported and registered in `AppModule`
-- [ ] `useTestDatabase()` provides local Redis defaults only when `REDIS_*` vars are unset, keeping `validateEnv` strictly fail-fast
-- [ ] Gate check passes: `yarn build && yarn typecheck && yarn lint:check`
+- [x] `RedisModule` is globally exported and registered in `AppModule`
+- [x] `useTestDatabase()` provides local Redis defaults only when `REDIS_*` vars are unset, keeping `validateEnv` strictly fail-fast
+- [x] Gate check passes: `yarn build && yarn typecheck && yarn lint:check`
 
 **Tests**: none
 **Gate**: build
