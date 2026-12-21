@@ -86,11 +86,11 @@ T6 → T7
 
 **Done when**:
 
-- [ ] Missing or empty required keys throw naming every missing key without echoing values
-- [ ] Non-positive or non-integer numeric keys throw naming the invalid key
-- [ ] Valid env returns parsed `EnvConfig` with numeric fields coerced to numbers
-- [ ] Gate check passes: `yarn test`
-- [ ] Test count: unit tests pass with no silent deletions
+- [x] Missing or empty required keys throw naming every missing key without echoing values
+- [x] Non-positive or non-integer numeric keys throw naming the invalid key
+- [x] Valid env returns parsed `EnvConfig` with numeric fields coerced to numbers
+- [x] Gate check passes: `yarn test`
+- [x] Test count: unit tests pass with no silent deletions
 
 **Tests**: unit
 **Gate**: quick
