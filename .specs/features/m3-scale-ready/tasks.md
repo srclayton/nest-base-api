@@ -248,12 +248,12 @@ T8 → T9
 
 **Done when**:
 
-- [ ] `consume()` executes atomic Lua script via `RedisService.eval` and clamps `retryAfterSeconds` to `[1, windowSeconds]`
-- [ ] Redis error/timeout logs server-side and falls back seamlessly to in-memory `Map` limiter
-- [ ] `reset()` clears in-memory `Map` and calls `deleteByPattern('rate-limit:*')` without failing if Redis errors
-- [ ] `RateLimitGuard.canActivate` awaits `consume(...)`
-- [ ] Gate check passes: `yarn test --runInBand`
-- [ ] Test count: all RateLimitService unit tests pass alongside existing unit tests
+- [x] `consume()` executes atomic Lua script via `RedisService.eval` and clamps `retryAfterSeconds` to `[1, windowSeconds]`
+- [x] Redis error/timeout logs server-side and falls back seamlessly to in-memory `Map` limiter
+- [x] `reset()` clears in-memory `Map` and calls `deleteByPattern('rate-limit:*')` without failing if Redis errors
+- [x] `RateLimitGuard.canActivate` awaits `consume(...)`
+- [x] Gate check passes: `yarn test --runInBand`
+- [x] Test count: all RateLimitService unit tests pass alongside existing unit tests
 
 **Tests**: unit
 **Gate**: quick
@@ -346,7 +346,7 @@ Proof: run e2e | ✓ keeps accepting requests from a different IP while one IP i
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** none
-**Dispatched:** M3 Batch Worker 1 (T1–T7, Phases 1–3) returned on 2026-12-21
+**Dispatched:** M3 Batch Worker 1 (T1–T7, Phases 1–3) returned on 2026-12-21; M3 Batch Worker 2 (T8–T9, Phase 4) in progress on 2026-12-21
 **Walked:** not walked yet - the feature has no screen
 
 ---

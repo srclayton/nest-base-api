@@ -37,7 +37,7 @@ export class RateLimitGuard implements CanActivate {
     private readonly rateLimitService: RateLimitService,
   ) {}
 
-  canActivate(context: ExecutionContext): boolean {
+  async canActivate(context: ExecutionContext): Promise<boolean> {
     const scope =
       this.reflector.getAllAndOverride<RateLimitScope>(RATE_LIMIT_SCOPE_KEY, [
         context.getHandler(),
@@ -54,7 +54,12 @@ export class RateLimitGuard implements CanActivate {
     const response = context.switchToHttp().getResponse<FastifyReply>();
     const ip = request.ip || 'unknown';
 
-    const result = this.rateLimitService.consume(scope, ip, max, windowSeconds);
+    const result = await this.rateLimitService.consume(
+      scope,
+      ip,
+      max,
+      windowSeconds,
+    );
     if (!result.allowed) {
       response.header('Retry-After', String(result.retryAfterSeconds));
       throw new HttpException(
