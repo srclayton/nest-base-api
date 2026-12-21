@@ -225,9 +225,9 @@ T8 → T9
 
 **Done when**:
 
-- [ ] E2E verifies cache hit, payload shape (no credentials/OTP), role-change invalidation (`403`), deactivation invalidation (`401`), non-role patch retention, and Redis error fallback
-- [ ] Gate check passes: `yarn test --runInBand && yarn test:e2e --runInBand`
-- [ ] Test count: all unit and e2e tests pass with zero open handles
+- [x] E2E verifies cache hit, payload shape (no credentials/OTP), role-change invalidation (`403`), deactivation invalidation (`401`), non-role patch retention, and Redis error fallback
+- [x] Gate check passes: `yarn test --runInBand && yarn test:e2e --runInBand`
+- [x] Test count: all unit and e2e tests pass with zero open handles
 
 **Tests**: e2e
 **Gate**: full
@@ -346,7 +346,7 @@ Proof: run e2e | ✓ keeps accepting requests from a different IP while one IP i
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** none
-**Dispatched:** M3 Batch Worker 1 (T1–T7, Phases 1–3) on 2026-12-21 at base `06e3006`
+**Dispatched:** M3 Batch Worker 1 (T1–T7, Phases 1–3) returned on 2026-12-21
 **Walked:** not walked yet - the feature has no screen
 
 ---
