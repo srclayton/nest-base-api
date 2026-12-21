@@ -154,12 +154,12 @@ T8 → T9
 
 **Done when**:
 
-- [ ] Client receives `commandTimeout`, `enableOfflineQueue: false`, `maxRetriesPerRequest: 1`, and omits `password` when unset or whitespace-only
-- [ ] `'error'` listener logs without throwing unhandled errors
-- [ ] `deleteByPattern` uses `SCAN` + `DEL` in batches and never calls `KEYS` or `FLUSHDB`/`FLUSHALL`
-- [ ] `onModuleDestroy` calls `quit()` and falls back to `disconnect()` on error
-- [ ] Gate check passes: `yarn test --runInBand`
-- [ ] Test count: all RedisService unit tests pass alongside existing unit tests
+- [x] Client receives `commandTimeout`, `enableOfflineQueue: false`, `maxRetriesPerRequest: 1`, and omits `password` when unset or whitespace-only
+- [x] `'error'` listener logs without throwing unhandled errors
+- [x] `deleteByPattern` uses `SCAN` + `DEL` in batches and never calls `KEYS` or `FLUSHDB`/`FLUSHALL`
+- [x] `onModuleDestroy` calls `quit()` and falls back to `disconnect()` on error
+- [x] Gate check passes: `yarn test --runInBand`
+- [x] Test count: all RedisService unit tests pass alongside existing unit tests
 
 **Tests**: unit
 **Gate**: quick
