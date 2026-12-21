@@ -147,7 +147,7 @@ After M2 (`m2-hardened-auth`), every authenticated request reads `role` and `isA
 | BASE-53 | P1: Redis role and `isActive` cache with invalidation & DB fallback ⭐ MVP | In Tasks | Implementing |
 | BASE-54 | P1: Redis role and `isActive` cache with invalidation & DB fallback ⭐ MVP | In Tasks | Implementing |
 | BASE-55 | P1: Redis-primary rate limiting with atomic Lua script & in-memory fallback ⭐ MVP | In Tasks | Implementing |
-| BASE-56 | P1: Redis-primary rate limiting with atomic Lua script & in-memory fallback ⭐ MVP | In Tasks | Pending |
+| BASE-56 | P1: Redis-primary rate limiting with atomic Lua script & in-memory fallback ⭐ MVP | In Tasks | Implementing |
 | BASE-57 | P1: Redis-primary rate limiting with atomic Lua script & in-memory fallback ⭐ MVP | In Tasks | Implementing |
 | BASE-58 | P1: Redis-primary rate limiting with atomic Lua script & in-memory fallback ⭐ MVP | In Tasks | Implementing |
 | BASE-59 | P1: Redis-primary rate limiting with atomic Lua script & in-memory fallback ⭐ MVP | In Tasks | Implementing |

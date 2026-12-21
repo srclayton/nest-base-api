@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: `.specs/features/m3-scale-ready/design.md`
-**Status**: Approved
+**Status**: Done
 **Approved**: 2026-12-21 - user: "Você está autorizado a iniciar imediatamente o desenvolvimento dos módulos M3 e M4, sem necessidade de aguardar novas confirmações ou autorizações minhas."
 **Build**: `yarn build; yarn typecheck; yarn lint:check`
 **Run unit**: `yarn test --runInBand --verbose`
@@ -272,12 +272,12 @@ T8 → T9
 
 **Done when**:
 
-- [ ] All e2e suites await `rateLimitService.reset()` cleanly
-- [ ] E2E proves two `RateLimitService` instances share one Redis counter budget
-- [ ] E2E proves Redis failure triggers in-memory fallback returning `429` with `1 <= Retry-After <= windowSeconds`
-- [ ] E2E proves `reset()` removes `rate-limit:*` keys while leaving `user:access:*` keys intact
-- [ ] Gate check passes: `yarn test --runInBand && yarn test:e2e --runInBand`
-- [ ] Test count: all unit and e2e tests pass with zero open handles
+- [x] All e2e suites await `rateLimitService.reset()` cleanly
+- [x] E2E proves two `RateLimitService` instances share one Redis counter budget
+- [x] E2E proves Redis failure triggers in-memory fallback returning `429` with `1 <= Retry-After <= windowSeconds`
+- [x] E2E proves `reset()` removes `rate-limit:*` keys while leaving `user:access:*` keys intact
+- [x] Gate check passes: `yarn test --runInBand && yarn test:e2e --runInBand`
+- [x] Test count: all unit and e2e tests pass with zero open handles
 
 **Tests**: e2e
 **Gate**: full
@@ -346,7 +346,7 @@ Proof: run e2e | ✓ keeps accepting requests from a different IP while one IP i
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** none
-**Dispatched:** M3 Batch Worker 1 (T1–T7, Phases 1–3) returned on 2026-12-21; M3 Batch Worker 2 (T8–T9, Phase 4) in progress on 2026-12-21
+**Dispatched:** M3 Batch Worker 1 (T1–T7, Phases 1–3) returned on 2026-12-21; M3 Batch Worker 2 (T8–T9, Phase 4) returned on 2026-12-21
 **Walked:** not walked yet - the feature has no screen
 
 ---

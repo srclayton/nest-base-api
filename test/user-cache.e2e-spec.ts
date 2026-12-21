@@ -43,7 +43,7 @@ describe('user role cache (e2e)', () => {
 
   beforeEach(async () => {
     await truncate();
-    app.get(RateLimitService).reset();
+    await app.get(RateLimitService).reset();
     await redisService.deleteByPattern('user:access:*');
     admin = await createUser('admin', 'admin@example.com', 'admin');
     alice = await createUser('alice', 'alice@example.com', 'user');
