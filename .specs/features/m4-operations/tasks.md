@@ -133,12 +133,12 @@ T10
 
 **Done when**:
 
-- [ ] Emits single-line JSON with `timestamp`, `level`, `context`, `message`, and metadata (`debug`/`info` to `stdout`, `warn`/`error` to `stderr`)
-- [ ] Suppresses log entries strictly below the configured `LOG_LEVEL`
-- [ ] Recursively redacts `password`, `newPassword`, `authorization`, `cookie`, `set-cookie`, `accessToken`, `refreshToken`, `otp`, `token` (case-insensitive) to `"[REDACTED]"` across objects and arrays
-- [ ] Handles circular references and `Error` instances without throwing
-- [ ] Gate check passes: `yarn test --runInBand`
-- [ ] Test count: all unit tests in `src/common/logging/structured-logger.service.spec.ts` pass
+- [x] Emits single-line JSON with `timestamp`, `level`, `context`, `message`, and metadata (`debug`/`info` to `stdout`, `warn`/`error` to `stderr`)
+- [x] Suppresses log entries strictly below the configured `LOG_LEVEL`
+- [x] Recursively redacts `password`, `newPassword`, `authorization`, `cookie`, `set-cookie`, `accessToken`, `refreshToken`, `otp`, `token` (case-insensitive) to `"[REDACTED]"` across objects and arrays
+- [x] Handles circular references and `Error` instances without throwing
+- [x] Gate check passes: `yarn test --runInBand`
+- [x] Test count: all unit tests in `src/common/logging/structured-logger.service.spec.ts` pass
 
 **Tests**: unit
 **Gate**: quick
