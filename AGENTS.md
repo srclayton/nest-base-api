@@ -6,7 +6,7 @@ This repository is **nest-base-api**: a reusable NestJS base API. It is a templa
 
 - NestJS 10 on Fastify, TypeScript
 - TypeORM 0.3 + PostgreSQL
-- Redis — introduced in M3, role cache only
+- Redis — introduced in M3 for role cache and primary rate-limit store (with in-memory fallback)
 - JWT (RS256) in httpOnly cookies
 - Yarn 1.x; `yarn.lock` is the lockfile
 - Jest (unit) and Jest + supertest (e2e)
@@ -18,6 +18,8 @@ This repository is **nest-base-api**: a reusable NestJS base API. It is a templa
 | `yarn` | install dependencies |
 | `yarn start:dev` | run with watch |
 | `yarn build` | compile |
+| `yarn typecheck` | TypeScript type check without emit |
+| `yarn lint:check` | ESLint check with zero warnings allowed |
 | `yarn test` | unit tests |
 | `yarn test:e2e` | e2e against the PostgreSQL from `docker-compose.yml` |
 | `yarn migration:run` | apply migrations; `synchronize` is never used |
@@ -33,6 +35,7 @@ Copy `.env.example` to `.env` and fill the keys. Never commit `.env`.
 - **Schema changes only through TypeORM migrations.** `synchronize` stays `false`.
 - **Authorization:** an admin manages users; a user edits only their own `name` and `email`. The `role` column is authoritative.
 - **Auth failures are enumeration-safe:** never reveal whether an account exists.
+- **Configuration comes from `.env` (`AD-009`):** keep configurable constants in environment variables documented in `.env.example`, validated fail-fast at boot via `src/config/env.ts`.
 - **Tests:** behaviour is proved by e2e against PostgreSQL; unit tests cover only pure logic.
 
 ## Branching

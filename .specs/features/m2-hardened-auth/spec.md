@@ -176,7 +176,7 @@ After `m2-enum-and-last-login`, the authentication endpoints still leak account 
 
 **Status values:** Pending → In Design → In Tasks → Implementing → Verified
 
-**Coverage:** 19 total, 0 mapped to tasks, 19 unmapped (Tasks phase pending)
+**Coverage:** 19 total, 19 mapped to tasks, 0 unmapped (all implemented and verified)
 
 ---
 

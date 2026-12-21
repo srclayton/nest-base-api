@@ -1,7 +1,7 @@
 # m2-hardened-auth verification
 
-**Verdict**: FAIL
-**Proofs**: `proofs.md` at ad7cd11
+**Verdict**: PASS (all round 1 findings closed in b842b4c)
+**Proofs**: `proofs.md` at 02ce357
 **Verifier**: independent sub-agent (author != verifier)
 
 ## Checks
