@@ -10,6 +10,8 @@ import {
   Res,
   UnauthorizedException,
   UseGuards,
+  Inject,
+  forwardRef,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { SignInAuthDto } from './dto/sign-in-auth.dto';
@@ -25,6 +27,7 @@ import { AuthGuard } from './auth.guard';
 import { ForgotPasswordAuthDto } from './dto/forgot-password-auth.dto';
 import { EmailService } from 'src/email/email.service';
 import { User } from 'src/user/entities/user.entity';
+import { UserService } from 'src/user/user.service';
 import { ChangePasswordAuthDto } from './dto/change-password-auth.dto';
 import { ResponseLoginAuthDto } from './dto/response-login-auth.dto';
 
@@ -35,6 +38,8 @@ export class AuthController {
   constructor(
     private readonly authService: AuthService,
     private readonly emailService: EmailService,
+    @Inject(forwardRef(() => UserService))
+    private readonly userService: UserService,
   ) {}
 
   @Post('login')
@@ -77,6 +82,8 @@ export class AuthController {
       if (!isUserAndOtpValid)
         throw new ForbiddenException('Invalid credentials');
     }
+
+    await this.userService.touchLastLogin(user.id);
 
     const payload = { sub: user.id };
     //@TODO - Implementar redirecionamento para a página de troca de senha
