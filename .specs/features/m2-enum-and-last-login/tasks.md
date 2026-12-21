@@ -154,16 +154,16 @@ T3
 ## Checks
 
 **C1** - A create with a role outside {`user`, `admin`} returns 422 and creates no user (BASE-21, AC 1)
-Proof: run e2e | ✓ rejects a create with a role outside the enum domain
+Proof: run e2e | ✓ rejects a create with a role outside the enum domain and creates no user
 
 **C2** - The user role column is the `user_role_enum` type (BASE-22, AC 2)
-Proof: run e2e | ✓ the user role column is the user_role_enum type
+Proof: run e2e | ✓ creates the user and one_time_password tables on an empty database
 
 **C3** - A successful login records lastLoginAt (BASE-23, AC 1)
-Proof: run e2e | ✓ a successful login records lastLoginAt
+Proof: run e2e | ✓ records lastLoginAt on a successful login
 
 **C4** - A failed login leaves lastLoginAt unchanged (BASE-24, AC 2)
-Proof: run e2e | ✓ a failed login leaves lastLoginAt unchanged
+Proof: run e2e | ✓ leaves lastLoginAt unchanged on a failed login
 
 ---
 
