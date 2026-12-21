@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: `.specs/features/m2-hardened-auth/design.md`
-**Status**: Approved
+**Status**: Done
 **Approved**: 2026-12-21 - user: "Aprovado, inclusive a adição das chaves no .env"
 **Build**: `yarn build; yarn typecheck; yarn lint:check`
 **Run unit**: `yarn test --runInBand --verbose`
@@ -229,11 +229,11 @@ T6 → T7
 
 **Done when**:
 
-- [ ] `login`, `forgotPassword`, and non-auth routes enforce their `.env`-configured per-IP limits
-- [ ] Exceeding any limit returns `429` with `Retry-After` while a different IP remains allowed
-- [ ] Existing `auth` and `user` e2e suites remain green without weakening production limits
-- [ ] Gate check passes: `yarn test && yarn test:e2e`
-- [ ] Test count: all unit and e2e tests pass
+- [x] `login`, `forgotPassword`, and non-auth routes enforce their `.env`-configured per-IP limits
+- [x] Exceeding any limit returns `429` with `Retry-After` while a different IP remains allowed
+- [x] Existing `auth` and `user` e2e suites remain green without weakening production limits
+- [x] Gate check passes: `yarn test && yarn test:e2e`
+- [x] Test count: all unit and e2e tests pass
 
 **Tests**: e2e
 **Gate**: full

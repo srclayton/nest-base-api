@@ -163,11 +163,11 @@ After `m2-enum-and-last-login`, the authentication endpoints still leak account 
 | BASE-33 | P1: OTP expiry ⭐ MVP | Implemented | T4, T5 |
 | BASE-34 | P1: OTP expiry ⭐ MVP | Implemented | T4, T5 |
 | BASE-35 | P1: OTP expiry ⭐ MVP | Implemented | T4, T5 |
-| BASE-36 | P1: In-memory per-IP rate limiting ⭐ MVP | Design | Pending |
-| BASE-37 | P1: In-memory per-IP rate limiting ⭐ MVP | Design | Pending |
-| BASE-38 | P1: In-memory per-IP rate limiting ⭐ MVP | Design | Pending |
-| BASE-39 | P1: In-memory per-IP rate limiting ⭐ MVP | Design | Pending |
-| BASE-40 | P1: In-memory per-IP rate limiting ⭐ MVP | Design | Pending |
+| BASE-36 | P1: In-memory per-IP rate limiting ⭐ MVP | Implemented | T6, T7 |
+| BASE-37 | P1: In-memory per-IP rate limiting ⭐ MVP | Implemented | T6, T7 |
+| BASE-38 | P1: In-memory per-IP rate limiting ⭐ MVP | Implemented | T6, T7 |
+| BASE-39 | P1: In-memory per-IP rate limiting ⭐ MVP | Implemented | T6, T7 |
+| BASE-40 | P1: In-memory per-IP rate limiting ⭐ MVP | Implemented | T6, T7 |
 | BASE-41 | P1: Startup environment validation ⭐ MVP | Implemented | T1, T2 |
 | BASE-42 | P1: Startup environment validation ⭐ MVP | Implemented | T1 |
 | BASE-43 | P1: Startup environment validation ⭐ MVP | Implemented | T1, T2 |

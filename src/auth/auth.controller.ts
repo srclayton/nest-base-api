@@ -27,6 +27,7 @@ import { FastifyReply, FastifyRequest } from 'fastify';
 import { AuthGuard } from './auth.guard';
 import { ForgotPasswordAuthDto } from './dto/forgot-password-auth.dto';
 import { EmailService } from 'src/email/email.service';
+import { RateLimit } from 'src/common/rate-limit/rate-limit.decorator';
 import { User } from 'src/user/entities/user.entity';
 import { UserService } from 'src/user/user.service';
 import { ChangePasswordAuthDto } from './dto/change-password-auth.dto';
@@ -56,6 +57,7 @@ export class AuthController {
   ) {}
 
   @Post('login')
+  @RateLimit('login')
   @ApiOperation({
     summary: 'Login',
     description: 'Login with username and password',
@@ -157,6 +159,7 @@ export class AuthController {
   }
 
   @Post('forgotPassword')
+  @RateLimit('forgotPassword')
   @ApiResponse({
     status: 202,
     description: 'Request accepted if the account exists',

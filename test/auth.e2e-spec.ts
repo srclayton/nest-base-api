@@ -4,6 +4,7 @@ import { compare, hash } from 'bcrypt';
 import * as request from 'supertest';
 import { DataSource, Repository } from 'typeorm';
 import { EmailService } from '../src/email/email.service';
+import { RateLimitService } from '../src/common/rate-limit/rate-limit.service';
 import { OneTimePassword } from '../src/user/entities/one-time-password.entity';
 import { User } from '../src/user/entities/user.entity';
 import { createTestApp, resetDatabase, truncate } from './support/database';
@@ -42,6 +43,7 @@ describe('auth (e2e)', () => {
 
   beforeEach(async () => {
     await truncate();
+    app.get(RateLimitService).reset();
     jest.restoreAllMocks();
     sendEmailSpy = jest
       .spyOn(emailService, 'sendEmail')
