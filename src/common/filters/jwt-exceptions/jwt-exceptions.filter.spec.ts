@@ -33,7 +33,10 @@ describe('JwtExceptionsFilter', () => {
     const secondError = new JsonWebTokenError('invalid signature');
 
     expect(() =>
-      filter.catch(firstError, createHost('/auth/whoIAm?token=secret-a', 'GET')),
+      filter.catch(
+        firstError,
+        createHost('/auth/whoIAm?token=secret-a', 'GET'),
+      ),
     ).toThrow(new ForbiddenException('jwt expired'));
 
     expect(() =>

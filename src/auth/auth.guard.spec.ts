@@ -107,9 +107,9 @@ describe('AuthGuard', () => {
       requestContext,
     );
 
-    expect(Object.prototype.hasOwnProperty.call(guardWithContext, 'request')).toBe(
-      false,
-    );
+    expect(
+      Object.prototype.hasOwnProperty.call(guardWithContext, 'request'),
+    ).toBe(false);
 
     const firstVerify = deferred<{ sub: string }>();
     const secondVerify = deferred<{ sub: string }>();
