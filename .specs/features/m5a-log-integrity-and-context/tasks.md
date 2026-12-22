@@ -549,58 +549,58 @@ T18 → T19 → T20
 ## Checks
 
 **C1** - `validateEnv` accepts valid `SERVICE_NAME` and `NODE_ENV` and rejects missing/empty/invalid values without exposing secrets (OBS-01, AC 1)
-Proof: run unit | ✓ validateEnv › parses SERVICE_NAME and NODE_ENV and rejects invalid values without exposing secrets
+Proof: run unit | ✓ parses SERVICE_NAME and NODE_ENV and rejects invalid values without exposing secrets
 
 **C2** - `validateEnv` parses `TRUST_PROXY` (`'true'`/`'false'` → boolean) and `DB_LOGGING` (`false`/`none`/valid CSV) and rejects invalid values (OBS-02, AC 3)
-Proof: run unit | ✓ validateEnv › parses TRUST_PROXY and DB_LOGGING and rejects invalid values
+Proof: run unit | ✓ parses TRUST_PROXY and DB_LOGGING and rejects invalid values
 
 **C3** - `.github/workflows/ci.yml` defines `SERVICE_NAME`, `NODE_ENV`, `TRUST_PROXY`, and `DB_LOGGING` (OBS-02, AC 7)
-Proof: run unit | ✓ .github/workflows/ci.yml › sets required non-secret CI env vars and generates ephemeral RS256 keys
+Proof: run unit | ✓ sets required non-secret CI env vars and generates ephemeral RS256 keys
 
 **C4** - `TypeOrmNdjsonLogger` emits single-line NDJSON for enabled `DB_LOGGING` levels and omits raw bind parameters (OBS-03, AC 1)
-Proof: run unit | ✓ TypeOrmNdjsonLogger › routes enabled TypeORM events as single-line NDJSON without raw parameters
+Proof: run unit | ✓ routes enabled TypeORM events as single-line NDJSON without raw parameters
 
 **C5** - `TypeOrmNdjsonLogger` suppresses disabled levels and logs slow queries at `warn` with `duration_ms` (OBS-03, AC 2)
-Proof: run unit | ✓ TypeOrmNdjsonLogger › suppresses disabled levels and logs slow queries with duration_ms
+Proof: run unit | ✓ suppresses disabled levels and logs slow queries with duration_ms
 
 **C6** - `StructuredLoggerService` includes `service`, `environment`, `category`, optional `event`/`outcome`, and active ALS context fields (OBS-04, AC 1)
-Proof: run unit | ✓ StructuredLoggerService › attaches service, environment, category, event, outcome, and active request context
+Proof: run unit | ✓ attaches service, environment, category, event, outcome, and active request context
 
 **C7** - `StructuredLoggerService.fatal` emits distinct `level: 'fatal'` to `stderr` even when `LOG_LEVEL` is `'error'` (OBS-04, AC 3)
-Proof: run unit | ✓ StructuredLoggerService › emits distinct fatal level to stderr regardless of LOG_LEVEL
+Proof: run unit | ✓ emits distinct fatal level to stderr regardless of LOG_LEVEL
 
 **C8** - `StructuredLoggerService` serializes `BigInt` values safely as decimal strings (OBS-05, AC 4)
-Proof: run unit | ✓ StructuredLoggerService › serializes bigint values as decimal strings
+Proof: run unit | ✓ serializes bigint values as decimal strings
 
 **C9** - `StructuredLoggerService` recursively redacts all 18 `SENSITIVE_KEYS` case-insensitively (OBS-05, AC 5)
-Proof: run unit | ✓ StructuredLoggerService › recursively redacts all 18 sensitive keys case-insensitively
+Proof: run unit | ✓ recursively redacts all 18 sensitive keys case-insensitively
 
 **C10** - `RequestContextService` isolates concurrent async contexts and handles `setActor` safely (OBS-06, AC 1)
-Proof: run unit | ✓ RequestContextService › isolates concurrent contexts and mutates active actor safely
+Proof: run unit | ✓ isolates concurrent contexts and mutates active actor safely
 
 **C11** - Fastify `onRequest`/`onResponse` hooks echo `x-request-id` and `x-correlation-id`, bind ALS, and emit one monotonic access log per status including `401`/`403`/`429` (OBS-07, AC 2)
-Proof: run unit | ✓ request-logging.hooks › binds ALS context and emits one monotonic access log across status codes
+Proof: run unit | ✓ binds ALS context and emits one monotonic access log across status codes
 
 **C12** - `AuthGuard` isolates concurrent `canActivate` calls and binds PII-minimal actor only on active user (OBS-08, AC 1)
-Proof: run unit | ✓ AuthGuard › isolates concurrent requests and sets PII-minimal actor only on active users
+Proof: run unit | ✓ isolates concurrent requests and sets PII-minimal actor only on active users
 
 **C13** - `JwtExceptionsFilter` is stateless and emits single-line query-stripped JSON `warn` logs (OBS-09, AC 4)
-Proof: run unit | ✓ JwtExceptionsFilter › emits query-stripped structured JSON without mutable state
+Proof: run unit | ✓ emits query-stripped structured JSON without mutable state
 
 **C14** - `ZodExceptionsFilter` is stateless, handles empty `errors`, and emits single-line query-stripped JSON `warn` logs (OBS-09, AC 4)
-Proof: run unit | ✓ ZodExceptionsFilter › emits query-stripped structured JSON and handles empty errors safely
+Proof: run unit | ✓ emits query-stripped structured JSON and handles empty errors safely
 
 **C15** - `TypeOrmExceptionsFilter` is stateless, guards `driverError`, and emits single-line query-stripped JSON `warn` logs (OBS-09, AC 4)
-Proof: run unit | ✓ TypeOrmExceptionsFilter › emits query-stripped structured JSON and preserves mapped DB exceptions
+Proof: run unit | ✓ emits query-stripped structured JSON and preserves mapped DB exceptions
 
 **C16** - `AuthController` emits PII-free enumeration-safe audit events for login success/failure, `forgotPassword`, and `changePassword` (OBS-10, AC 1)
-Proof: run unit | ✓ AuthController audit › emits PII-free audit events for login, forgotPassword, and changePassword
+Proof: run unit | ✓ emits PII-free audit events for login, forgotPassword, and changePassword
 
 **C17** - `UserService` emits PII-free audit events for `user.created`, `user.role_changed`, and `user.deleted` only when rows are affected (OBS-10, AC 5)
-Proof: run unit | ✓ UserService audit › emits PII-free audit events on create, affected role change, and affected delete
+Proof: run unit | ✓ emits PII-free audit events on create, affected role change, and affected delete
 
 **C18** - E2E suite proves NDJSON integrity, `trustProxy: false` vs `true`, single access logs for `401`/`403`/`429`, concurrent `AuthGuard`, filter JSON, and all 7 audit events (OBS-03, OBS-07, OBS-10, AC 1)
-Proof: run e2e | ✓ log-integrity (e2e) › emits valid single-line NDJSON with context, single guard rejection logs, and all seven audit events
+Proof: run e2e | ✓ emits valid single-line NDJSON with context, single guard rejection logs, and all seven audit events
 
 ---
 
