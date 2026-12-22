@@ -416,12 +416,12 @@ T18 → T19 → T20
 
 **Done when**:
 
-- [ ] No mutable `msg` field exists on `TypeOrmExceptionsFilter`
-- [ ] Missing `driverError` does not throw `TypeError`
-- [ ] Emits single-line JSON `warn` with `category: 'operational'`, `event: 'db.exception'`, `outcome: 'failure'`, and query-stripped `path`
-- [ ] Preserves `23505` → `ConflictException('Duplicate record')` and `22001` → `BadRequestException(driverError.message)`
-- [ ] Gate check passes: `yarn test --runInBand`
-- [ ] Test count: all new tests in `type-orm-exceptions.filter.spec.ts` pass
+- [x] No mutable `msg` field exists on `TypeOrmExceptionsFilter`
+- [x] Missing `driverError` does not throw `TypeError`
+- [x] Emits single-line JSON `warn` with `category: 'operational'`, `event: 'db.exception'`, `outcome: 'failure'`, and query-stripped `path`
+- [x] Preserves `23505` → `ConflictException('Duplicate record')` and `22001` → `BadRequestException(driverError.message)`
+- [x] Gate check passes: `yarn test --runInBand`
+- [x] Test count: all new tests in `type-orm-exceptions.filter.spec.ts` pass
 
 **Tests**: unit
 **Gate**: quick
