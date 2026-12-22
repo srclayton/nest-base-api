@@ -91,13 +91,13 @@ T18 → T19 → T20
 
 **Done when**:
 
-- [ ] `SERVICE_NAME` accepts non-empty trimmed strings and rejects missing/empty/whitespace naming `SERVICE_NAME`
-- [ ] `NODE_ENV` accepts trimmed `development`, `test`, `production` and rejects all other values naming `NODE_ENV`
-- [ ] `TRUST_PROXY` parses trimmed `'true'`/`'false'` to boolean and rejects missing or other values (`'1'`, `'0'`, `'yes'`, `'TRUE'`) naming `TRUST_PROXY`
-- [ ] `DB_LOGGING` parses trimmed `'false'`/`'none'` to `false` or deduplicated comma-separated valid TypeORM levels (`query,error,schema,warn,info,log,migration`), rejecting missing, empty, unknown tokens, or mixed `false`/`none` with levels
-- [ ] Validation errors never expose secret env values
-- [ ] Gate check passes: `yarn test --runInBand`
-- [ ] Test count: all existing `env.spec.ts` tests plus new M5a tests pass with zero deletions
+- [x] `SERVICE_NAME` accepts non-empty trimmed strings and rejects missing/empty/whitespace naming `SERVICE_NAME`
+- [x] `NODE_ENV` accepts trimmed `development`, `test`, `production` and rejects all other values naming `NODE_ENV`
+- [x] `TRUST_PROXY` parses trimmed `'true'`/`'false'` to boolean and rejects missing or other values (`'1'`, `'0'`, `'yes'`, `'TRUE'`) naming `TRUST_PROXY`
+- [x] `DB_LOGGING` parses trimmed `'false'`/`'none'` to `false` or deduplicated comma-separated valid TypeORM levels (`query,error,schema,warn,info,log,migration`), rejecting missing, empty, unknown tokens, or mixed `false`/`none` with levels
+- [x] Validation errors never expose secret env values
+- [x] Gate check passes: `yarn test --runInBand`
+- [x] Test count: all existing `env.spec.ts` tests plus new M5a tests pass with zero deletions
 
 **Tests**: unit
 **Gate**: quick
@@ -607,7 +607,7 @@ Proof: run e2e | ✓ log-integrity (e2e) › emits valid single-line NDJSON with
 ## Handoff
 
 **Settled mid-build:** none
-**Dispatched:** none
+**Dispatched:** Batch Worker 1 (Phase 1: T1–T5) at HEAD `f2b22e3` - in progress
 **Walked:** none
 
 ---
