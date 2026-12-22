@@ -440,10 +440,10 @@ T18 → T19 → T20
 
 **Done when**:
 
-- [ ] `FastifyAdapter` receives `{ trustProxy: env.TRUST_PROXY }`
-- [ ] `registerRequestLoggingHooks` is registered using DI `StructuredLoggerService`, `RequestContextService`, `SERVICE_NAME`, and `NODE_ENV`
-- [ ] `TypeOrmExceptionsFilter`, `ZodExceptionsFilter`, and `JwtExceptionsFilter` receive `StructuredLoggerService`
-- [ ] Gate check passes: `yarn build && yarn typecheck && yarn lint:check`
+- [x] `FastifyAdapter` receives `{ trustProxy: env.TRUST_PROXY }`
+- [x] `registerRequestLoggingHooks` is registered using DI `StructuredLoggerService`, `RequestContextService`, `SERVICE_NAME`, and `NODE_ENV`
+- [x] `TypeOrmExceptionsFilter`, `ZodExceptionsFilter`, and `JwtExceptionsFilter` receive `StructuredLoggerService`
+- [x] Gate check passes: `yarn build && yarn typecheck && yarn lint:check`
 
 **Tests**: none
 **Gate**: build
