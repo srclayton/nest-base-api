@@ -462,9 +462,9 @@ T18 → T19 → T20
 
 **Done when**:
 
-- [ ] `createTestApp()` mirrors `main.ts` with `trustProxy`, `registerRequestLoggingHooks`, and injected filters
-- [ ] Gate check passes: `yarn test --runInBand && yarn test:e2e --runInBand`
-- [ ] Test count: all existing M1–M4 unit and e2e tests pass without weakening any assertion
+- [x] `createTestApp()` mirrors `main.ts` with `trustProxy`, `registerRequestLoggingHooks`, and injected filters
+- [x] Gate check passes: `yarn test --runInBand && yarn test:e2e --runInBand`
+- [x] Test count: all existing M1–M4 unit and e2e tests pass without weakening any assertion
 
 **Tests**: e2e
 **Gate**: full
@@ -607,7 +607,7 @@ Proof: run e2e | ✓ log-integrity (e2e) › emits valid single-line NDJSON with
 ## Handoff
 
 **Settled mid-build:** none
-**Dispatched:** Batch Worker 1 (Phase 1: T1–T5) at HEAD `f2b22e3` - returned; Batch Worker 2 (Phase 2: T6–T10) at HEAD `8b34305` - returned; Batch Worker 3 (Phase 3: T11–T17) at HEAD `004e0f4`
+**Dispatched:** Batch Worker 1 (Phase 1: T1–T5) at HEAD `f2b22e3` - returned; Batch Worker 2 (Phase 2: T6–T10) at HEAD `8b34305` - returned; Batch Worker 3 (Phase 3: T11–T17) at HEAD `004e0f4` - returned
 **Walked:** none
 
 ---

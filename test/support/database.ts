@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import {
   FastifyAdapter,
@@ -6,6 +7,9 @@ import {
 } from '@nestjs/platform-fastify';
 import { fastifyCookie } from '@fastify/cookie';
 import { DataSource } from 'typeorm';
+import { RequestContextService } from '../../src/common/logging/request-context.service';
+import { registerRequestLoggingHooks } from '../../src/common/logging/request-logging.hooks';
+import { StructuredLoggerService } from '../../src/common/logging/structured-logger.service';
 import { TypeOrmExceptionsFilter } from '../../src/common/filters/type-orm-exceptions/type-orm-exceptions.filter';
 import { ZodExceptionsFilter } from '../../src/common/filters/zod-exceptions/zod-exceptions.filter';
 import { JwtExceptionsFilter } from '../../src/common/filters/jwt-exceptions/jwt-exceptions.filter';
@@ -74,11 +78,21 @@ export async function createTestApp(): Promise<NestFastifyApplication> {
     imports: [AppModule],
   }).compile();
   const app = moduleRef.createNestApplication<NestFastifyApplication>(
-    new FastifyAdapter(),
+    new FastifyAdapter({
+      trustProxy: process.env.TRUST_PROXY?.trim() === 'true',
+    }),
   );
-  app.useGlobalFilters(new TypeOrmExceptionsFilter());
-  app.useGlobalFilters(new ZodExceptionsFilter());
-  app.useGlobalFilters(new JwtExceptionsFilter());
+  const logger = app.get(StructuredLoggerService);
+  const requestContext = app.get(RequestContextService);
+  const configService = app.get(ConfigService);
+  app.useLogger(logger);
+  registerRequestLoggingHooks(app, logger, requestContext, {
+    service: configService.getOrThrow<string>('SERVICE_NAME'),
+    environment: configService.getOrThrow<string>('NODE_ENV'),
+  });
+  app.useGlobalFilters(new TypeOrmExceptionsFilter(logger));
+  app.useGlobalFilters(new ZodExceptionsFilter(logger));
+  app.useGlobalFilters(new JwtExceptionsFilter(logger));
   app.useGlobalFilters(new NotFoundExceptionsFilter());
   await app.register(fastifyCookie);
   await app.init();

@@ -206,7 +206,7 @@ Every ambiguity is resolved or recorded here - nothing is left silently unclear.
 | OBS-04 | P1: Hardened Structured Logger (envelope, context enrichment, distinct `fatal`) | Phase 2 | Done |
 | OBS-05 | P1: Hardened Structured Logger (`BigInt` safety & 18 `SENSITIVE_KEYS`) | Phase 2 | Done |
 | OBS-06 | P1: Request Context via `AsyncLocalStorage` (`RequestContextService` & PII-minimal `actor`) | Phase 1 / Phase 3 | Done |
-| OBS-07 | P1: Fastify `onRequest`/`onResponse` hooks, monotonic `duration_ms`, `trustProxy`, no duplicates | Phase 3 | Pending |
+| OBS-07 | P1: Fastify `onRequest`/`onResponse` hooks, monotonic `duration_ms`, `trustProxy`, no duplicates | Phase 3 | Done |
 | OBS-08 | P1: `AuthGuard` singleton race fix & actor binding | Phase 3 | Done |
 | OBS-09 | P1: Exception filters statelessness & structured query-stripped JSON | Phase 3 | Done |
 | OBS-10 | P2: Seven `category: 'audit'` events without secrets/PII | Phase 4 | Pending |
