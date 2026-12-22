@@ -7,6 +7,8 @@ export class SignInAuthDto {
     description: 'The username of the user',
     name: 'username',
     type: 'string',
+    minLength: 4,
+    maxLength: 50,
   })
   readonly username: string;
   @ApiProperty({
@@ -15,6 +17,8 @@ export class SignInAuthDto {
     description: 'The password of the user',
     name: 'password',
     type: 'string',
+    minLength: 1,
+    maxLength: 24,
   })
   readonly password: string;
 }

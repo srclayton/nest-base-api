@@ -291,9 +291,9 @@ T17 → T18 → T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] `username` declares `minLength: 4`, `maxLength: 50`, `required: true`
-- [ ] `password` declares `minLength: 1`, `maxLength: 24`, `required: true`
-- [ ] Build gate passes: `yarn build && yarn typecheck && yarn lint:check`
+- [x] `username` declares `minLength: 4`, `maxLength: 50`, `required: true`
+- [x] `password` declares `minLength: 1`, `maxLength: 24`, `required: true`
+- [x] Build gate passes: `yarn build && yarn typecheck && yarn lint:check`
 
 **Tests**: none
 **Gate**: build
@@ -655,7 +655,7 @@ Proof: run e2e | ✓ documents GET / with app tag, summary, and 429 Retry-After
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** none
-**Dispatched:** M6 Batch Worker 1 (Phases 1–2: T1–T9) — returned (T1–T9 complete)
+**Dispatched:** M6 Batch Worker 1 (Phases 1–2: T1–T9) — returned (T1–T9 complete); M6 Batch Worker 2 (Phase 3: T10–T16) — in progress
 **Walked:** none
 
 ---
