@@ -204,4 +204,161 @@ describe('openapi contract (e2e)', () => {
       },
     );
   });
+
+  it('documents all /auth routes with accurate security, status codes, headers, and schemas', () => {
+    const errorRef = { $ref: '#/components/schemas/ErrorCommonDto' };
+    const authPaths = [
+      '/auth/login',
+      '/auth/logout',
+      '/auth/refreshToken',
+      '/auth/whoIAm',
+      '/auth/forgotPassword',
+      '/auth/deleteOTP',
+      '/auth/changePassword',
+    ] as const;
+
+    for (const path of authPaths) {
+      const op = getOperation(document, path, 'post');
+      expect(op.tags).toEqual(['auth']);
+      expect(op.summary?.trim().length).toBeGreaterThan(0);
+
+      const res429 = op.responses?.['429'] as ResponseObject | undefined;
+      expect(res429?.content?.['application/json']?.schema).toEqual(errorRef);
+      expect(res429?.headers?.['Retry-After']).toMatchObject({
+        schema: { type: 'integer', minimum: 1 },
+      });
+
+      const res500 = op.responses?.['500'] as ResponseObject | undefined;
+      expect(res500?.content?.['application/json']?.schema).toEqual(errorRef);
+
+      for (const response of Object.values(op.responses ?? {})) {
+        if (!response || '$ref' in response) continue;
+        expect(response.description).not.toMatch(/No token provide(?!d)/);
+      }
+    }
+
+    const login = getOperation(document, '/auth/login', 'post');
+    expect(login.security).toBeUndefined();
+    expect(login.responses?.['201']).toBeUndefined();
+    expect(
+      (login.responses?.['200'] as ResponseObject)?.content?.[
+        'application/json'
+      ]?.schema,
+    ).toEqual({ $ref: '#/components/schemas/ResponseLoginAuthDto' });
+    expect(
+      (login.responses?.['200'] as ResponseObject)?.headers?.['Set-Cookie'],
+    ).toBeDefined();
+    expect(
+      (login.responses?.['401'] as ResponseObject)?.content?.[
+        'application/json'
+      ]?.schema,
+    ).toEqual(errorRef);
+    expect(
+      (login.responses?.['422'] as ResponseObject)?.content?.[
+        'application/json'
+      ]?.schema,
+    ).toEqual(errorRef);
+
+    const logout = getOperation(document, '/auth/logout', 'post');
+    expect(logout.security).toEqual([{ accessToken: [] }]);
+    expect(logout.responses?.['201']).toBeUndefined();
+    expect(
+      (logout.responses?.['200'] as ResponseObject)?.headers?.['Set-Cookie'],
+    ).toBeDefined();
+    expect(
+      (logout.responses?.['401'] as ResponseObject)?.description,
+    ).toContain('No token provided');
+    expect(
+      (logout.responses?.['403'] as ResponseObject)?.content?.[
+        'application/json'
+      ]?.schema,
+    ).toEqual(errorRef);
+
+    const refreshToken = getOperation(document, '/auth/refreshToken', 'post');
+    expect(refreshToken.security).toEqual([{ refreshToken: [] }]);
+    expect(refreshToken.responses?.['201']).toBeUndefined();
+    expect(
+      (refreshToken.responses?.['200'] as ResponseObject)?.headers?.[
+        'Set-Cookie'
+      ],
+    ).toBeDefined();
+    expect(
+      (refreshToken.responses?.['401'] as ResponseObject)?.description,
+    ).toContain('No token provided');
+    expect(
+      (refreshToken.responses?.['403'] as ResponseObject)?.content?.[
+        'application/json'
+      ]?.schema,
+    ).toEqual(errorRef);
+
+    const whoIAm = getOperation(document, '/auth/whoIAm', 'post');
+    expect(whoIAm.security).toEqual([{ accessToken: [] }]);
+    expect(whoIAm.responses?.['201']).toBeUndefined();
+    expect(
+      (whoIAm.responses?.['200'] as ResponseObject)?.content?.[
+        'application/json'
+      ]?.schema,
+    ).toEqual({ $ref: '#/components/schemas/ResponseWhoIAmDto' });
+    expect(
+      (whoIAm.responses?.['401'] as ResponseObject)?.description,
+    ).toContain('No token provided');
+
+    const forgotPassword = getOperation(
+      document,
+      '/auth/forgotPassword',
+      'post',
+    );
+    expect(forgotPassword.security).toBeUndefined();
+    expect(forgotPassword.responses?.['201']).toBeUndefined();
+    expect(
+      (forgotPassword.responses?.['202'] as ResponseObject)?.content?.[
+        'application/json'
+      ]?.schema,
+    ).toEqual({ $ref: '#/components/schemas/ResponseForgotPasswordDto' });
+    expect(
+      (forgotPassword.responses?.['422'] as ResponseObject)?.content?.[
+        'application/json'
+      ]?.schema,
+    ).toEqual(errorRef);
+
+    const deleteOTP = getOperation(document, '/auth/deleteOTP', 'post');
+    expect(deleteOTP.security).toEqual([{ accessToken: [] }]);
+    expect(deleteOTP.responses?.['201']).toBeUndefined();
+    expect(
+      (deleteOTP.responses?.['200'] as ResponseObject)?.content?.[
+        'application/json'
+      ]?.schema,
+    ).toEqual({ $ref: '#/components/schemas/ResponseStatusDto' });
+    expect(
+      (deleteOTP.responses?.['401'] as ResponseObject)?.description,
+    ).toContain('No token provided');
+    expect(
+      (deleteOTP.responses?.['403'] as ResponseObject)?.content?.[
+        'application/json'
+      ]?.schema,
+    ).toEqual(errorRef);
+
+    const changePassword = getOperation(
+      document,
+      '/auth/changePassword',
+      'post',
+    );
+    expect(changePassword.security).toEqual([{ accessToken: [] }]);
+    expect(changePassword.responses?.['201']).toBeUndefined();
+    expect(
+      (changePassword.responses?.['200'] as ResponseObject)?.content?.[
+        'application/json'
+      ]?.schema,
+    ).toEqual({ $ref: '#/components/schemas/ResponseStatusDto' });
+    for (const status of ['401', '403', '404', '422'] as const) {
+      expect(
+        (changePassword.responses?.[status] as ResponseObject)?.content?.[
+          'application/json'
+        ]?.schema,
+      ).toEqual(errorRef);
+    }
+    expect(
+      (changePassword.responses?.['401'] as ResponseObject)?.description,
+    ).toContain('No token provided');
+  });
 });

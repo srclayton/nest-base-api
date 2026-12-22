@@ -527,12 +527,12 @@ T17 → T18 → T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] `logout`, `whoIAm`, `deleteOTP`, `changePassword` require `accessToken`; `refreshToken` requires `refreshToken`; `login` and `forgotPassword` have no `security`
-- [ ] `deleteOTP` and `changePassword` declare `@HttpCode(HttpStatus.OK)` and emit `200` (no `201`)
-- [ ] `login`, `forgotPassword`, `changePassword` declare `422` (`ErrorCommonDto`, Zod validation error); `changePassword` declares `401`, `403`, `404`
-- [ ] All 7 routes declare `@ApiRateLimited()`, non-empty `summary`, `500` `ErrorCommonDto`, explicit response DTOs, `Set-Cookie` headers on `login`/`refreshToken`/`logout`, and `'No token provided'`
-- [ ] Passes test `documents all /auth routes with accurate security, status codes, headers, and schemas`
-- [ ] Full gate passes: `yarn test --runInBand && yarn test:e2e --runInBand`
+- [x] `logout`, `whoIAm`, `deleteOTP`, `changePassword` require `accessToken`; `refreshToken` requires `refreshToken`; `login` and `forgotPassword` have no `security`
+- [x] `deleteOTP` and `changePassword` declare `@HttpCode(HttpStatus.OK)` and emit `200` (no `201`)
+- [x] `login`, `forgotPassword`, `changePassword` declare `422` (`ErrorCommonDto`, Zod validation error); `changePassword` declares `401`, `403`, `404`
+- [x] All 7 routes declare `@ApiRateLimited()`, non-empty `summary`, `500` `ErrorCommonDto`, explicit response DTOs, `Set-Cookie` headers on `login`/`refreshToken`/`logout`, and `'No token provided'`
+- [x] Passes test `documents all /auth routes with accurate security, status codes, headers, and schemas`
+- [x] Full gate passes: `yarn test --runInBand && yarn test:e2e --runInBand`
 
 **Tests**: e2e
 **Gate**: full

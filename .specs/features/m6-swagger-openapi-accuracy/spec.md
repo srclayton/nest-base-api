@@ -126,10 +126,10 @@ An audit of the live OpenAPI specification served at `GET /api-json` (14 routes,
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
 | SWAG-01 | P1: Security schemes, HTTP status codes, and headers ⭐ MVP | Tasks | Implementing |
-| SWAG-02 | P1: Security schemes, HTTP status codes, and headers ⭐ MVP | Tasks | In Tasks |
-| SWAG-03 | P1: Security schemes, HTTP status codes, and headers ⭐ MVP | Tasks | In Tasks |
+| SWAG-02 | P1: Security schemes, HTTP status codes, and headers ⭐ MVP | Tasks | Implementing |
+| SWAG-03 | P1: Security schemes, HTTP status codes, and headers ⭐ MVP | Tasks | Implementing |
 | SWAG-04 | P1: Security schemes, HTTP status codes, and headers ⭐ MVP | Tasks | Implementing |
-| SWAG-05 | P1: Security schemes, HTTP status codes, and headers ⭐ MVP | Tasks | In Tasks |
+| SWAG-05 | P1: Security schemes, HTTP status codes, and headers ⭐ MVP | Tasks | Implementing |
 | SWAG-06 | P1: Security schemes, HTTP status codes, and headers ⭐ MVP | Tasks | Implementing |
 | SWAG-07 | P1: Uniform runtime error payloads (`ErrorCommonDto`) ⭐ MVP | Tasks | Implementing |
 | SWAG-08 | P1: Uniform runtime error payloads (`ErrorCommonDto`) ⭐ MVP | Tasks | Implementing |
