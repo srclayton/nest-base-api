@@ -369,11 +369,11 @@ T18 → T19 → T20
 
 **Done when**:
 
-- [ ] No mutable `msg` field exists on `JwtExceptionsFilter`
-- [ ] Emits single-line JSON `warn` with `category: 'operational'`, `event: 'auth.jwt_error'`, `outcome: 'failure'`, `status_code: 403`, and query-stripped `path`
-- [ ] Still throws `ForbiddenException(exception.message)`
-- [ ] Gate check passes: `yarn test --runInBand`
-- [ ] Test count: all new tests in `jwt-exceptions.filter.spec.ts` pass
+- [x] No mutable `msg` field exists on `JwtExceptionsFilter`
+- [x] Emits single-line JSON `warn` with `category: 'operational'`, `event: 'auth.jwt_error'`, `outcome: 'failure'`, `status_code: 403`, and query-stripped `path`
+- [x] Still throws `ForbiddenException(exception.message)`
+- [x] Gate check passes: `yarn test --runInBand`
+- [x] Test count: all new tests in `jwt-exceptions.filter.spec.ts` pass
 
 **Tests**: unit
 **Gate**: quick
