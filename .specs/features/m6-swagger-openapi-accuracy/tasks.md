@@ -178,12 +178,12 @@ T17 → T18 → T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] `src/user/dto/update-user.dto.ts` does not exist
-- [ ] `UpdateUserDto` import and `update(id: number, updateUserDto: UpdateUserDto)` stub are removed from `src/user/user.service.ts`
-- [ ] `UserService.findAll()` remains untouched
-- [ ] Zero references to `update-user.dto` or `UpdateUserDto` exist in `src/` or `test/`
-- [ ] Quick gate passes: `yarn test --runInBand`
-- [ ] Build gate passes: `yarn build && yarn typecheck && yarn lint:check`
+- [x] `src/user/dto/update-user.dto.ts` does not exist
+- [x] `UpdateUserDto` import and `update(id: number, updateUserDto: UpdateUserDto)` stub are removed from `src/user/user.service.ts`
+- [x] `UserService.findAll()` remains untouched
+- [x] Zero references to `update-user.dto` or `UpdateUserDto` exist in `src/` or `test/`
+- [x] Quick gate passes: `yarn test --runInBand`
+- [x] Build gate passes: `yarn build && yarn typecheck && yarn lint:check`
 
 **Tests**: unit
 **Gate**: quick
