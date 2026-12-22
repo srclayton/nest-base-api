@@ -200,8 +200,8 @@ Every ambiguity is resolved or recorded here - nothing is left silently unclear.
 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
-| OBS-01 | P1: Operational Environment Configuration (`SERVICE_NAME`, `NODE_ENV`) | Phase 1 | Pending |
-| OBS-02 | P1: Operational Environment Configuration (`TRUST_PROXY`, `DB_LOGGING`, `.env.example`, CI, test defaults) | Phase 1 | Pending |
+| OBS-01 | P1: Operational Environment Configuration (`SERVICE_NAME`, `NODE_ENV`) | Phase 1 | Done |
+| OBS-02 | P1: Operational Environment Configuration (`TRUST_PROXY`, `DB_LOGGING`, `.env.example`, CI, test defaults) | Phase 1 | Done |
 | OBS-03 | P1: NDJSON Integrity & TypeORM Logger Adapter | Phase 2 | Pending |
 | OBS-04 | P1: Hardened Structured Logger (envelope, context enrichment, distinct `fatal`) | Phase 2 | Pending |
 | OBS-05 | P1: Hardened Structured Logger (`BigInt` safety & 18 `SENSITIVE_KEYS`) | Phase 2 | Pending |

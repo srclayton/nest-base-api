@@ -156,10 +156,10 @@ T18 → T19 → T20
 
 **Done when**:
 
-- [ ] `.github/workflows/ci.yml` defines `SERVICE_NAME`, `NODE_ENV`, `TRUST_PROXY`, and `DB_LOGGING`
-- [ ] `src/config/ci-workflow.spec.ts` asserts presence of all four keys
-- [ ] Gate check passes: `yarn test --runInBand`
-- [ ] Test count: all tests in `ci-workflow.spec.ts` pass with zero deletions
+- [x] `.github/workflows/ci.yml` defines `SERVICE_NAME`, `NODE_ENV`, `TRUST_PROXY`, and `DB_LOGGING`
+- [x] `src/config/ci-workflow.spec.ts` asserts presence of all four keys
+- [x] Gate check passes: `yarn test --runInBand`
+- [x] Test count: all tests in `ci-workflow.spec.ts` pass with zero deletions
 
 **Tests**: unit
 **Gate**: quick
