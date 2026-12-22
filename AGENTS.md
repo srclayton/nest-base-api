@@ -23,6 +23,8 @@ This repository is **nest-base-api**: a reusable NestJS base API. It is a templa
 | `yarn test` | unit tests |
 | `yarn test:e2e` | e2e against the PostgreSQL from `docker-compose.yml` |
 | `yarn migration:run` | apply migrations; `synchronize` is never used |
+| `yarn migration:generate src/database/migrations/<Name>` | generate a schema migration from entity diff |
+| `yarn migration:create src/database/migrations/<Name>` | create an empty migration (data-only/non-entity) |
 | `yarn seed:admin` | create the first admin from `ADMIN_*` env vars |
 
 Copy `.env.example` to `.env` and fill the keys. Never commit `.env`.
@@ -32,7 +34,7 @@ Copy `.env.example` to `.env` and fill the keys. Never commit `.env`.
 - **Specs live in `.specs/`.** One folder per milestone: `.specs/features/<name>/spec.md`. Acceptance criteria are EARS with `BASE-NN` IDs, and every criterion has a test.
 - **Decisions live in `.specs/STATE.md`** as `AD-NNN`. Read them before designing; supersede entries, never delete them.
 - **The roadmap lives in `ROADMAP.md`.** One milestone per feature branch and pull request; never bundle two milestones.
-- **Schema changes only through TypeORM migrations.** `synchronize` stays `false`.
+- **Schema changes only through TypeORM migrations.** `synchronize` stays `false`. New migrations must be created via the TypeORM CLI (`yarn migration:generate` or `yarn migration:create`) with real epoch timestamps (`AD-013`); do not rename or rewrite historical migrations `1-initial-schema.ts` through `4-add-otp-expires-at.ts`.
 - **Authorization:** an admin manages users; a user edits only their own `name` and `email`. The `role` column is authoritative.
 - **Auth failures are enumeration-safe:** never reveal whether an account exists.
 - **Configuration comes from `.env` (`AD-009`):** keep configurable constants in environment variables documented in `.env.example`, validated fail-fast at boot via `src/config/env.ts`.

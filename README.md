@@ -126,7 +126,8 @@ All runtime constants live in `.env`, are documented in [.env.example](.env.exam
 | `yarn test:e2e` | Run e2e tests against PostgreSQL and Redis |
 | `yarn migration:run` | Apply pending TypeORM migrations |
 | `yarn migration:revert` | Revert the latest TypeORM migration |
-| `yarn migration:generate` | Generate a new TypeORM migration |
+| `yarn migration:generate src/database/migrations/<Name>` | Generate a new TypeORM migration from entity diff (`AD-013`) |
+| `yarn migration:create src/database/migrations/<Name>` | Create an empty TypeORM migration for data-only/non-entity changes (`AD-013`) |
 | `yarn seed:admin` | Idempotently create the first admin user from `ADMIN_*` |
 
 ## Logging & Security Highlights
@@ -141,5 +142,5 @@ All runtime constants live in `.env`, are documented in [.env.example](.env.exam
 
 - [AGENTS.md](AGENTS.md) — repository contract, conventions, and git-flow branching rules
 - [ROADMAP.md](ROADMAP.md) — milestone history (**M0–M5b**) and triggers
-- [.specs/STATE.md](.specs/STATE.md) — active architectural decisions (`AD-001`–`AD-011`)
+- [.specs/STATE.md](.specs/STATE.md) — active architectural decisions (`AD-001`–`AD-013`)
 - [docker/observability/README.md](docker/observability/README.md) — Loki + Alloy profile and LogQL examples
