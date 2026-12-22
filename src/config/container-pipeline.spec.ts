@@ -86,20 +86,101 @@ function loadLokiConfig(): LokiConfig {
   return yaml.load(readFileSync(LOKI_CONFIG_PATH, 'utf8')) as LokiConfig;
 }
 
-function extractAlloyLabelsBlock(content: string): string {
-  const match = content.match(
-    /stage\.labels\s*\{\s*values\s*=\s*\{([\s\S]*?)\}\s*\}/,
-  );
-  return match?.[1] ?? '';
+function extractAlloyLabelsBlocks(content: string): string[] {
+  const withoutComments = content
+    .split(/\r?\n/)
+    .map((line) => line.replace(/\/\/.*$/, ''))
+    .join('\n');
+  const blocks: string[] = [];
+  const regex = /stage\.labels\s*\{\s*values\s*=\s*\{([\s\S]*?)\}\s*\}/g;
+  for (const match of withoutComments.matchAll(regex)) {
+    if (match[1] !== undefined) {
+      blocks.push(match[1]);
+    }
+  }
+  return blocks;
 }
 
 function parseAlloyLabelKeys(valuesBlock: string): string[] {
-  return valuesBlock
+  const keys: string[] = [];
+  const regex = /"?([A-Za-z0-9_.-]+)"?\s*=\s*(?:"(?:\\.|[^"\\])*"|[^\s,}]+)/g;
+  for (const match of valuesBlock.matchAll(regex)) {
+    if (match[1]) {
+      keys.push(match[1]);
+    }
+  }
+  return keys;
+}
+
+function extractDockerfileCopyLines(content: string): string[] {
+  const normalized = content.replace(/\\\r?\n\s*/g, ' ');
+  return normalized
     .split(/\r?\n/)
     .map((line) => line.trim())
-    .filter((line) => line.length > 0 && !line.startsWith('//'))
-    .map((line) => line.match(/^([A-Za-z0-9_.-]+)\s*=/)?.[1])
-    .filter((key): key is string => Boolean(key));
+    .filter((line) => /^(COPY|ADD)\s+/i.test(line));
+}
+
+function parseDockerfileCopySources(line: string): string[] {
+  let rest = line.trim().replace(/^(COPY|ADD)\s+/i, '');
+  while (/^--[a-z-]+(?:=\S+)?\s+/i.test(rest)) {
+    rest = rest.replace(/^--[a-z-]+(?:=\S+)?\s+/i, '');
+  }
+  const tokens = rest.split(/\s+/).filter((token) => token.length > 0);
+  if (tokens.length < 2) {
+    return tokens;
+  }
+  return tokens.slice(0, -1);
+}
+
+function normalizeDockerCopyPath(operand: string): string {
+  const unquoted = operand.replace(/^["']|["']$/g, '');
+  let normalized = unquoted;
+  while (normalized.startsWith('./')) {
+    normalized = normalized.slice(2);
+  }
+  if (normalized.length > 1) {
+    normalized = normalized.replace(/\/+$/, '');
+  }
+  return normalized === '' ? '.' : normalized;
+}
+
+function isForbiddenDockerCopySource(source: string): boolean {
+  const normalized = normalizeDockerCopyPath(source);
+  if (normalized === '.') {
+    return true;
+  }
+  return (
+    normalized === '.env' ||
+    normalized.startsWith('.env.') ||
+    normalized === '.git' ||
+    normalized.startsWith('.git/') ||
+    normalized === '.specs' ||
+    normalized.startsWith('.specs/') ||
+    normalized === 'test' ||
+    normalized.startsWith('test/')
+  );
+}
+
+function assertNoForbiddenDockerfileCopies(dockerfile: string): void {
+  const copyLines = extractDockerfileCopyLines(dockerfile);
+  expect(copyLines.length).toBeGreaterThan(0);
+
+  for (const line of copyLines) {
+    const sources = parseDockerfileCopySources(line);
+    expect(sources.length).toBeGreaterThan(0);
+    for (const source of sources) {
+      expect(isForbiddenDockerCopySource(source)).toBe(false);
+    }
+  }
+}
+
+function isPinnedImageRef(image: string): boolean {
+  if (/@sha256:[a-f0-9]{64}$/i.test(image)) {
+    return true;
+  }
+  const lastSegment = image.slice(image.lastIndexOf('/') + 1);
+  const tagMatch = lastSegment.match(/:([A-Za-z0-9_][A-Za-z0-9_.-]*)$/);
+  return Boolean(tagMatch && tagMatch[1] !== 'latest');
 }
 
 function readDockerfileStages(content: string): string[] {
@@ -137,6 +218,8 @@ it('container log pipeline > .dockerignore excludes secrets, build outputs, spec
   for (const entry of requiredEntries) {
     expect(entries).toContain(entry);
   }
+
+  assertNoForbiddenDockerfileCopies(readFileSync(DOCKERFILE_PATH, 'utf8'));
 });
 
 it('container log pipeline > Dockerfile uses multi-stage node:22-bookworm-slim with frozen yarn installs', () => {
@@ -158,10 +241,15 @@ it('container log pipeline > Dockerfile uses multi-stage node:22-bookworm-slim w
 it('container log pipeline > Dockerfile runtime stage runs as non-root node with NODE_ENV=production', () => {
   const dockerfile = readFileSync(DOCKERFILE_PATH, 'utf8');
   const [, runtime] = readDockerfileStages(dockerfile);
+  const runtimeCopyLines = extractDockerfileCopyLines(runtime);
 
   expect(runtime).toMatch(/^ENV\s+NODE_ENV=production$/m);
-  expect(runtime).toMatch(
-    /^COPY\s+--from=builder\b[^\n]*\/app\/dist\s+\.\/dist$/m,
+  expect(runtimeCopyLines).toHaveLength(2);
+  expect(runtimeCopyLines[0]).toMatch(
+    /^COPY\s+package\.json\s+yarn\.lock\s+\.\/$/,
+  );
+  expect(runtimeCopyLines[1]).toMatch(
+    /^COPY\s+--from=builder(?:\s+--[a-z-]+=\S+)*\s+\/app\/dist\s+\.\/dist$/,
   );
   expect(runtime).toMatch(/^USER\s+node$/m);
   expect(runtime).toMatch(/^EXPOSE\s+3000$/m);
@@ -187,19 +275,7 @@ it('container log pipeline > Dockerfile defines a Node fetch HEALTHCHECK targeti
 
 it('container log pipeline > Dockerfile copies no env, git, specs, or test directories', () => {
   const dockerfile = readFileSync(DOCKERFILE_PATH, 'utf8');
-  const copyLines = dockerfile
-    .split(/\r?\n/)
-    .filter((line) => /^\s*(COPY|ADD)\s+/i.test(line));
-
-  expect(copyLines.length).toBeGreaterThan(0);
-
-  for (const line of copyLines) {
-    expect(line).not.toMatch(/(?:^|\s)\.env(?:\.|\s|$)/);
-    expect(line).not.toMatch(/(?:^|\s)\.git(?:\s|\/|$)/);
-    expect(line).not.toMatch(/(?:^|\s)\.specs(?:\s|\/|$)/);
-    expect(line).not.toMatch(/(?:^|\s)test(?:\s|\/|$)/);
-    expect(line).not.toMatch(/COPY\s+\.\s+/);
-  }
+  assertNoForbiddenDockerfileCopies(dockerfile);
 });
 
 it('container log pipeline > compose config parses cleanly via js-yaml with named volumes', () => {
@@ -280,7 +356,7 @@ it('container log pipeline > compose observability profile pins loki and alloy w
 
   for (const [, service] of Object.entries(services)) {
     if (service.image) {
-      expect(service.image).not.toMatch(/:latest$/);
+      expect(isPinnedImageRef(service.image)).toBe(true);
     }
   }
 });
@@ -343,8 +419,11 @@ it('container log pipeline > alloy config discovers labeled containers and compo
 
 it('container log pipeline > alloy config promotes only low-cardinality labels and pushes to loki', () => {
   const alloyConfig = readFileSync(ALLOY_CONFIG_PATH, 'utf8');
-  const labelKeys = parseAlloyLabelKeys(extractAlloyLabelsBlock(alloyConfig));
+  const labelsBlocks = extractAlloyLabelsBlocks(alloyConfig);
+  const labelKeys = labelsBlocks.flatMap(parseAlloyLabelKeys);
 
+  expect(alloyConfig.match(/\bstage\.labels\b/g)).toHaveLength(1);
+  expect(labelsBlocks).toHaveLength(1);
   expect(alloyConfig).toContain('stage.json');
   expect(alloyConfig).toContain('stage.timestamp');
   expect(alloyConfig).toContain('RFC3339Nano');
@@ -356,10 +435,11 @@ it('container log pipeline > alloy config promotes only low-cardinality labels a
 
 it('container log pipeline > alloy stage.labels excludes request_id, correlation_id, ip, actor, and path', () => {
   const alloyConfig = readFileSync(ALLOY_CONFIG_PATH, 'utf8');
-  const labelsBlock = extractAlloyLabelsBlock(alloyConfig);
-  const labelKeys = parseAlloyLabelKeys(labelsBlock);
+  const labelsBlocks = extractAlloyLabelsBlocks(alloyConfig);
+  const labelKeys = labelsBlocks.flatMap(parseAlloyLabelKeys);
 
-  expect(labelsBlock.length).toBeGreaterThan(0);
+  expect(labelsBlocks.length).toBeGreaterThan(0);
+  expect(labelKeys.length).toBeGreaterThan(0);
 
   for (const forbidden of [
     'request_id',
