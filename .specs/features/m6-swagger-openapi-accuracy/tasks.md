@@ -157,9 +157,9 @@ T17 → T18 → T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] `src/auth/dto/response-login-forbidden-auth.dto.ts` does not exist
-- [ ] Zero references to `response-login-forbidden-auth` or `ResponseLoginForbiddenAuthDto` exist in `src/` or `test/`
-- [ ] Build gate passes: `yarn build && yarn typecheck && yarn lint:check`
+- [x] `src/auth/dto/response-login-forbidden-auth.dto.ts` does not exist
+- [x] Zero references to `response-login-forbidden-auth` or `ResponseLoginForbiddenAuthDto` exist in `src/` or `test/`
+- [x] Build gate passes: `yarn build && yarn typecheck && yarn lint:check`
 
 **Tests**: none
 **Gate**: build
