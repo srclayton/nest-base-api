@@ -252,12 +252,12 @@ T18 → T19 → T20
 
 **Done when**:
 
-- [ ] Implements `logQuery`, `logQueryError`, `logQuerySlow`, `logSchemaBuild`, `logMigration`, and `log`
-- [ ] Respects enabled `DB_LOGGING` levels (`false` suppresses gated methods; `logQuerySlow` emits at `warn` with `duration_ms`)
-- [ ] Omits raw bind parameter values and emits only `parameter_count`
-- [ ] Emits single-line NDJSON with `category: 'operational'` and `context: 'TypeORM'`
-- [ ] Gate check passes: `yarn test --runInBand`
-- [ ] Test count: all new tests in `typeorm-ndjson.logger.spec.ts` pass
+- [x] Implements `logQuery`, `logQueryError`, `logQuerySlow`, `logSchemaBuild`, `logMigration`, and `log`
+- [x] Respects enabled `DB_LOGGING` levels (`false` suppresses gated methods; `logQuerySlow` emits at `warn` with `duration_ms`)
+- [x] Omits raw bind parameter values and emits only `parameter_count`
+- [x] Emits single-line NDJSON with `category: 'operational'` and `context: 'TypeORM'`
+- [x] Gate check passes: `yarn test --runInBand`
+- [x] Test count: all new tests in `typeorm-ndjson.logger.spec.ts` pass
 
 **Tests**: unit
 **Gate**: quick
