@@ -2,10 +2,11 @@ import { HttpStatus } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { hash } from 'bcrypt';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, QueryFailedError, Repository } from 'typeorm';
 import { RateLimitService } from '../src/common/rate-limit/rate-limit.service';
 import { EmailService } from '../src/email/email.service';
 import { User } from '../src/user/entities/user.entity';
+import { UserService } from '../src/user/user.service';
 import { createTestApp, resetDatabase, truncate } from './support/database';
 
 interface ParsedLog {
@@ -715,5 +716,78 @@ describe('log-integrity (e2e)', () => {
       parameter_count: 0,
     });
     expect(dbQueryLog).not.toHaveProperty('parameters');
+  });
+
+  it('returns HTTP 500 without hanging or leaking SQL on unmapped TypeORM errors (42P01)', async () => {
+    const userService = app.get(UserService);
+    const unmappedError = new QueryFailedError(
+      'SELECT "id", "password" FROM "user" WHERE "username" = $1',
+      ['secret-param'],
+      Object.assign(new Error('relation "user" does not exist'), {
+        code: '42P01',
+      }),
+    );
+    jest
+      .spyOn(userService, 'findByColumn')
+      .mockRejectedValueOnce(unmappedError);
+
+    const stderrChunks: string[] = [];
+    const stderrSpy = jest
+      .spyOn(process.stderr, 'write')
+      .mockImplementation((chunk: string | Uint8Array) => {
+        stderrChunks.push(String(chunk));
+        return true;
+      });
+
+    let response;
+    try {
+      response = await app.inject({
+        method: 'POST',
+        url: '/auth/login?token=unmapped-db-secret',
+        remoteAddress: '10.9.0.60',
+        headers: { 'x-request-id': 'req-typeorm-500' },
+        payload: { username: 'any_valid_user', password: 'AnyPassword123!' },
+      });
+    } finally {
+      stderrSpy.mockRestore();
+    }
+
+    expect(response.statusCode).toBe(500);
+    expect(response.json()).toEqual({
+      statusCode: 500,
+      error: 'Internal Server Error',
+      message: 'Internal server error',
+    });
+    expect(response.body).not.toContain('SELECT');
+    expect(response.body).not.toContain('relation "user"');
+    expect(response.body).not.toContain('42P01');
+    expect(response.body).not.toContain('secret-param');
+
+    const stderrLogs = parseNdjsonStrict(stderrChunks, 'stderr');
+    expect(
+      stderrLogs.find((entry) => entry.event === 'db.exception'),
+    ).toMatchObject({
+      level: 'warn',
+      category: 'operational',
+      event: 'db.exception',
+      outcome: 'failure',
+      context: 'TypeOrmExceptionsFilter',
+      method: 'POST',
+      path: '/auth/login',
+      status_code: 500,
+      code: '42P01',
+    });
+    expect(
+      stderrLogs.find(
+        (entry) =>
+          entry.event === 'http.request' &&
+          entry.request_id === 'req-typeorm-500',
+      ),
+    ).toMatchObject({
+      status_code: 500,
+      outcome: 'failure',
+      path: '/auth/login',
+    });
+    expect(stderrChunks.join('')).not.toContain('unmapped-db-secret');
   });
 });
