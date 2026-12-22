@@ -2,6 +2,7 @@ import {
   ArgumentsHost,
   BadRequestException,
   ConflictException,
+  InternalServerErrorException,
 } from '@nestjs/common';
 import { QueryFailedError, TypeORMError } from 'typeorm';
 import { StructuredLoggerService } from '../../logging/structured-logger.service';
@@ -10,7 +11,7 @@ import { TypeOrmExceptionsFilter } from './type-orm-exceptions.filter';
 function createHost(
   url: string,
   method = 'POST',
-  statusCode = 500,
+  statusCode = 200,
 ): ArgumentsHost {
   return {
     switchToHttp: () => ({
@@ -35,7 +36,7 @@ describe('TypeOrmExceptionsFilter', () => {
     stderrSpy.mockRestore();
   });
 
-  it('emits query-stripped structured JSON and preserves mapped DB exceptions', () => {
+  it('emits query-stripped structured JSON and throws mapped or 500 HTTP exceptions', () => {
     expect(Object.prototype.hasOwnProperty.call(filter, 'msg')).toBe(false);
 
     const duplicateError = new QueryFailedError(
@@ -48,6 +49,13 @@ describe('TypeOrmExceptionsFilter', () => {
       ['secret-param'],
       Object.assign(new Error('value too long for type character varying'), {
         code: '22001',
+      }),
+    );
+    const unmappedPgError = new QueryFailedError(
+      'SELECT * FROM "user"',
+      ['secret-param'],
+      Object.assign(new Error('relation "user" does not exist'), {
+        code: '42P01',
       }),
     );
     const missingDriverError = new QueryFailedError(
@@ -70,20 +78,27 @@ describe('TypeOrmExceptionsFilter', () => {
 
     expect(() =>
       filter.catch(
-        missingDriverError,
-        createHost('/user?token=secret-3', 'GET', 500),
+        unmappedPgError,
+        createHost('/user?token=secret-3', 'GET', 200),
       ),
-    ).not.toThrow();
+    ).toThrow(new InternalServerErrorException('Internal server error'));
+
+    expect(() =>
+      filter.catch(
+        missingDriverError,
+        createHost('/user?token=secret-4', 'GET', 200),
+      ),
+    ).toThrow(new InternalServerErrorException('Internal server error'));
 
     expect(() =>
       filter.catch(
         genericError,
-        createHost('/user?token=secret-4', 'GET', 503),
+        createHost('/user?token=secret-5', 'GET', 200),
       ),
-    ).not.toThrow();
+    ).toThrow(new InternalServerErrorException('Internal server error'));
 
     expect(Object.prototype.hasOwnProperty.call(filter, 'msg')).toBe(false);
-    expect(stderrSpy).toHaveBeenCalledTimes(4);
+    expect(stderrSpy).toHaveBeenCalledTimes(5);
 
     const entries = stderrSpy.mock.calls.map((call) => {
       const raw = String(call[0]);
@@ -92,6 +107,7 @@ describe('TypeOrmExceptionsFilter', () => {
       expect(raw).not.toContain('secret-2');
       expect(raw).not.toContain('secret-3');
       expect(raw).not.toContain('secret-4');
+      expect(raw).not.toContain('secret-5');
       return JSON.parse(raw) as Record<string, unknown>;
     });
 
@@ -126,6 +142,7 @@ describe('TypeOrmExceptionsFilter', () => {
       method: 'GET',
       path: '/user',
       status_code: 500,
+      code: '42P01',
     });
     expect(entries[3]).toMatchObject({
       level: 'warn',
@@ -135,7 +152,17 @@ describe('TypeOrmExceptionsFilter', () => {
       context: 'TypeOrmExceptionsFilter',
       method: 'GET',
       path: '/user',
-      status_code: 503,
+      status_code: 500,
+    });
+    expect(entries[4]).toMatchObject({
+      level: 'warn',
+      category: 'operational',
+      event: 'db.exception',
+      outcome: 'failure',
+      context: 'TypeOrmExceptionsFilter',
+      method: 'GET',
+      path: '/user',
+      status_code: 500,
       message: 'connection lost',
     });
   });

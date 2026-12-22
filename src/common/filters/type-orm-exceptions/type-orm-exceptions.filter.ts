@@ -5,8 +5,9 @@ import {
   ConflictException,
   ExceptionFilter,
   HttpStatus,
+  InternalServerErrorException,
 } from '@nestjs/common';
-import { FastifyReply, FastifyRequest } from 'fastify';
+import { FastifyRequest } from 'fastify';
 import { QueryFailedError, TypeORMError } from 'typeorm';
 import { stripQueryString } from '../../interceptors/logging/logging.interceptor';
 import { StructuredLoggerService } from '../../logging/structured-logger.service';
@@ -20,10 +21,12 @@ interface PgDriverError {
 export class TypeOrmExceptionsFilter implements ExceptionFilter {
   constructor(private readonly logger: StructuredLoggerService) {}
 
-  catch(exception: TypeORMError | QueryFailedError, host: ArgumentsHost): void {
+  catch(
+    exception: TypeORMError | QueryFailedError,
+    host: ArgumentsHost,
+  ): never {
     const http = host.switchToHttp();
     const request = http.getRequest<FastifyRequest>();
-    const reply = http.getResponse<FastifyReply>();
     const path = stripQueryString(request.url);
 
     const driverError =
@@ -36,7 +39,7 @@ export class TypeOrmExceptionsFilter implements ExceptionFilter {
         ? HttpStatus.CONFLICT
         : code === '22001'
           ? HttpStatus.BAD_REQUEST
-          : reply.statusCode;
+          : HttpStatus.INTERNAL_SERVER_ERROR;
 
     this.logger.emit('warn', exception.message, 'TypeOrmExceptionsFilter', {
       category: 'operational',
@@ -54,5 +57,6 @@ export class TypeOrmExceptionsFilter implements ExceptionFilter {
     if (code === '22001') {
       throw new BadRequestException(driverError?.message);
     }
+    throw new InternalServerErrorException('Internal server error');
   }
 }
