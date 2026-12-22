@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: `.specs/features/m5a-log-integrity-and-context/design.md`
-**Status**: Approved
+**Status**: Done
 **Approved**: 2026-12-21 - user: "Pode iniciar, seguindo o /tlc-spec-driven . Siga a mesma premissa anterior, você é o orquestrador e deve realizar a task inteira utilizando sub-agents."
 **Build**: `yarn build; yarn typecheck; yarn lint:check`
 **Run unit**: `yarn test --runInBand --verbose`
@@ -534,10 +534,10 @@ T18 → T19 → T20
 
 **Done when**:
 
-- [ ] `UserController.update` passes `response.data.role` to `userService.patch` when `patchUserDto.property === 'role'`
-- [ ] `test/log-integrity.e2e-spec.ts` proves: valid single-line NDJSON on `stdout`/`stderr` (zero plain-text SQL); `x-request-id`/`x-correlation-id`/`origin`/`ip` (`trustProxy: false` vs `true`); single access log for `200`/`401`/`403`/`429` with `duration_ms >= 0`; concurrent `AuthGuard` actor isolation without PII; query-stripped structured JSON from `Jwt`/`Zod`/`TypeOrm` filters; and all 7 `category: 'audit'` events (including `previous_role` on role change) with zero secrets/PII
-- [ ] Gate check passes: `yarn test --runInBand && yarn test:e2e --runInBand`
-- [ ] Test count: all unit and e2e tests pass including new `log-integrity.e2e-spec.ts`
+- [x] `UserController.update` passes `response.data.role` to `userService.patch` when `patchUserDto.property === 'role'`
+- [x] `test/log-integrity.e2e-spec.ts` proves: valid single-line NDJSON on `stdout`/`stderr` (zero plain-text SQL); `x-request-id`/`x-correlation-id`/`origin`/`ip` (`trustProxy: false` vs `true`); single access log for `200`/`401`/`403`/`429` with `duration_ms >= 0`; concurrent `AuthGuard` actor isolation without PII; query-stripped structured JSON from `Jwt`/`Zod`/`TypeOrm` filters; and all 7 `category: 'audit'` events (including `previous_role` on role change) with zero secrets/PII
+- [x] Gate check passes: `yarn test --runInBand && yarn test:e2e --runInBand`
+- [x] Test count: all unit and e2e tests pass including new `log-integrity.e2e-spec.ts`
 
 **Tests**: e2e
 **Gate**: full
@@ -607,7 +607,7 @@ Proof: run e2e | ✓ log-integrity (e2e) › emits valid single-line NDJSON with
 ## Handoff
 
 **Settled mid-build:** none
-**Dispatched:** Batch Worker 1 (Phase 1: T1–T5) at HEAD `f2b22e3` - returned; Batch Worker 2 (Phase 2: T6–T10) at HEAD `8b34305` - returned; Batch Worker 3 (Phase 3: T11–T17) at HEAD `004e0f4` - returned; Batch Worker 4 (Phase 4: T18–T20) at HEAD `530a116` - in progress
+**Dispatched:** Batch Worker 1 (Phase 1: T1–T5) at HEAD `f2b22e3` - returned; Batch Worker 2 (Phase 2: T6–T10) at HEAD `8b34305` - returned; Batch Worker 3 (Phase 3: T11–T17) at HEAD `004e0f4` - returned; Batch Worker 4 (Phase 4: T18–T20) at HEAD `530a116` - returned
 **Walked:** none
 
 ---

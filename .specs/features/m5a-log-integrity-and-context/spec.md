@@ -209,7 +209,7 @@ Every ambiguity is resolved or recorded here - nothing is left silently unclear.
 | OBS-07 | P1: Fastify `onRequest`/`onResponse` hooks, monotonic `duration_ms`, `trustProxy`, no duplicates | Phase 3 | Done |
 | OBS-08 | P1: `AuthGuard` singleton race fix & actor binding | Phase 3 | Done |
 | OBS-09 | P1: Exception filters statelessness & structured query-stripped JSON | Phase 3 | Done |
-| OBS-10 | P2: Seven `category: 'audit'` events without secrets/PII | Phase 4 | Pending |
+| OBS-10 | P2: Seven `category: 'audit'` events without secrets/PII | Phase 4 | Done |
 
 **Coverage:** 10 total, 10 mapped to tasks, 0 unmapped.
 
