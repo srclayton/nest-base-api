@@ -276,10 +276,10 @@ T18 → T19 → T20
 
 **Done when**:
 
-- [ ] `src/database/data-source.ts` contains no `logging: true`
-- [ ] `AppDataSource` configures `logging: dbLogging` and `logger: new TypeOrmNdjsonLogger(...)`
-- [ ] When `process.env.DB_LOGGING` is unset, `AppDataSource` defaults safely to `false`
-- [ ] Gate check passes: `yarn build && yarn typecheck && yarn lint:check`
+- [x] `src/database/data-source.ts` contains no `logging: true`
+- [x] `AppDataSource` configures `logging: dbLogging` and `logger: new TypeOrmNdjsonLogger(...)`
+- [x] When `process.env.DB_LOGGING` is unset, `AppDataSource` defaults safely to `false`
+- [x] Gate check passes: `yarn build && yarn typecheck && yarn lint:check`
 
 **Tests**: none
 **Gate**: build
