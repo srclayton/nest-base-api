@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: `.specs/features/m6-swagger-openapi-accuracy/design.md`
-**Status**: Approved
+**Status**: Done
 **Approved**: 2026-12-22 - user: "Aprovado, assim que finalizar design e taks pode iniciar o desenvolvimento com a regra anterior (inclusive se quiser manter isso memoria). Vc é o orquestrador e utiliza os subagents para desenvolver"
 **Build**: `yarn build; yarn typecheck; yarn lint:check`
 **Run unit**: `yarn test --runInBand --verbose`
@@ -576,8 +576,8 @@ T17 → T18 → T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] `ROADMAP.md` lists `**M6 — Swagger/OpenAPI accuracy**` with state `done`
-- [ ] Build gate passes: `yarn build && yarn typecheck && yarn lint:check`
+- [x] `ROADMAP.md` lists `**M6 — Swagger/OpenAPI accuracy**` with state `done`
+- [x] Build gate passes: `yarn build && yarn typecheck && yarn lint:check`
 
 **Tests**: none
 **Gate**: build
@@ -655,7 +655,7 @@ Proof: run e2e | ✓ documents GET / with app tag, summary, and 429 Retry-After
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** none
-**Dispatched:** M6 Batch Worker 1 (Phases 1–2: T1–T9) — returned (T1–T9 complete); M6 Batch Worker 2 (Phase 3: T10–T16) — returned (T10–T16 complete); M6 Batch Worker 3 (Phase 4: T17–T23) — in progress
+**Dispatched:** M6 Batch Worker 1 (Phases 1–2: T1–T9) — returned (T1–T9 complete); M6 Batch Worker 2 (Phase 3: T10–T16) — returned (T10–T16 complete); M6 Batch Worker 3 (Phase 4: T17–T23) — returned (T17–T23 complete)
 **Walked:** none
 
 ---

@@ -125,22 +125,22 @@ An audit of the live OpenAPI specification served at `GET /api-json` (14 routes,
 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
-| SWAG-01 | P1: Security schemes, HTTP status codes, and headers ⭐ MVP | Tasks | Implementing |
-| SWAG-02 | P1: Security schemes, HTTP status codes, and headers ⭐ MVP | Tasks | Implementing |
-| SWAG-03 | P1: Security schemes, HTTP status codes, and headers ⭐ MVP | Tasks | Implementing |
-| SWAG-04 | P1: Security schemes, HTTP status codes, and headers ⭐ MVP | Tasks | Implementing |
-| SWAG-05 | P1: Security schemes, HTTP status codes, and headers ⭐ MVP | Tasks | Implementing |
-| SWAG-06 | P1: Security schemes, HTTP status codes, and headers ⭐ MVP | Tasks | Implementing |
-| SWAG-07 | P1: Uniform runtime error payloads (`ErrorCommonDto`) ⭐ MVP | Tasks | Implementing |
-| SWAG-08 | P1: Uniform runtime error payloads (`ErrorCommonDto`) ⭐ MVP | Tasks | Implementing |
-| SWAG-09 | P2: Accurate DTO schemas, bounds, and descriptions | Tasks | Implementing |
-| SWAG-10 | P2: Accurate DTO schemas, bounds, and descriptions | Tasks | Implementing |
-| SWAG-11 | P2: Accurate DTO schemas, bounds, and descriptions | Tasks | Implementing |
-| SWAG-12 | P2: Accurate DTO schemas, bounds, and descriptions | Tasks | Implementing |
-| SWAG-13 | P2: Accurate DTO schemas, bounds, and descriptions | Tasks | Implementing |
-| SWAG-14 | P3: Metadata, dead DTO cleanup, and OpenAPI contract test | Tasks | Implementing |
-| SWAG-15 | P3: Metadata, dead DTO cleanup, and OpenAPI contract test | Tasks | Implementing |
-| SWAG-16 | P3: Metadata, dead DTO cleanup, and OpenAPI contract test | Tasks | Implementing |
+| SWAG-01 | P1: Security schemes, HTTP status codes, and headers ⭐ MVP | Tasks | Done |
+| SWAG-02 | P1: Security schemes, HTTP status codes, and headers ⭐ MVP | Tasks | Done |
+| SWAG-03 | P1: Security schemes, HTTP status codes, and headers ⭐ MVP | Tasks | Done |
+| SWAG-04 | P1: Security schemes, HTTP status codes, and headers ⭐ MVP | Tasks | Done |
+| SWAG-05 | P1: Security schemes, HTTP status codes, and headers ⭐ MVP | Tasks | Done |
+| SWAG-06 | P1: Security schemes, HTTP status codes, and headers ⭐ MVP | Tasks | Done |
+| SWAG-07 | P1: Uniform runtime error payloads (`ErrorCommonDto`) ⭐ MVP | Tasks | Done |
+| SWAG-08 | P1: Uniform runtime error payloads (`ErrorCommonDto`) ⭐ MVP | Tasks | Done |
+| SWAG-09 | P2: Accurate DTO schemas, bounds, and descriptions | Tasks | Done |
+| SWAG-10 | P2: Accurate DTO schemas, bounds, and descriptions | Tasks | Done |
+| SWAG-11 | P2: Accurate DTO schemas, bounds, and descriptions | Tasks | Done |
+| SWAG-12 | P2: Accurate DTO schemas, bounds, and descriptions | Tasks | Done |
+| SWAG-13 | P2: Accurate DTO schemas, bounds, and descriptions | Tasks | Done |
+| SWAG-14 | P3: Metadata, dead DTO cleanup, and OpenAPI contract test | Tasks | Done |
+| SWAG-15 | P3: Metadata, dead DTO cleanup, and OpenAPI contract test | Tasks | Done |
+| SWAG-16 | P3: Metadata, dead DTO cleanup, and OpenAPI contract test | Tasks | Done |
 
 **ID format:** `SWAG-[NUMBER]`
 
