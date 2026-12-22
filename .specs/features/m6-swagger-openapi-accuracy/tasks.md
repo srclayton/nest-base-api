@@ -333,9 +333,9 @@ T17 → T18 → T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] `password` describes current password or active OTP with `minLength: 8`, `maxLength: 24`
-- [ ] `newPassword` declares `minLength: 8`, `maxLength: 24`
-- [ ] Build gate passes: `yarn build && yarn typecheck && yarn lint:check`
+- [x] `password` describes current password or active OTP with `minLength: 8`, `maxLength: 24`
+- [x] `newPassword` declares `minLength: 8`, `maxLength: 24`
+- [x] Build gate passes: `yarn build && yarn typecheck && yarn lint:check`
 
 **Tests**: none
 **Gate**: build
