@@ -22,8 +22,9 @@
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "migration:run": "typeorm-ts-node-commonjs migration:run -d src/database/data-source.ts",
     "migration:revert": "typeorm-ts-node-commonjs migration:revert -d src/database/data-source.ts",
-    "migration:generate": "typeorm-ts-node-commonjs migration:generate -d src/database/data-source.ts",
-    "migration:create": "typeorm-ts-node-commonjs migration:create",
+    "migration:generate": "sh -c 'typeorm-ts-node-commonjs migration:generate -d src/database/data-source.ts \"src/database/migrations/$1\"' --",
+    "migration:create": "sh -c 'typeorm-ts-node-commonjs migration:create \"src/database/migrations/$1\"' --",
+    "migration:check": "typeorm-ts-node-commonjs migration:generate -d src/database/data-source.ts --check src/database/migrations/SchemaCheck",
     "seed:admin": "ts-node src/database/seeds/admin.seed.ts"
   },
   "dependencies": {

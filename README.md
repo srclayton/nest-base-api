@@ -126,8 +126,9 @@ All runtime constants live in `.env`, are documented in [.env.example](.env.exam
 | `yarn test:e2e` | Run e2e tests against PostgreSQL and Redis |
 | `yarn migration:run` | Apply pending TypeORM migrations |
 | `yarn migration:revert` | Revert the latest TypeORM migration |
-| `yarn migration:generate src/database/migrations/<Name>` | Generate a new TypeORM migration from entity diff (`AD-013`) |
-| `yarn migration:create src/database/migrations/<Name>` | Create an empty TypeORM migration for data-only/non-entity changes (`AD-013`) |
+| `yarn migration:generate <Name>` | Generate a new TypeORM migration from entity diff (`AD-013`) |
+| `yarn migration:create <Name>` | Create an empty TypeORM migration for data-only/non-entity changes (`AD-013`) |
+| `yarn migration:check` | Check for schema drift between entities and the database (`AD-013`) |
 | `yarn seed:admin` | Idempotently create the first admin user from `ADMIN_*` |
 
 ## Logging & Security Highlights

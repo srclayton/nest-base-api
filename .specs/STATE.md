@@ -99,7 +99,7 @@
 - **Status**: active
 
 ### AD-013
-- **Decision**: All new TypeORM migrations must be generated with the TypeORM CLI (`yarn migration:generate src/database/migrations/<MigrationName>` or `yarn migration:create src/database/migrations/<MigrationName>` for data-only/non-entity migrations), never hand-authored with sequential numbers or synthetic timestamps. Historical migrations `1-initial-schema.ts` through `4-add-otp-expires-at.ts` remain untouched to preserve existing `migrations` table histories.
+- **Decision**: All new TypeORM migrations must be generated with the TypeORM CLI (`yarn migration:generate <MigrationName>` or `yarn migration:create <MigrationName>` for data-only/non-entity migrations; check drift with `yarn migration:check`), never hand-authored with sequential numbers or synthetic timestamps. Historical migrations `1-initial-schema.ts` through `4-add-otp-expires-at.ts` remain untouched to preserve existing `migrations` table histories.
 - **Reason**: Manual sequential filenames and fake timestamps (`1700000000003`) diverge from TypeORM's schema diffing and real epoch millisecond ordering.
 - **Trade-off**: Developers must run `migration:generate` against a migrated database and review the generated SQL before committing.
 - **Scope**: All new database schema and data migrations.
