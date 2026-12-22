@@ -365,33 +365,57 @@ describe('log-integrity (e2e)', () => {
       expect(rawCombined).not.toContain(secret);
     }
 
-    // Check zero email leakage across all audit, HTTP access, and exception filter logs
-    // (pg driverError.detail on db.query_error is asserted separately for parameter omission)
-    const nonDbErrorJson = JSON.stringify(
-      allLogs.filter((entry) => entry.event !== 'db.query_error'),
-    );
+    // Check zero email leakage across ALL emitted logs (including db.query_error)
+    const allLogsJson = JSON.stringify(allLogs);
     for (const email of [
       'audit-admin@example.com',
       'audit-member@example.com',
       'created-audit@example.com',
       'missing-audit@example.com',
     ]) {
-      expect(nonDbErrorJson).not.toContain(email);
+      expect(allLogsJson).not.toContain(email);
     }
 
-    // Verify db.query_error omits raw bind parameters and logs only parameter_count
-    const dbQueryErrorLog = stderrLogs.find(
+    // Verify db.query_error omits raw bind parameters, detail, and driverError anywhere in the entry
+    const hasKeyRecursive = (value: unknown, targetKey: string): boolean => {
+      if (value === null || typeof value !== 'object') {
+        return false;
+      }
+      if (Array.isArray(value)) {
+        return value.some((item) => hasKeyRecursive(item, targetKey));
+      }
+      return Object.entries(value as Record<string, unknown>).some(
+        ([key, nested]) =>
+          key === targetKey || hasKeyRecursive(nested, targetKey),
+      );
+    };
+
+    const dbQueryErrorLogs = stderrLogs.filter(
       (entry) => entry.event === 'db.query_error',
     );
-    expect(dbQueryErrorLog).toBeDefined();
+    expect(dbQueryErrorLogs.length).toBeGreaterThanOrEqual(1);
+    for (const entry of dbQueryErrorLogs) {
+      expect(hasKeyRecursive(entry, 'parameters')).toBe(false);
+      expect(hasKeyRecursive(entry, 'detail')).toBe(false);
+      expect(hasKeyRecursive(entry, 'driverError')).toBe(false);
+      const serialized = JSON.stringify(entry);
+      expect(serialized).not.toContain('"parameters"');
+      expect(serialized).not.toContain('"detail"');
+      expect(serialized).not.toContain('"driverError"');
+    }
+
+    const dbQueryErrorLog = dbQueryErrorLogs[0];
     expect(dbQueryErrorLog).toMatchObject({
       category: 'operational',
       context: 'TypeORM',
       event: 'db.query_error',
       parameter_count: 3,
       request_id: 'req-typeorm-409',
+      error: {
+        name: 'error',
+        code: '23505',
+      },
     });
-    expect(dbQueryErrorLog).not.toHaveProperty('parameters');
 
     const accessLogs = allLogs.filter(
       (entry) => entry.context === 'HTTP' && entry.event === 'http.request',

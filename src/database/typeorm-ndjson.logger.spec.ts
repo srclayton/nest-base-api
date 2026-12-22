@@ -1,3 +1,4 @@
+import { QueryFailedError } from 'typeorm';
 import { StructuredLoggerService } from '../common/logging/structured-logger.service';
 import { TypeOrmNdjsonLogger } from './typeorm-ndjson.logger';
 
@@ -51,6 +52,21 @@ describe('TypeOrmNdjsonLogger', () => {
       'UPDATE "user" SET password = $1',
       ['super-secret-password'],
     );
+    const queryFailedQuery =
+      'INSERT INTO "user" (email, password) VALUES ($1, $2)';
+    const queryFailedParams = ['alice@example.com', 'secret-param-value-123'];
+    adapter.logQueryError(
+      new QueryFailedError(
+        queryFailedQuery,
+        queryFailedParams,
+        Object.assign(new Error('duplicate key'), {
+          code: '23505',
+          detail: 'Key (email)=(alice@example.com) already exists.',
+        }),
+      ),
+      queryFailedQuery,
+      queryFailedParams,
+    );
     adapter.logSchemaBuild('creating table user');
     adapter.logMigration('InitMigration123 executed');
     adapter.log('log', 'driver log message');
@@ -61,7 +77,7 @@ describe('TypeOrmNdjsonLogger', () => {
     const stderrEntries = parseWrites(stderrSpy);
 
     expect(stdoutEntries).toHaveLength(5);
-    expect(stderrEntries).toHaveLength(2);
+    expect(stderrEntries).toHaveLength(3);
 
     expect(stdoutEntries[0]).toMatchObject({
       level: 'debug',
@@ -113,6 +129,24 @@ describe('TypeOrmNdjsonLogger', () => {
       },
     });
     expect(stderrEntries[1]).toMatchObject({
+      level: 'error',
+      category: 'operational',
+      context: 'TypeORM',
+      event: 'db.query_error',
+      message: queryFailedQuery,
+      parameter_count: 2,
+      error: {
+        name: 'QueryFailedError',
+        message: 'duplicate key',
+        code: '23505',
+      },
+    });
+    const qfeError = stderrEntries[1].error as Record<string, unknown>;
+    expect(qfeError).not.toHaveProperty('parameters');
+    expect(qfeError).not.toHaveProperty('query');
+    expect(qfeError).not.toHaveProperty('detail');
+    expect(qfeError).not.toHaveProperty('driverError');
+    expect(stderrEntries[2]).toMatchObject({
       level: 'warn',
       category: 'operational',
       context: 'TypeORM',
@@ -124,7 +158,11 @@ describe('TypeOrmNdjsonLogger', () => {
     expect(allOutput).not.toContain('secret-email@example.com');
     expect(allOutput).not.toContain('secret-hash');
     expect(allOutput).not.toContain('super-secret-password');
+    expect(allOutput).not.toContain('alice@example.com');
+    expect(allOutput).not.toContain('secret-param-value-123');
     expect(allOutput).not.toContain('"parameters"');
+    expect(allOutput).not.toContain('"detail"');
+    expect(allOutput).not.toContain('"driverError"');
   });
 
   it('suppresses disabled levels and logs slow queries with duration_ms', () => {
@@ -181,6 +219,9 @@ describe('TypeOrmNdjsonLogger', () => {
       level: 'error',
       event: 'db.query_error',
       parameter_count: 0,
+      error: {
+        message: 'db down',
+      },
     });
   });
 });
