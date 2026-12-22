@@ -11,6 +11,12 @@ const LOKI_CONFIG_PATH = join(
   'observability',
   'loki-config.yml',
 );
+const ALLOY_CONFIG_PATH = join(
+  ROOT_DIR,
+  'docker',
+  'observability',
+  'alloy-config.alloy',
+);
 
 interface JsYamlModule {
   load(input: string): unknown;
@@ -78,6 +84,22 @@ interface LokiConfig {
 
 function loadLokiConfig(): LokiConfig {
   return yaml.load(readFileSync(LOKI_CONFIG_PATH, 'utf8')) as LokiConfig;
+}
+
+function extractAlloyLabelsBlock(content: string): string {
+  const match = content.match(
+    /stage\.labels\s*\{\s*values\s*=\s*\{([\s\S]*?)\}\s*\}/,
+  );
+  return match?.[1] ?? '';
+}
+
+function parseAlloyLabelKeys(valuesBlock: string): string[] {
+  return valuesBlock
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0 && !line.startsWith('//'))
+    .map((line) => line.match(/^([A-Za-z0-9_.-]+)\s*=/)?.[1])
+    .filter((key): key is string => Boolean(key));
 }
 
 function readDockerfileStages(content: string): string[] {
@@ -294,4 +316,55 @@ it('container log pipeline > loki config configures differentiated audit retenti
 
   expect(auditRule).toBeDefined();
   expect(auditRule?.period).toBe('2160h');
+});
+
+it('container log pipeline > alloy config discovers labeled containers and compose mounts docker socket readonly', () => {
+  const alloyCompose = loadCompose().services?.alloy;
+  const alloyConfig = readFileSync(ALLOY_CONFIG_PATH, 'utf8');
+
+  expect(alloyCompose?.depends_on?.loki?.condition).toBe('service_healthy');
+  expect(alloyCompose?.volumes).toContain(
+    '/var/run/docker.sock:/var/run/docker.sock:ro',
+  );
+  expect(alloyCompose?.volumes).toContain(
+    './docker/observability/alloy-config.alloy:/etc/alloy/config.alloy:ro',
+  );
+
+  expect(alloyConfig).toContain('com.example.logging=ndjson');
+  expect(alloyConfig).toContain(
+    '__meta_docker_container_label_com_example_logging',
+  );
+  expect(alloyConfig).toContain('loki.source.docker');
+});
+
+it('container log pipeline > alloy config promotes only low-cardinality labels and pushes to loki', () => {
+  const alloyConfig = readFileSync(ALLOY_CONFIG_PATH, 'utf8');
+  const labelKeys = parseAlloyLabelKeys(extractAlloyLabelsBlock(alloyConfig));
+
+  expect(alloyConfig).toContain('stage.json');
+  expect(alloyConfig).toContain('stage.timestamp');
+  expect(alloyConfig).toContain('RFC3339Nano');
+  expect(alloyConfig).toContain('http://loki:3100/loki/api/v1/push');
+  expect(labelKeys.sort()).toEqual(
+    ['category', 'environment', 'level', 'service'].sort(),
+  );
+});
+
+it('container log pipeline > alloy stage.labels excludes request_id, correlation_id, ip, actor, and path', () => {
+  const alloyConfig = readFileSync(ALLOY_CONFIG_PATH, 'utf8');
+  const labelsBlock = extractAlloyLabelsBlock(alloyConfig);
+  const labelKeys = parseAlloyLabelKeys(labelsBlock);
+
+  expect(labelsBlock.length).toBeGreaterThan(0);
+
+  for (const forbidden of [
+    'request_id',
+    'correlation_id',
+    'ip',
+    'actor',
+    'actor.id',
+    'path',
+  ]) {
+    expect(labelKeys).not.toContain(forbidden);
+  }
 });

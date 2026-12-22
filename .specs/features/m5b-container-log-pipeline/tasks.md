@@ -172,10 +172,10 @@ T4 → T5 → T6
 
 **Done when**:
 
-- [ ] `alloy-config.alloy` filters by `com.example.logging=ndjson`, uses `loki.source.docker`, `stage.json`, `stage.timestamp` (`RFC3339Nano`), and pushes to `http://loki:3100/loki/api/v1/push`
-- [ ] `stage.labels` promotes only `service`, `environment`, `level`, and `category` (explicitly rejecting `request_id`, `correlation_id`, `ip`, `actor`, `actor.id`, `path`)
-- [ ] Gate check passes: `yarn test --runInBand src/config/container-pipeline.spec.ts`
-- [ ] Test count: 15 tests passing in `src/config/container-pipeline.spec.ts`
+- [x] `alloy-config.alloy` filters by `com.example.logging=ndjson`, uses `loki.source.docker`, `stage.json`, `stage.timestamp` (`RFC3339Nano`), and pushes to `http://loki:3100/loki/api/v1/push`
+- [x] `stage.labels` promotes only `service`, `environment`, `level`, and `category` (explicitly rejecting `request_id`, `correlation_id`, `ip`, `actor`, `actor.id`, `path`)
+- [x] Gate check passes: `yarn test --runInBand src/config/container-pipeline.spec.ts`
+- [x] Test count: 17 tests passing in `src/config/container-pipeline.spec.ts` (covers C1–C13, C15–C18)
 
 **Tests**: unit
 **Gate**: quick
