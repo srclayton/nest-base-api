@@ -321,12 +321,12 @@ T18 → T19 → T20
 
 **Done when**:
 
-- [ ] `onRequest` resolves/validates `x-request-id` and `x-correlation-id` (`^[A-Za-z0-9_-]{1,128}$`, trimming whitespace, fallback to UUID v4 / `request_id`), sets both response headers, records `process.hrtime.bigint()`, and runs request inside `RequestContextService` with `actor: { type: 'anonymous' }`
-- [ ] `onResponse` emits one access log line with `duration_ms >= 0`, query-stripped `path`, canonical fields (`request_id`, `correlation_id`, `method`, `path`, `status_code`, `duration_ms`, `origin`, `ip`, `actor`, `outcome`), and M4 aliases (`requestId`, `statusCode`, `durationMs`)
-- [ ] Access log routes `< 400` to `info` (`stdout`), `400..499` to `warn` (`stderr`), `>= 500` to `error` (`stderr`)
-- [ ] `resolveOrigin` returns `null` for missing, empty/whitespace, or array values
-- [ ] Gate check passes: `yarn test --runInBand`
-- [ ] Test count: all new tests in `request-logging.hooks.spec.ts` pass
+- [x] `onRequest` resolves/validates `x-request-id` and `x-correlation-id` (`^[A-Za-z0-9_-]{1,128}$`, trimming whitespace, fallback to UUID v4 / `request_id`), sets both response headers, records `process.hrtime.bigint()`, and runs request inside `RequestContextService` with `actor: { type: 'anonymous' }`
+- [x] `onResponse` emits one access log line with `duration_ms >= 0`, query-stripped `path`, canonical fields (`request_id`, `correlation_id`, `method`, `path`, `status_code`, `duration_ms`, `origin`, `ip`, `actor`, `outcome`), and M4 aliases (`requestId`, `statusCode`, `durationMs`)
+- [x] Access log routes `< 400` to `info` (`stdout`), `400..499` to `warn` (`stderr`), `>= 500` to `error` (`stderr`)
+- [x] `resolveOrigin` returns `null` for missing, empty/whitespace, or array values
+- [x] Gate check passes: `yarn test --runInBand`
+- [x] Test count: all new tests in `request-logging.hooks.spec.ts` pass
 
 **Tests**: unit
 **Gate**: quick
@@ -607,7 +607,7 @@ Proof: run e2e | ✓ log-integrity (e2e) › emits valid single-line NDJSON with
 ## Handoff
 
 **Settled mid-build:** none
-**Dispatched:** Batch Worker 1 (Phase 1: T1–T5) at HEAD `f2b22e3` - returned; Batch Worker 2 (Phase 2: T6–T10) at HEAD `8b34305` - returned
+**Dispatched:** Batch Worker 1 (Phase 1: T1–T5) at HEAD `f2b22e3` - returned; Batch Worker 2 (Phase 2: T6–T10) at HEAD `8b34305` - returned; Batch Worker 3 (Phase 3: T11–T17) at HEAD `004e0f4`
 **Walked:** none
 
 ---
