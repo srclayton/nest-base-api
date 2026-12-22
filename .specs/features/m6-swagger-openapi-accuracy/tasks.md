@@ -312,9 +312,9 @@ T17 → T18 → T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] `property` describes lookup field (`'username'` or `'email'`) rather than update
-- [ ] `value` declares `minLength: 4`, `maxLength: 50` and documents email format requirement when `property` is `'email'`
-- [ ] Build gate passes: `yarn build && yarn typecheck && yarn lint:check`
+- [x] `property` describes lookup field (`'username'` or `'email'`) rather than update
+- [x] `value` declares `minLength: 4`, `maxLength: 50` and documents email format requirement when `property` is `'email'`
+- [x] Build gate passes: `yarn build && yarn typecheck && yarn lint:check`
 
 **Tests**: none
 **Gate**: build

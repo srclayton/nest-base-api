@@ -5,13 +5,16 @@ enum Property {
 }
 export class ForgotPasswordAuthDto {
   @ApiProperty({
-    description: 'The property to update',
+    description: 'Lookup field used to find the account',
     enum: Property,
     example: Property.USERNAME,
   })
   readonly property: Property;
   @ApiProperty({
-    description: 'The username or email of the user',
+    description:
+      "The username or email used to look up the account. Must be a valid email address when property is 'email'.",
+    minLength: 4,
+    maxLength: 50,
     example: 'john_doe',
   })
   readonly value: string;
