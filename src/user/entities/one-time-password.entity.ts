@@ -1,6 +1,5 @@
 import {
   PrimaryGeneratedColumn,
-  Unique,
   Column,
   Entity,
   ManyToOne,
@@ -13,7 +12,6 @@ export class OneTimePassword {
     this.password = password;
   }
   @PrimaryGeneratedColumn('uuid')
-  @Unique(['id'])
   readonly id: string;
   //-------------------------------------------------------------------
   @ManyToOne(() => User, (user) => user.temporaryPassword)
