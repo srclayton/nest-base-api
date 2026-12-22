@@ -125,12 +125,12 @@ T4 → T5 → T6
 
 **Done when**:
 
-- [ ] `api`, `database`, and `redis` use `&default-logging` (`json-file`, `max-size: "10m"`, `max-file: "5"`), `restart: unless-stopped`, health checks, and `condition: service_healthy` dependencies
-- [ ] `database` mounts `postgres_data` and `./docker/initdb:/docker-entrypoint-initdb.d`; `redis` mounts `redis_data`; `api` mounts zero log-file volumes
-- [ ] `loki` (`grafana/loki:3.3.2`, `127.0.0.1:3100:3100`, `loki_data`, `/ready` health check) and `alloy` (`grafana/alloy:v1.5.1`, `/var/run/docker.sock:ro`, depends on healthy `loki`) are gated behind `profiles: ["observability"]` with zero `:latest` image tags anywhere
-- [ ] `docker compose config -q && docker compose --profile observability config -q` exit `0`
-- [ ] Gate check passes: `yarn test --runInBand src/config/container-pipeline.spec.ts`
-- [ ] Test count: 9 tests passing in `src/config/container-pipeline.spec.ts`
+- [x] `api`, `database`, and `redis` use `&default-logging` (`json-file`, `max-size: "10m"`, `max-file: "5"`), `restart: unless-stopped`, health checks, and `condition: service_healthy` dependencies
+- [x] `database` mounts `postgres_data` and `./docker/initdb:/docker-entrypoint-initdb.d`; `redis` mounts `redis_data`; `api` mounts zero log-file volumes
+- [x] `loki` (`grafana/loki:3.3.2`, `127.0.0.1:3100:3100`, `loki_data`, `/ready` health check) and `alloy` (`grafana/alloy:v1.5.1`, `/var/run/docker.sock:ro`, depends on healthy `loki`) are gated behind `profiles: ["observability"]` with zero `:latest` image tags anywhere
+- [x] `docker compose config -q && docker compose --profile observability config -q` exit `0`
+- [x] Gate check passes: `yarn test --runInBand src/config/container-pipeline.spec.ts`
+- [x] Test count: 12 tests passing in `src/config/container-pipeline.spec.ts` (covers C1–C10, C15, C16)
 
 **Tests**: unit
 **Gate**: quick

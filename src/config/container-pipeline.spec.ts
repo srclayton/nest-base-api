@@ -4,6 +4,47 @@ import { join } from 'path';
 const ROOT_DIR = process.cwd();
 const DOCKERIGNORE_PATH = join(ROOT_DIR, '.dockerignore');
 const DOCKERFILE_PATH = join(ROOT_DIR, 'Dockerfile');
+const COMPOSE_PATH = join(ROOT_DIR, 'docker-compose.yml');
+
+interface JsYamlModule {
+  load(input: string): unknown;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const yaml = require('js-yaml') as JsYamlModule;
+
+interface ComposeLogging {
+  driver?: string;
+  options?: {
+    'max-size'?: string;
+    'max-file'?: string;
+  };
+}
+
+interface ComposeService {
+  image?: string;
+  build?: { context?: string; dockerfile?: string } | string;
+  restart?: string;
+  env_file?: string[] | string;
+  environment?: Record<string, string>;
+  ports?: string[];
+  volumes?: string[];
+  depends_on?: Record<string, { condition?: string }>;
+  labels?: Record<string, string>;
+  healthcheck?: { test?: string[] | string };
+  logging?: ComposeLogging;
+  profiles?: string[];
+}
+
+interface ComposeConfig {
+  version?: string;
+  services?: Record<string, ComposeService>;
+  volumes?: Record<string, unknown>;
+}
+
+function loadCompose(): ComposeConfig {
+  return yaml.load(readFileSync(COMPOSE_PATH, 'utf8')) as ComposeConfig;
+}
 
 function readDockerfileStages(content: string): string[] {
   return content.split(/(?=^FROM\s+)/m).filter((s) => s.trim().startsWith('FROM'));
@@ -99,4 +140,100 @@ it('container log pipeline > Dockerfile copies no env, git, specs, or test direc
     expect(line).not.toMatch(/(?:^|\s)test(?:\s|\/|$)/);
     expect(line).not.toMatch(/COPY\s+\.\s+/);
   }
+});
+
+it('container log pipeline > compose config parses cleanly via js-yaml with named volumes', () => {
+  const compose = loadCompose();
+
+  expect(compose.version).toBeUndefined();
+  expect(compose.services).toBeDefined();
+  expect(Object.keys(compose.volumes ?? {})).toEqual(
+    expect.arrayContaining(['postgres_data', 'redis_data', 'loki_data']),
+  );
+});
+
+it('container log pipeline > compose api service configures env overrides, label, restart, and healthy deps', () => {
+  const api = loadCompose().services?.api;
+
+  expect(api).toBeDefined();
+  expect(api?.build).toMatchObject({ context: '.', dockerfile: 'Dockerfile' });
+  expect(api?.env_file).toContain('.env');
+  expect(api?.environment).toMatchObject({
+    DB_HOST: 'database',
+    REDIS_HOST: 'redis',
+  });
+  expect(api?.ports).toContain('${PORT:-3000}:3000');
+  expect(api?.restart).toBe('unless-stopped');
+  expect(api?.labels?.['com.example.logging']).toBe('ndjson');
+  expect(api?.depends_on?.database?.condition).toBe('service_healthy');
+  expect(api?.depends_on?.redis?.condition).toBe('service_healthy');
+});
+
+it('container log pipeline > compose database and redis declare health checks and persistent volumes', () => {
+  const services = loadCompose().services;
+  const database = services?.database;
+  const redis = services?.redis;
+
+  expect(database?.image).toBe('postgres:16-alpine');
+  expect(database?.restart).toBe('unless-stopped');
+  expect(JSON.stringify(database?.healthcheck?.test)).toContain('pg_isready');
+  expect(database?.volumes).toContain('postgres_data:/var/lib/postgresql/data');
+  expect(database?.volumes).toContain(
+    './docker/initdb:/docker-entrypoint-initdb.d',
+  );
+
+  expect(redis?.image).toBe('redis:7-alpine');
+  expect(redis?.restart).toBe('unless-stopped');
+  expect(JSON.stringify(redis?.healthcheck?.test)).toContain('redis-cli');
+  expect(JSON.stringify(redis?.healthcheck?.test)).toContain('ping');
+  expect(redis?.volumes).toContain('redis_data:/data');
+});
+
+it('container log pipeline > compose services configure json-file log rotation capped at 10m x 5', () => {
+  const rawCompose = readFileSync(COMPOSE_PATH, 'utf8');
+  expect(rawCompose).toContain('&default-logging');
+
+  const services = loadCompose().services ?? {};
+  for (const name of ['api', 'database', 'redis', 'loki', 'alloy']) {
+    expect(services[name]?.logging).toEqual({
+      driver: 'json-file',
+      options: {
+        'max-size': '10m',
+        'max-file': '5',
+      },
+    });
+  }
+});
+
+it('container log pipeline > compose api service mounts no log-file volumes', () => {
+  const api = loadCompose().services?.api;
+  expect(api?.volumes ?? []).toHaveLength(0);
+});
+
+it('container log pipeline > compose observability profile pins loki and alloy with no latest tags', () => {
+  const services = loadCompose().services ?? {};
+
+  expect(services.loki?.profiles).toEqual(['observability']);
+  expect(services.loki?.image).toBe('grafana/loki:3.3.2');
+  expect(services.alloy?.profiles).toEqual(['observability']);
+  expect(services.alloy?.image).toBe('grafana/alloy:v1.5.1');
+
+  for (const [, service] of Object.entries(services)) {
+    if (service.image) {
+      expect(service.image).not.toMatch(/:latest$/);
+    }
+  }
+});
+
+it('container log pipeline > compose loki binds localhost 3100 with readonly config, volume, and ready check', () => {
+  const loki = loadCompose().services?.loki;
+
+  expect(loki?.ports).toContain('127.0.0.1:3100:3100');
+  expect(loki?.volumes).toContain(
+    './docker/observability/loki-config.yml:/etc/loki/loki-config.yml:ro',
+  );
+  expect(loki?.volumes).toContain('loki_data:/loki');
+  expect(JSON.stringify(loki?.healthcheck?.test)).toContain(
+    'http://127.0.0.1:3100/ready',
+  );
 });
