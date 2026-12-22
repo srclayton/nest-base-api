@@ -5,6 +5,12 @@ const ROOT_DIR = process.cwd();
 const DOCKERIGNORE_PATH = join(ROOT_DIR, '.dockerignore');
 const DOCKERFILE_PATH = join(ROOT_DIR, 'Dockerfile');
 const COMPOSE_PATH = join(ROOT_DIR, 'docker-compose.yml');
+const LOKI_CONFIG_PATH = join(
+  ROOT_DIR,
+  'docker',
+  'observability',
+  'loki-config.yml',
+);
 
 interface JsYamlModule {
   load(input: string): unknown;
@@ -44,6 +50,34 @@ interface ComposeConfig {
 
 function loadCompose(): ComposeConfig {
   return yaml.load(readFileSync(COMPOSE_PATH, 'utf8')) as ComposeConfig;
+}
+
+interface LokiConfig {
+  auth_enabled?: boolean;
+  schema_config?: {
+    configs?: Array<{
+      store?: string;
+      object_store?: string;
+      schema?: string;
+    }>;
+  };
+  limits_config?: {
+    allow_structured_metadata?: boolean;
+    retention_period?: string;
+    retention_stream?: Array<{
+      selector?: string;
+      priority?: number;
+      period?: string;
+    }>;
+  };
+  compactor?: {
+    retention_enabled?: boolean;
+    delete_request_store?: string;
+  };
+}
+
+function loadLokiConfig(): LokiConfig {
+  return yaml.load(readFileSync(LOKI_CONFIG_PATH, 'utf8')) as LokiConfig;
 }
 
 function readDockerfileStages(content: string): string[] {
@@ -236,4 +270,28 @@ it('container log pipeline > compose loki binds localhost 3100 with readonly con
   expect(JSON.stringify(loki?.healthcheck?.test)).toContain(
     'http://127.0.0.1:3100/ready',
   );
+});
+
+it('container log pipeline > loki config enables tsdb, structured metadata, and differentiated retention', () => {
+  const loki = loadLokiConfig();
+  const schema = loki.schema_config?.configs?.[0];
+
+  expect(loki.auth_enabled).toBe(false);
+  expect(schema?.store).toBe('tsdb');
+  expect(schema?.object_store).toBe('filesystem');
+  expect(schema?.schema).toBe('v13');
+  expect(loki.limits_config?.allow_structured_metadata).toBe(true);
+  expect(loki.compactor?.retention_enabled).toBe(true);
+  expect(loki.compactor?.delete_request_store).toBe('filesystem');
+  expect(loki.limits_config?.retention_period).toBe('336h');
+});
+
+it('container log pipeline > loki config configures differentiated audit retention stream rule', () => {
+  const rules = loadLokiConfig().limits_config?.retention_stream ?? [];
+  const auditRule = rules.find(
+    (rule) => rule.selector === '{category="audit"}',
+  );
+
+  expect(auditRule).toBeDefined();
+  expect(auditRule?.period).toBe('2160h');
 });

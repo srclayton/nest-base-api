@@ -151,9 +151,9 @@ T4 → T5 → T6
 
 **Done when**:
 
-- [ ] `docker/observability/loki-config.yml` parses cleanly as YAML with `auth_enabled: false`, `store: tsdb`, `schema: v13`, `allow_structured_metadata: true`, `compactor.retention_enabled: true`, `compactor.delete_request_store: filesystem`, `retention_period: 336h`, and `{category="audit"}` `2160h`
-- [ ] Gate check passes: `yarn test --runInBand src/config/container-pipeline.spec.ts`
-- [ ] Test count: 12 tests passing in `src/config/container-pipeline.spec.ts`
+- [x] `docker/observability/loki-config.yml` parses cleanly as YAML with `auth_enabled: false`, `store: tsdb`, `schema: v13`, `allow_structured_metadata: true`, `compactor.retention_enabled: true`, `compactor.delete_request_store: filesystem`, `retention_period: 336h`, and `{category="audit"}` `2160h`
+- [x] Gate check passes: `yarn test --runInBand src/config/container-pipeline.spec.ts`
+- [x] Test count: 14 tests passing in `src/config/container-pipeline.spec.ts` (covers C1–C11, C15–C17)
 
 **Tests**: unit
 **Gate**: quick
