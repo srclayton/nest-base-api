@@ -298,9 +298,9 @@ T18 → T19 → T20
 
 **Done when**:
 
-- [ ] `TypeOrmModule.forRootAsync` uses `DB_LOGGING` from `ConfigService` and the DI-managed `StructuredLoggerService`
-- [ ] `LoggingInterceptor` is no longer registered as `APP_INTERCEPTOR` in `AppModule`
-- [ ] Gate check passes: `yarn build && yarn typecheck && yarn lint:check`
+- [x] `TypeOrmModule.forRootAsync` uses `DB_LOGGING` from `ConfigService` and the DI-managed `StructuredLoggerService`
+- [x] `LoggingInterceptor` is no longer registered as `APP_INTERCEPTOR` in `AppModule`
+- [x] Gate check passes: `yarn build && yarn typecheck && yarn lint:check`
 
 **Tests**: none
 **Gate**: build
@@ -607,7 +607,7 @@ Proof: run e2e | ✓ log-integrity (e2e) › emits valid single-line NDJSON with
 ## Handoff
 
 **Settled mid-build:** none
-**Dispatched:** Batch Worker 1 (Phase 1: T1–T5) at HEAD `f2b22e3` - returned; Batch Worker 2 (Phase 2: T6–T10) at HEAD `8b34305` - in progress
+**Dispatched:** Batch Worker 1 (Phase 1: T1–T5) at HEAD `f2b22e3` - returned; Batch Worker 2 (Phase 2: T6–T10) at HEAD `8b34305` - returned
 **Walked:** none
 
 ---
