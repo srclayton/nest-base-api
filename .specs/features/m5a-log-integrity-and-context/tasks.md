@@ -510,12 +510,12 @@ T18 → T19 → T20
 
 **Done when**:
 
-- [ ] `create()` emits `user.created` with `target_user_id` and `assigned_role` (no `name`, `email`, `username`, `password`)
-- [ ] `patch(id, 'role', value, previousRole?)` emits `user.role_changed` with `target_user_id`, `new_role`, and optional `previous_role` only when `affected > 0`
-- [ ] `patch()` for `name`/`email`/`password` does not emit `user.role_changed`
-- [ ] `remove(id)` emits `user.deleted` with `target_user_id` only when `affected > 0`
-- [ ] Gate check passes: `yarn test --runInBand`
-- [ ] Test count: all existing `user.service.spec.ts` tests plus new audit tests pass
+- [x] `create()` emits `user.created` with `target_user_id` and `assigned_role` (no `name`, `email`, `username`, `password`)
+- [x] `patch(id, 'role', value, previousRole?)` emits `user.role_changed` with `target_user_id`, `new_role`, and optional `previous_role` only when `affected > 0`
+- [x] `patch()` for `name`/`email`/`password` does not emit `user.role_changed`
+- [x] `remove(id)` emits `user.deleted` with `target_user_id` only when `affected > 0`
+- [x] Gate check passes: `yarn test --runInBand`
+- [x] Test count: all existing `user.service.spec.ts` tests plus new audit tests pass
 
 **Tests**: unit
 **Gate**: quick

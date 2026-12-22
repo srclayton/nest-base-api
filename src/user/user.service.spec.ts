@@ -2,8 +2,10 @@ import { HttpStatus, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Repository } from 'typeorm';
 import { RedisService } from 'src/common/redis/redis.service';
+import { StructuredLoggerService } from 'src/common/logging/structured-logger.service';
 import { User } from './entities/user.entity';
 import { UserService } from './user.service';
+import { CreateUserDto } from './dto/create-user.dto';
 
 describe('UserService.findAccessById', () => {
   let repository: {
@@ -196,5 +198,173 @@ describe('UserService.findAccessById', () => {
 
     expect(errorSpy).toHaveBeenCalledTimes(4);
     errorSpy.mockRestore();
+  });
+});
+
+describe('UserService audit', () => {
+  let stdoutChunks: string[];
+  let repository: {
+    create: jest.Mock;
+    save: jest.Mock;
+    update: jest.Mock;
+    createQueryBuilder: jest.Mock;
+  };
+  let redisService: { get: jest.Mock; set: jest.Mock; del: jest.Mock };
+  let configService: { get: jest.Mock };
+  let structuredLogger: StructuredLoggerService;
+  let service: UserService;
+
+  function mockUpdateAffected(affected: number): jest.Mock {
+    const execute = jest.fn().mockResolvedValue({ affected });
+    const qb = {
+      update: jest.fn().mockReturnThis(),
+      set: jest.fn().mockReturnThis(),
+      where: jest.fn().mockReturnThis(),
+      execute,
+    };
+    repository.createQueryBuilder.mockReturnValue(qb);
+    return execute;
+  }
+
+  function parsedStdout(): Array<Record<string, unknown>> {
+    return stdoutChunks
+      .join('')
+      .split('\n')
+      .filter((line) => line.trim().length > 0)
+      .map((line) => JSON.parse(line) as Record<string, unknown>);
+  }
+
+  beforeEach(() => {
+    stdoutChunks = [];
+    jest
+      .spyOn(process.stdout, 'write')
+      .mockImplementation((chunk: string | Uint8Array) => {
+        stdoutChunks.push(String(chunk));
+        return true;
+      });
+    repository = {
+      create: jest.fn((dto: Record<string, unknown>) => ({
+        id: 'created-user-1',
+        role: dto.role ?? 'user',
+        ...dto,
+      })),
+      save: jest.fn(async (entity: Record<string, unknown>) => entity),
+      update: jest.fn(),
+      createQueryBuilder: jest.fn(),
+    };
+    redisService = {
+      get: jest.fn().mockResolvedValue(null),
+      set: jest.fn().mockResolvedValue(undefined),
+      del: jest.fn().mockResolvedValue(undefined),
+    };
+    configService = { get: jest.fn().mockReturnValue(60) };
+    structuredLogger = new StructuredLoggerService('info', undefined, {
+      service: 'nest-base-api',
+      environment: 'test',
+    });
+    service = new UserService(
+      repository as unknown as Repository<User>,
+      {} as never,
+      redisService as unknown as RedisService,
+      configService as unknown as ConfigService,
+      structuredLogger,
+    );
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('emits PII-free audit events on create, affected role change, and affected delete', async () => {
+    // 1. create() emits user.created
+    await expect(
+      service.create({
+        username: 'secret_username',
+        name: 'Secret Name',
+        email: 'secret@example.com',
+        password: 'hashed-secret-password',
+        role: 'admin',
+      } as CreateUserDto),
+    ).resolves.toEqual({
+      statusCode: HttpStatus.CREATED,
+      id: 'created-user-1',
+    });
+
+    // 2. patch for non-role does not emit user.role_changed
+    mockUpdateAffected(1);
+    await service.patch('created-user-1', 'name', 'Other Name');
+    await service.patch('created-user-1', 'email', 'other@example.com');
+    await service.patch('created-user-1', 'password', 'other-password');
+
+    // 3. patch for role with affected === 0 does not emit user.role_changed
+    mockUpdateAffected(0);
+    await service.patch('created-user-1', 'role', 'user', 'admin');
+
+    // 4. patch for role with affected > 0 emits user.role_changed (with and without previous_role)
+    mockUpdateAffected(1);
+    await service.patch('created-user-1', 'role', 'user', 'admin');
+
+    mockUpdateAffected(1);
+    await service.patch('created-user-1', 'role', 'admin');
+
+    // 5. remove with affected === 0 does not emit user.deleted
+    repository.update.mockResolvedValueOnce({ affected: 0 });
+    await service.remove('created-user-1');
+
+    // 6. remove with affected > 0 emits user.deleted
+    repository.update.mockResolvedValueOnce({ affected: 1 });
+    await service.remove('created-user-1');
+
+    const auditLogs = parsedStdout().filter(
+      (entry) => entry.category === 'audit',
+    );
+    expect(auditLogs).toHaveLength(4);
+
+    expect(auditLogs[0]).toMatchObject({
+      level: 'info',
+      category: 'audit',
+      event: 'user.created',
+      outcome: 'success',
+      target_user_id: 'created-user-1',
+      assigned_role: 'admin',
+    });
+    expect(auditLogs[1]).toMatchObject({
+      level: 'info',
+      category: 'audit',
+      event: 'user.role_changed',
+      outcome: 'success',
+      target_user_id: 'created-user-1',
+      previous_role: 'admin',
+      new_role: 'user',
+    });
+    expect(auditLogs[2]).toMatchObject({
+      level: 'info',
+      category: 'audit',
+      event: 'user.role_changed',
+      outcome: 'success',
+      target_user_id: 'created-user-1',
+      new_role: 'admin',
+    });
+    expect(auditLogs[2]).not.toHaveProperty('previous_role');
+    expect(auditLogs[3]).toMatchObject({
+      level: 'info',
+      category: 'audit',
+      event: 'user.deleted',
+      outcome: 'success',
+      target_user_id: 'created-user-1',
+    });
+
+    const raw = stdoutChunks.join('');
+    for (const forbidden of [
+      'secret_username',
+      'Secret Name',
+      'secret@example.com',
+      'hashed-secret-password',
+      'Other Name',
+      'other@example.com',
+      'other-password',
+    ]) {
+      expect(raw).not.toContain(forbidden);
+    }
   });
 });

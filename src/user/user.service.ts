@@ -3,6 +3,7 @@ import {
   Inject,
   Injectable,
   Logger,
+  Optional,
   forwardRef,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -15,6 +16,7 @@ import { AuthService } from 'src/auth/auth.service';
 import { RedisService } from 'src/common/redis/redis.service';
 import { ZodObject, z } from 'zod';
 import { PatchUserDto } from './dto/patch-user.dto';
+import { StructuredLoggerService } from 'src/common/logging/structured-logger.service';
 
 export type UserAccess = {
   id: string;
@@ -65,11 +67,24 @@ export class UserService {
     private authService: AuthService,
     private redisService: RedisService,
     private configService: ConfigService,
+    @Optional()
+    private readonly structuredLogger?: StructuredLoggerService,
   ) {}
   async create(createUserDto: CreateUserDto) {
     const user = this.userRepository.create(createUserDto);
-    if (await this.userRepository.save(user))
-      return { statusCode: HttpStatus.CREATED, id: user.id };
+    const saved = await this.userRepository.save(user);
+    if (saved) {
+      this.structuredLogger?.audit(
+        'user.created',
+        'success',
+        UserService.name,
+        {
+          target_user_id: saved.id ?? user.id,
+          assigned_role: saved.role ?? user.role,
+        },
+      );
+      return { statusCode: HttpStatus.CREATED, id: saved.id ?? user.id };
+    }
     return { statusCode: HttpStatus.INTERNAL_SERVER_ERROR };
   }
 
@@ -156,7 +171,12 @@ export class UserService {
     return `This action updates a #${id} ${updateUserDto} user`;
   }
 
-  async patch(id: string, column: string, value: string) {
+  async patch(
+    id: string,
+    column: string,
+    value: string,
+    previousRole?: string,
+  ) {
     const user = await this.userRepository
       .createQueryBuilder()
       .update(User)
@@ -165,7 +185,24 @@ export class UserService {
       .execute();
     if (user.affected === 0)
       return { statusCode: HttpStatus.INTERNAL_SERVER_ERROR };
-    if (column === 'role') await this.invalidateAccessCache(id);
+    if (column === 'role') {
+      await this.invalidateAccessCache(id);
+      if ((user.affected ?? 0) > 0) {
+        const auditMeta: Record<string, unknown> = {
+          target_user_id: id,
+          new_role: value,
+        };
+        if (previousRole !== undefined) {
+          auditMeta.previous_role = previousRole;
+        }
+        this.structuredLogger?.audit(
+          'user.role_changed',
+          'success',
+          UserService.name,
+          auditMeta,
+        );
+      }
+    }
     return { statusCode: HttpStatus.OK };
   }
 
@@ -187,6 +224,16 @@ export class UserService {
     if (response.affected === 0)
       return { statusCode: HttpStatus.INTERNAL_SERVER_ERROR };
     await this.invalidateAccessCache(id);
+    if ((response.affected ?? 0) > 0) {
+      this.structuredLogger?.audit(
+        'user.deleted',
+        'success',
+        UserService.name,
+        {
+          target_user_id: id,
+        },
+      );
+    }
     return { statusCode: HttpStatus.OK };
   }
 
