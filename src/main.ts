@@ -5,7 +5,7 @@ import {
 } from '@nestjs/platform-fastify';
 import { ConfigService } from '@nestjs/config';
 import { AppModule } from './app.module';
-import { LoggingInterceptor } from './common/interceptors/logging/logging.interceptor';
+import { StructuredLoggerService } from './common/logging/structured-logger.service';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { TypeOrmExceptionsFilter } from './common/filters/type-orm-exceptions/type-orm-exceptions.filter';
 import { ZodExceptionsFilter } from './common/filters/zod-exceptions/zod-exceptions.filter';
@@ -20,10 +20,10 @@ async function bootstrap() {
       // logger: true,
     }),
     {
-      logger: ['error', 'warn', 'log'],
+      bufferLogs: true,
     },
   );
-  app.useGlobalInterceptors(new LoggingInterceptor());
+  app.useLogger(app.get(StructuredLoggerService));
   app.useGlobalFilters(new TypeOrmExceptionsFilter());
   app.useGlobalFilters(new ZodExceptionsFilter());
   app.useGlobalFilters(new JwtExceptionsFilter());

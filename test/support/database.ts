@@ -26,6 +26,9 @@ export function useTestDatabase(): void {
     process.env.REDIS_ROLE_CACHE_TTL_SECONDS = '60';
   if (!process.env.REDIS_COMMAND_TIMEOUT_MS?.trim())
     process.env.REDIS_COMMAND_TIMEOUT_MS = '500';
+  if (!process.env.LOG_LEVEL?.trim()) process.env.LOG_LEVEL = 'info';
+  if (!process.env.HEALTH_CHECK_TIMEOUT_MS?.trim())
+    process.env.HEALTH_CHECK_TIMEOUT_MS = '2000';
 }
 
 export async function getTestDataSource(): Promise<DataSource> {

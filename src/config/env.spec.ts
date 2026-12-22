@@ -32,6 +32,8 @@ function buildValidEnv(): Record<string, string> {
     REDIS_PORT: '6379',
     REDIS_ROLE_CACHE_TTL_SECONDS: '60',
     REDIS_COMMAND_TIMEOUT_MS: '500',
+    LOG_LEVEL: 'info',
+    HEALTH_CHECK_TIMEOUT_MS: '2000',
   };
 }
 
@@ -150,5 +152,92 @@ describe('validateEnv', () => {
     const whitespace = buildValidEnv();
     whitespace.REDIS_PASSWORD = '   ';
     expect(validateEnv(whitespace).REDIS_PASSWORD).toBe('   ');
+  });
+
+  it('rejects missing or invalid LOG_LEVEL without exposing secrets', () => {
+    const missingEnv = buildValidEnv();
+    delete missingEnv.LOG_LEVEL;
+
+    let missingError: Error | undefined;
+    try {
+      validateEnv(missingEnv);
+    } catch (error) {
+      missingError = error as Error;
+    }
+
+    expect(missingError).toBeDefined();
+    expect(missingError?.message).toContain('LOG_LEVEL');
+    expect(missingError?.message).not.toContain('super-secret-db-password');
+    expect(missingError?.message).not.toContain('super-secret-email-password');
+    expect(missingError?.message).not.toContain('private-access-secret');
+
+    for (const invalidLevel of ['', '   ', 'verbose', 'trace', 'INFO']) {
+      const invalidEnv = buildValidEnv();
+      invalidEnv.LOG_LEVEL = invalidLevel;
+
+      let invalidError: Error | undefined;
+      try {
+        validateEnv(invalidEnv);
+      } catch (error) {
+        invalidError = error as Error;
+      }
+
+      expect(invalidError).toBeDefined();
+      expect(invalidError?.message).toContain('LOG_LEVEL');
+      expect(invalidError?.message).not.toContain('super-secret-db-password');
+      expect(invalidError?.message).not.toContain('private-refresh-secret');
+    }
+  });
+
+  it('rejects invalid HEALTH_CHECK_TIMEOUT_MS values', () => {
+    const missingEnv = buildValidEnv();
+    delete missingEnv.HEALTH_CHECK_TIMEOUT_MS;
+
+    let missingError: Error | undefined;
+    try {
+      validateEnv(missingEnv);
+    } catch (error) {
+      missingError = error as Error;
+    }
+
+    expect(missingError).toBeDefined();
+    expect(missingError?.message).toContain('HEALTH_CHECK_TIMEOUT_MS');
+    expect(missingError?.message).not.toContain('super-secret-db-password');
+
+    for (const invalidValue of [
+      '',
+      '0',
+      '-100',
+      '150.5',
+      'abc',
+      '9007199254740993',
+    ]) {
+      const invalidEnv = buildValidEnv();
+      invalidEnv.HEALTH_CHECK_TIMEOUT_MS = invalidValue;
+
+      let invalidError: Error | undefined;
+      try {
+        validateEnv(invalidEnv);
+      } catch (error) {
+        invalidError = error as Error;
+      }
+
+      expect(invalidError).toBeDefined();
+      expect(invalidError?.message).toContain('HEALTH_CHECK_TIMEOUT_MS');
+      expect(invalidError?.message).not.toContain('super-secret-db-password');
+    }
+  });
+
+  it('parses valid LOG_LEVEL and HEALTH_CHECK_TIMEOUT_MS', () => {
+    for (const level of ['debug', 'info', 'warn', 'error'] as const) {
+      const env = buildValidEnv();
+      env.LOG_LEVEL = `  ${level}  `;
+      env.HEALTH_CHECK_TIMEOUT_MS = ' 2500 ';
+
+      const parsed = validateEnv(env);
+
+      expect(parsed.LOG_LEVEL).toBe(level);
+      expect(parsed.HEALTH_CHECK_TIMEOUT_MS).toBe(2500);
+    }
   });
 });

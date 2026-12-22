@@ -1,0 +1,123 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - development
+  pull_request:
+    branches:
+      - main
+      - development
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-test-password
+          POSTGRES_DB: esquadri_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d esquadri_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DB_TYPE: postgres
+      DB_HOST: 127.0.0.1
+      DB_PORT: '5432'
+      DB_USER: postgres
+      DB_PASSWORD: ci-test-password
+      DB_DATABASE: esquadri_test
+      DB_TEST_DATABASE: esquadri_test
+      PORT: '3000'
+      API_CORS_ORIGIN: '["http://localhost:3000"]'
+      EMAIL_FROM_NAME: Nest API CI
+      EMAIL_FROM_ADDRESS: no-reply@example.com
+      EMAIL_HOST: 127.0.0.1
+      EMAIL_PORT: '1025'
+      EMAIL_SECURE: 'false'
+      EMAIL_USER: ci-mailer
+      EMAIL_PASS: ci-mailer-password
+      OTP_TTL_MINUTES: '15'
+      RATE_LIMIT_GLOBAL_MAX: '100'
+      RATE_LIMIT_GLOBAL_WINDOW_SECONDS: '60'
+      LOGIN_RATE_LIMIT_MAX: '5'
+      LOGIN_RATE_LIMIT_WINDOW_SECONDS: '60'
+      FORGOT_PASSWORD_RATE_LIMIT_MAX: '3'
+      FORGOT_PASSWORD_RATE_LIMIT_WINDOW_SECONDS: '60'
+      REDIS_HOST: 127.0.0.1
+      REDIS_PORT: '6379'
+      REDIS_ROLE_CACHE_TTL_SECONDS: '60'
+      REDIS_COMMAND_TIMEOUT_MS: '500'
+      LOG_LEVEL: info
+      HEALTH_CHECK_TIMEOUT_MS: '2000'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+
+      - name: Generate ephemeral RS256 JWT keys
+        run: |
+          TMPDIR="$(mktemp -d)"
+          trap 'rm -rf "$TMPDIR"' EXIT
+
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$TMPDIR/access_private.pem"
+          openssl pkey -in "$TMPDIR/access_private.pem" -pubout -out "$TMPDIR/access_public.pem"
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$TMPDIR/refresh_private.pem"
+          openssl pkey -in "$TMPDIR/refresh_private.pem" -pubout -out "$TMPDIR/refresh_public.pem"
+
+          {
+            echo "JWT_PRIVATE_ACCESS_TOKEN<<JWT_PRIVATE_ACCESS_EOF"
+            cat "$TMPDIR/access_private.pem"
+            echo "JWT_PRIVATE_ACCESS_EOF"
+            echo "JWT_PUBLIC_ACCESS_TOKEN<<JWT_PUBLIC_ACCESS_EOF"
+            cat "$TMPDIR/access_public.pem"
+            echo "JWT_PUBLIC_ACCESS_EOF"
+            echo "JWT_PRIVATE_REFRESH_TOKEN<<JWT_PRIVATE_REFRESH_EOF"
+            cat "$TMPDIR/refresh_private.pem"
+            echo "JWT_PRIVATE_REFRESH_EOF"
+            echo "JWT_PUBLIC_REFRESH_TOKEN<<JWT_PUBLIC_REFRESH_EOF"
+            cat "$TMPDIR/refresh_public.pem"
+            echo "JWT_PUBLIC_REFRESH_EOF"
+          } >> "$GITHUB_ENV"
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Build
+        run: yarn build
+
+      - name: Typecheck
+        run: yarn typecheck
+
+      - name: Lint
+        run: yarn lint:check
+
+      - name: Unit tests
+        run: yarn test --runInBand
+
+      - name: E2E tests
+        run: yarn test:e2e --runInBand

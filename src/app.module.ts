@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { UserModule } from './user/user.module';
@@ -9,6 +9,9 @@ import { validateEnv } from './config/env';
 import { RateLimitGuard } from './common/rate-limit/rate-limit.guard';
 import { RateLimitModule } from './common/rate-limit/rate-limit.module';
 import { RedisModule } from './common/redis/redis.module';
+import { LoggerModule } from './common/logging/logger.module';
+import { LoggingInterceptor } from './common/interceptors/logging/logging.interceptor';
+import { HealthModule } from './health/health.module';
 import { AuthModule } from './auth/auth.module';
 import { JwtModule } from '@nestjs/jwt';
 import { EmailService } from './email/email.service';
@@ -20,6 +23,8 @@ import { AppDataSource } from './database/data-source';
     UserModule,
     AuthModule,
     JwtModule,
+    LoggerModule,
+    HealthModule,
     RateLimitModule,
     ConfigModule.forRoot({
       isGlobal: true,
@@ -49,6 +54,10 @@ import { AppDataSource } from './database/data-source';
     {
       provide: APP_GUARD,
       useClass: RateLimitGuard,
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: LoggingInterceptor,
     },
   ],
 })
