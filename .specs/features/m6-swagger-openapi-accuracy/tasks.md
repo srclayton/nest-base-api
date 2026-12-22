@@ -505,10 +505,10 @@ T17 → T18 → T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] `GET /health` has tag `health`, non-empty `summary`, `200` `HealthLivenessDto`, and no `429`
-- [ ] `GET /health/ready` has tag `health`, non-empty `summary`, `200` `HealthReadinessDto`, `503` `HealthReadinessErrorDto`, and no `429`
-- [ ] Passes test `documents health probes with health tag, summaries, 503 schema, and no 429`
-- [ ] Full gate passes: `yarn test --runInBand && yarn test:e2e --runInBand`
+- [x] `GET /health` has tag `health`, non-empty `summary`, `200` `HealthLivenessDto`, and no `429`
+- [x] `GET /health/ready` has tag `health`, non-empty `summary`, `200` `HealthReadinessDto`, `503` `HealthReadinessErrorDto`, and no `429`
+- [x] Passes test `documents health probes with health tag, summaries, 503 schema, and no 429`
+- [x] Full gate passes: `yarn test --runInBand && yarn test:e2e --runInBand`
 
 **Tests**: e2e
 **Gate**: full

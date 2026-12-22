@@ -157,4 +157,51 @@ describe('openapi contract (e2e)', () => {
       schema: { type: 'integer', minimum: 1 },
     });
   });
+
+  it('documents health probes with health tag, summaries, 503 schema, and no 429', () => {
+    const liveness = getOperation(document, '/health', 'get');
+    expect(liveness.tags).toEqual(['health']);
+    expect(liveness.summary?.trim().length).toBeGreaterThan(0);
+    expect(liveness.security).toBeUndefined();
+    expect(liveness.responses?.['429']).toBeUndefined();
+    expect(
+      (liveness.responses?.['200'] as ResponseObject)?.content?.[
+        'application/json'
+      ]?.schema,
+    ).toEqual({ $ref: '#/components/schemas/HealthLivenessDto' });
+
+    const readiness = getOperation(document, '/health/ready', 'get');
+    expect(readiness.tags).toEqual(['health']);
+    expect(readiness.summary?.trim().length).toBeGreaterThan(0);
+    expect(readiness.security).toBeUndefined();
+    expect(readiness.responses?.['429']).toBeUndefined();
+    expect(
+      (readiness.responses?.['200'] as ResponseObject)?.content?.[
+        'application/json'
+      ]?.schema,
+    ).toEqual({ $ref: '#/components/schemas/HealthReadinessDto' });
+    expect(
+      (readiness.responses?.['503'] as ResponseObject)?.content?.[
+        'application/json'
+      ]?.schema,
+    ).toEqual({ $ref: '#/components/schemas/HealthReadinessErrorDto' });
+
+    expect(document.components?.schemas?.HealthLivenessDto).toMatchObject({
+      properties: {
+        status: { enum: ['ok'] },
+        uptimeSeconds: { type: 'number' },
+        timestamp: { type: 'string', format: 'date-time' },
+      },
+    });
+    expect(document.components?.schemas?.HealthReadinessErrorDto).toMatchObject(
+      {
+        properties: {
+          status: { enum: ['error'] },
+          checks: {
+            allOf: [{ $ref: '#/components/schemas/HealthDatabaseCheckDownDto' }],
+          },
+        },
+      },
+    );
+  });
 });
