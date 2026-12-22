@@ -354,12 +354,12 @@ T17 → T18 → T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] `username` uses `@ApiPropertyOptional({ nullable: true, minLength: 3, maxLength: 50 })` and is optional in TS type (`readonly username?: string | null`)
-- [ ] `name` declares `minLength: 3`, `maxLength: 100`
-- [ ] `password` declares `minLength: 8`, `maxLength: 24`
-- [ ] `email` declares `format: 'email'`
-- [ ] `role` uses `@ApiPropertyOptional({ enum: userRole, default: userRole.USER, example: userRole.USER })` (no `'Admin|User'`) and is optional in TS type (`readonly role?: userRole`)
-- [ ] Build gate passes: `yarn build && yarn typecheck && yarn lint:check`
+- [x] `username` uses `@ApiPropertyOptional({ nullable: true, minLength: 3, maxLength: 50 })` and is optional in TS type (`readonly username?: string | null`)
+- [x] `name` declares `minLength: 3`, `maxLength: 100`
+- [x] `password` declares `minLength: 8`, `maxLength: 24`
+- [x] `email` declares `format: 'email'`
+- [x] `role` uses `@ApiPropertyOptional({ enum: userRole, default: userRole.USER, example: userRole.USER })` (no `'Admin|User'`) and is optional in TS type (`readonly role?: userRole`)
+- [x] Build gate passes: `yarn build && yarn typecheck && yarn lint:check`
 
 **Tests**: none
 **Gate**: build
