@@ -103,7 +103,9 @@ function parseAlloyLabelKeys(valuesBlock: string): string[] {
 }
 
 function readDockerfileStages(content: string): string[] {
-  return content.split(/(?=^FROM\s+)/m).filter((s) => s.trim().startsWith('FROM'));
+  return content
+    .split(/(?=^FROM\s+)/m)
+    .filter((s) => s.trim().startsWith('FROM'));
 }
 
 function readNonCommentLines(content: string): string[] {
@@ -158,7 +160,9 @@ it('container log pipeline > Dockerfile runtime stage runs as non-root node with
   const [, runtime] = readDockerfileStages(dockerfile);
 
   expect(runtime).toMatch(/^ENV\s+NODE_ENV=production$/m);
-  expect(runtime).toMatch(/^COPY\s+--from=builder\b[^\n]*\/app\/dist\s+\.\/dist$/m);
+  expect(runtime).toMatch(
+    /^COPY\s+--from=builder\b[^\n]*\/app\/dist\s+\.\/dist$/m,
+  );
   expect(runtime).toMatch(/^USER\s+node$/m);
   expect(runtime).toMatch(/^EXPOSE\s+3000$/m);
   expect(runtime).toMatch(/^CMD\s+\["node",\s*"dist\/main"\]$/m);
