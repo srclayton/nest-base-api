@@ -82,4 +82,12 @@
 - **Date**: 2026-12-21
 - **Status**: active
 
+### AD-011
+- **Decision**: Application logs are emitted exclusively as single-line NDJSON to `stdout`/`stderr` (never written directly to app-managed files in volumes), enriched via Node `AsyncLocalStorage` with `request_id`, `correlation_id`, `service`, `environment`, `origin`, `ip` (gated by `TRUST_PROXY`), `category` (`operational`/`audit`/`business`), and PII-minimal `actor` (`{ type, id, role, auth_method }` for authenticated users; explicit `anonymous`/`system` for non-user execution — no `username`/`name`/`email`). Database logs route through a TypeORM NDJSON logger adapter, durations use monotonic `process.hrtime.bigint()`, and container persistence uses Docker log rotation plus a lightweight self-hosted Grafana Loki + Alloy Compose profile.
+- **Reason**: Guarantees NDJSON integrity for log collectors, provides traceable actor/request attribution without PII leakage (LGPD), eliminates `Date.now()` negative durations, and survives container restarts/redeploys/host failures without file-rotation/multi-replica lock hazards.
+- **Trade-off**: Adds a Compose observability profile (Alloy + Loki) and an adapter layer for TypeORM logs; human-friendly display names must be correlated outside standard log lines when needed.
+- **Scope**: M5a (`m5a-log-integrity-and-context`), M5b (`m5b-container-log-pipeline`), and all future logging/audit emission.
+- **Date**: 2026-12-21
+- **Status**: active
+
 ## Handoff
