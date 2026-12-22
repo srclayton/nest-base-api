@@ -1,10 +1,4 @@
-import {
-  Column,
-  Entity,
-  OneToMany,
-  PrimaryGeneratedColumn,
-  Unique,
-} from 'typeorm';
+import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 import { OneTimePassword } from './one-time-password.entity';
 
 @Entity()
@@ -23,7 +17,6 @@ export class User {
     this.role = role;
   }
   @PrimaryGeneratedColumn('uuid')
-  @Unique(['id'])
   readonly id: string;
   //-------------------------------------------------------------------
 

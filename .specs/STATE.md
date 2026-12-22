@@ -99,16 +99,15 @@
 - **Status**: active
 
 ### AD-013
-- **Decision**: All new TypeORM migrations must be generated with the TypeORM CLI (`yarn migration:generate <MigrationName>` or `yarn migration:create <MigrationName>` for data-only/non-entity migrations; check drift with `yarn migration:check`), never hand-authored with sequential numbers or synthetic timestamps. Historical migrations `1-initial-schema.ts` through `4-add-otp-expires-at.ts` remain untouched to preserve existing `migrations` table histories.
+- **Decision**: All new TypeORM migrations must be generated with the TypeORM CLI (`yarn migration:generate <MigrationName>` or `yarn migration:create <MigrationName>` for data-only/non-entity migrations; check drift with `yarn migration:check`), never hand-authored with sequential numbers or synthetic timestamps. Before any production fork existed, historical manual migrations `1-initial-schema.ts` through `4-add-otp-expires-at.ts` were squashed into the single CLI-generated `InitialSchema` migration (`1797945507297-InitialSchema.ts`) with redundant `@Unique(['id'])` decorators removed from `User` and `OneTimePassword` so `yarn migration:check` exits `0`.
 - **Reason**: Manual sequential filenames and fake timestamps (`1700000000003`) diverge from TypeORM's schema diffing and real epoch millisecond ordering.
 - **Trade-off**: Developers must run `migration:generate` against a migrated database and review the generated SQL before committing.
-- **Scope**: All new database schema and data migrations.
+- **Scope**: All database schema and data migrations.
 - **Date**: 2026-12-22
 - **Status**: active
 
 ## Handoff
 
-- **Current branch**: `development`
+- **Current branch**: `chore/squash-initial-migration`
 - **Milestones**: **M0–M6** are all `done` (see `ROADMAP.md` and `.specs/features/`).
 - **Decisions**: `AD-001`–`AD-013` active (`AD-005` superseded by `AD-010`).
-- **Known pending item**: Run a TypeORM schema drift check (`yarn migration:check`) against the migrated database before the next release (`AD-013`).

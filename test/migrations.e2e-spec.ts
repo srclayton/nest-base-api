@@ -52,8 +52,8 @@ describe('initial schema migration', () => {
       'updatedAt',
       'deletedAt',
       'isActive',
-      'role',
       'lastLoginAt',
+      'role',
     ]);
 
     const byName = Object.fromEntries(
