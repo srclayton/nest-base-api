@@ -137,7 +137,7 @@ An audit of the live OpenAPI specification served at `GET /api-json` (14 routes,
 | SWAG-10 | P2: Accurate DTO schemas, bounds, and descriptions | Tasks | Implementing |
 | SWAG-11 | P2: Accurate DTO schemas, bounds, and descriptions | Tasks | Implementing |
 | SWAG-12 | P2: Accurate DTO schemas, bounds, and descriptions | Tasks | Implementing |
-| SWAG-13 | P2: Accurate DTO schemas, bounds, and descriptions | Tasks | In Tasks |
+| SWAG-13 | P2: Accurate DTO schemas, bounds, and descriptions | Tasks | Implementing |
 | SWAG-14 | P3: Metadata, dead DTO cleanup, and OpenAPI contract test | Tasks | Implementing |
 | SWAG-15 | P3: Metadata, dead DTO cleanup, and OpenAPI contract test | Tasks | Implementing |
 | SWAG-16 | P3: Metadata, dead DTO cleanup, and OpenAPI contract test | Tasks | In Tasks |

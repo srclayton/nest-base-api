@@ -9,7 +9,7 @@ export class ResponseUserDto {
 
   @ApiProperty({
     description: 'The message',
-    example: 'Something worked',
+    example: 'User updated',
   })
   readonly message: string;
 }
