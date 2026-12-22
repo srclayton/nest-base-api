@@ -268,11 +268,11 @@ T17 → T18 → T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] Exports `ResponseWhoIAmDataDto`, `ResponseWhoIAmDto`, `ResponseForgotPasswordDto`, and `ResponseStatusDto`
-- [ ] `ResponseWhoIAmDataDto` uses `format: 'uuid'` for `id` and `enum: userRole` for `role`
-- [ ] `ResponseForgotPasswordDto` documents `statusCode: 202` and exact generic message string
-- [ ] `ResponseStatusDto` documents `statusCode: 200`
-- [ ] Build gate passes: `yarn build && yarn typecheck && yarn lint:check`
+- [x] Exports `ResponseWhoIAmDataDto`, `ResponseWhoIAmDto`, `ResponseForgotPasswordDto`, and `ResponseStatusDto`
+- [x] `ResponseWhoIAmDataDto` uses `format: 'uuid'` for `id` and `enum: userRole` for `role`
+- [x] `ResponseForgotPasswordDto` documents `statusCode: 202` and exact generic message string
+- [x] `ResponseStatusDto` documents `statusCode: 200`
+- [x] Build gate passes: `yarn build && yarn typecheck && yarn lint:check`
 
 **Tests**: none
 **Gate**: build
@@ -655,7 +655,7 @@ Proof: run e2e | ✓ documents GET / with app tag, summary, and 429 Retry-After
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** none
-**Dispatched:** M6 Batch Worker 1 (Phases 1–2: T1–T9) at `67d2b6f` — in progress
+**Dispatched:** M6 Batch Worker 1 (Phases 1–2: T1–T9) — returned (T1–T9 complete)
 **Walked:** none
 
 ---
