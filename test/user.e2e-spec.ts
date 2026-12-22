@@ -29,7 +29,7 @@ describe('user authorization (e2e)', () => {
 
   beforeEach(async () => {
     await truncate();
-    app.get(RateLimitService).reset();
+    await app.get(RateLimitService).reset();
     admin = await createUser('admin', 'admin@example.com', 'admin');
     alice = await createUser('alice', 'alice@example.com', 'user');
     bob = await createUser('bob', 'bob@example.com', 'user');

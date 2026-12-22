@@ -8,6 +8,7 @@ import { ConfigModule } from '@nestjs/config';
 import { validateEnv } from './config/env';
 import { RateLimitGuard } from './common/rate-limit/rate-limit.guard';
 import { RateLimitModule } from './common/rate-limit/rate-limit.module';
+import { RedisModule } from './common/redis/redis.module';
 import { AuthModule } from './auth/auth.module';
 import { JwtModule } from '@nestjs/jwt';
 import { EmailService } from './email/email.service';
@@ -24,6 +25,7 @@ import { AppDataSource } from './database/data-source';
       isGlobal: true,
       validate: validateEnv,
     }),
+    RedisModule,
     MailerModule.forRoot({
       transport: {
         host: process.env.EMAIL_HOST,

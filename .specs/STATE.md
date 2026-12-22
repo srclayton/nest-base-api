@@ -40,7 +40,7 @@
 - **Trade-off**: counters do not share across instances, so a second instance multiplies the effective limit.
 - **Scope**: throttler configuration.
 - **Date**: 2026-12-07
-- **Status**: active
+- **Status**: superseded by AD-010
 
 ### AD-006
 - **Decision**: The database is authoritative for a user's `role` and `isActive`, read per authenticated request. From M3 the pair is cached in Redis and invalidated on role change and deactivation.
@@ -71,6 +71,14 @@
 - **Reason**: `nest-base-api` is a reusable template; forked projects need to tune timeouts, limits, and operational values per environment without editing source code.
 - **Trade-off**: slightly larger `.env.example` and a config/parsing step (with validation) at boot or call site.
 - **Scope**: all features and configuration constants across the repository.
+- **Date**: 2026-12-21
+- **Status**: active
+
+### AD-010
+- **Decision**: Rate limiting uses Redis as the primary counter store via an atomic Lua script (`rate-limit:<bucket>:<ip>`) with automatic fallback to the in-process `Map` limiter on Redis error or timeout. Supersedes `AD-005`.
+- **Reason**: M3 introduces Redis for multi-instance consistency; keeping the in-process `Map` as a fallback prevents a Redis outage from turning rate-limited routes into `500` errors or disabling throttling entirely.
+- **Trade-off**: during a Redis outage, replicas temporarily enforce limits independently in memory until Redis recovers; adds Lua `EVAL` and bounded command-timeout handling (`REDIS_COMMAND_TIMEOUT_MS`).
+- **Scope**: `RateLimitService`, `RateLimitGuard`, and `RedisModule`.
 - **Date**: 2026-12-21
 - **Status**: active
 

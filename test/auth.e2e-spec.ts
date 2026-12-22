@@ -43,7 +43,7 @@ describe('auth (e2e)', () => {
 
   beforeEach(async () => {
     await truncate();
-    app.get(RateLimitService).reset();
+    await app.get(RateLimitService).reset();
     jest.restoreAllMocks();
     sendEmailSpy = jest
       .spyOn(emailService, 'sendEmail')

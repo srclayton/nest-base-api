@@ -49,6 +49,18 @@ const envSchema = z.object({
   LOGIN_RATE_LIMIT_WINDOW_SECONDS: positiveInt(),
   FORGOT_PASSWORD_RATE_LIMIT_MAX: positiveInt(),
   FORGOT_PASSWORD_RATE_LIMIT_WINDOW_SECONDS: positiveInt(),
+  REDIS_HOST: nonEmptyString(),
+  REDIS_PORT: positiveInt().refine((port) => port <= 65_535, {
+    message: 'must be at most 65535',
+  }),
+  REDIS_PASSWORD: z.string().optional(),
+  REDIS_ROLE_CACHE_TTL_SECONDS: positiveInt().refine(
+    (seconds) => seconds <= 2_147_483_647,
+    { message: 'must be at most 2147483647' },
+  ),
+  REDIS_COMMAND_TIMEOUT_MS: positiveInt().refine((ms) => ms <= 2_147_483_647, {
+    message: 'must be at most 2147483647',
+  }),
 });
 
 export type EnvConfig = z.infer<typeof envSchema>;
