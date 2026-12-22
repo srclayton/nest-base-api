@@ -16,6 +16,7 @@ const GENERIC_FORGOT_BODY = {
 };
 const INVALID_CREDENTIALS_BODY = {
   statusCode: 401,
+  error: 'Unauthorized',
   message: 'Invalid credentials',
 };
 

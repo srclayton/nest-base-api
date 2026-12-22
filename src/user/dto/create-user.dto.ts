@@ -1,21 +1,25 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 export enum userRole {
   ADMIN = 'admin',
   USER = 'user',
 }
 
 export class CreateUserDto {
-  @ApiProperty({
+  @ApiPropertyOptional({
     description: 'The username of a user',
     type: String,
-    required: true,
+    nullable: true,
+    minLength: 3,
+    maxLength: 50,
     example: 'john_doe',
   })
-  readonly username: string;
+  readonly username?: string | null;
 
   @ApiProperty({
     description: 'The name of a user',
     type: String,
+    minLength: 3,
+    maxLength: 100,
     example: 'John Doe',
   })
   readonly name: string;
@@ -23,21 +27,25 @@ export class CreateUserDto {
   @ApiProperty({
     description: 'The password of a user',
     type: String,
-    example: 'password',
+    minLength: 8,
+    maxLength: 24,
+    example: 'password123',
   })
   readonly password: string;
 
   @ApiProperty({
     description: 'The email of a user',
     type: String,
+    format: 'email',
     example: 'john.doe@example.com',
   })
   readonly email: string;
 
-  @ApiProperty({
+  @ApiPropertyOptional({
     description: 'The role of a user',
-    type: String,
-    example: 'Admin|User',
+    enum: userRole,
+    default: userRole.USER,
+    example: userRole.USER,
   })
-  readonly role: userRole;
+  readonly role?: userRole;
 }

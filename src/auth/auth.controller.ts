@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   ForbiddenException,
+  HttpCode,
   HttpStatus,
   InternalServerErrorException,
   Logger,
@@ -33,10 +34,18 @@ import { User } from 'src/user/entities/user.entity';
 import { UserService } from 'src/user/user.service';
 import { ChangePasswordAuthDto } from './dto/change-password-auth.dto';
 import { ResponseLoginAuthDto } from './dto/response-login-auth.dto';
+import {
+  ResponseForgotPasswordDto,
+  ResponseStatusDto,
+  ResponseWhoIAmDto,
+} from './dto/response-auth.dto';
+import { ErrorCommonDto } from 'src/common/dto/error-common.dto';
+import { ApiRateLimited } from 'src/common/swagger/api-rate-limited.decorator';
 import { StructuredLoggerService } from 'src/common/logging/structured-logger.service';
 
 const INVALID_CREDENTIALS_BODY = {
   statusCode: HttpStatus.UNAUTHORIZED,
+  error: 'Unauthorized',
   message: 'Invalid credentials',
 };
 
@@ -47,7 +56,12 @@ const FORGOT_PASSWORD_ACCEPTED_BODY = {
 
 @Controller('auth')
 @ApiTags('auth')
-@ApiResponse({ status: 500, description: 'Internal server error' })
+@ApiRateLimited()
+@ApiResponse({
+  status: HttpStatus.INTERNAL_SERVER_ERROR,
+  description: 'Internal server error',
+  type: ErrorCommonDto,
+})
 export class AuthController {
   private readonly logger = new Logger(AuthController.name);
 
@@ -67,17 +81,34 @@ export class AuthController {
   }
 
   @Post('login')
+  @HttpCode(HttpStatus.OK)
   @RateLimit('login')
   @ApiOperation({
     summary: 'Login',
-    description: 'Login with username and password',
+    description:
+      'Authenticate with username and password (or active OTP) and set httpOnly auth cookies.',
   })
   @ApiResponse({
-    status: 200,
+    status: HttpStatus.OK,
     description: 'Login successful',
     type: ResponseLoginAuthDto,
+    headers: {
+      'Set-Cookie': {
+        description: 'Sets httpOnly accessToken and refreshToken cookies.',
+        schema: { type: 'string' },
+      },
+    },
   })
-  @ApiResponse({ status: 401, description: 'Invalid credentials' })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'Invalid credentials',
+    type: ErrorCommonDto,
+  })
+  @ApiResponse({
+    status: HttpStatus.UNPROCESSABLE_ENTITY,
+    description: 'Zod validation error',
+    type: ErrorCommonDto,
+  })
   async login(@Body() signInAuthDto: SignInAuthDto, @Res() res: FastifyReply) {
     const signInAuthSchema = z.object({
       username: z.string().min(4).max(50),
@@ -136,22 +167,67 @@ export class AuthController {
   }
 
   @UseGuards(AuthGuard)
-  @ApiCookieAuth()
+  @ApiCookieAuth('accessToken')
   @Post('logout')
-  @ApiResponse({ status: 200, description: 'Logout successful' })
-  @ApiResponse({ status: 401, description: 'No token provide' })
-  @ApiResponse({ status: 403, description: 'Invalid token' })
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Logout',
+    description: 'Clears authentication cookies.',
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Logout successful (empty body)',
+    headers: {
+      'Set-Cookie': {
+        description: 'Clears accessToken and refreshToken cookies.',
+        schema: { type: 'string' },
+      },
+    },
+  })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'No token provided or account is not active',
+    type: ErrorCommonDto,
+  })
+  @ApiResponse({
+    status: HttpStatus.FORBIDDEN,
+    description: 'Invalid token',
+    type: ErrorCommonDto,
+  })
   async logout(@Res() res: FastifyReply) {
     this.authService.clearTokensInCookie(res);
     return res.status(HttpStatus.OK).send();
   }
 
   @UseGuards(AuthGuard)
-  @ApiCookieAuth()
+  @ApiCookieAuth('refreshToken')
   @Post('refreshToken')
-  @ApiResponse({ status: 200, description: 'Refresh token successful' })
-  @ApiResponse({ status: 401, description: 'No token provide' })
-  @ApiResponse({ status: 403, description: 'Invalid token' })
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Refresh access token',
+    description:
+      'Issues a new access token cookie using the refreshToken httpOnly cookie.',
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Refresh token successful (empty body)',
+    headers: {
+      'Set-Cookie': {
+        description: 'Rotates accessToken and re-sets refreshToken cookies.',
+        schema: { type: 'string' },
+      },
+    },
+  })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'No token provided or account is not active',
+    type: ErrorCommonDto,
+  })
+  @ApiResponse({
+    status: HttpStatus.FORBIDDEN,
+    description: 'Invalid token',
+    type: ErrorCommonDto,
+  })
   async refreshToken(@Req() req: FastifyRequest, @Res() res: FastifyReply) {
     const refreshToken = await this.authService.getRefreshTokenFromCookie(req);
     if (!refreshToken) throw new UnauthorizedException('No token provided');
@@ -166,11 +242,28 @@ export class AuthController {
   }
 
   @UseGuards(AuthGuard)
-  @ApiCookieAuth()
+  @ApiCookieAuth('accessToken')
   @Post('whoIAm')
-  @ApiResponse({ status: 200, description: 'Who I am successful' })
-  @ApiResponse({ status: 401, description: 'No token provide' })
-  @ApiResponse({ status: 403, description: 'Invalid token' })
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Get current user identity',
+    description: 'Returns the authenticated user id and role.',
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Who I am successful',
+    type: ResponseWhoIAmDto,
+  })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'No token provided or account is not active',
+    type: ErrorCommonDto,
+  })
+  @ApiResponse({
+    status: HttpStatus.FORBIDDEN,
+    description: 'Invalid token',
+    type: ErrorCommonDto,
+  })
   async whoIAm(@Req() req: FastifyRequest, @Res() res: FastifyReply) {
     return res.status(HttpStatus.OK).send({
       statusCode: HttpStatus.OK,
@@ -179,10 +272,22 @@ export class AuthController {
   }
 
   @Post('forgotPassword')
+  @HttpCode(HttpStatus.ACCEPTED)
   @RateLimit('forgotPassword')
+  @ApiOperation({
+    summary: 'Request temporary password',
+    description:
+      'Accepts a password reset request without revealing whether the account exists.',
+  })
   @ApiResponse({
-    status: 202,
+    status: HttpStatus.ACCEPTED,
     description: 'Request accepted if the account exists',
+    type: ResponseForgotPasswordDto,
+  })
+  @ApiResponse({
+    status: HttpStatus.UNPROCESSABLE_ENTITY,
+    description: 'Zod validation error',
+    type: ErrorCommonDto,
   })
   async forgotPassword(
     @Res() res: FastifyReply,
@@ -248,7 +353,29 @@ export class AuthController {
   }
 
   @Post('deleteOTP')
+  @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
+  @ApiCookieAuth('accessToken')
+  @ApiOperation({
+    summary: 'Delete active OTP',
+    description:
+      'Deletes the active temporary one-time password for the authenticated user.',
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'OTP deleted',
+    type: ResponseStatusDto,
+  })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'No token provided or account is not active',
+    type: ErrorCommonDto,
+  })
+  @ApiResponse({
+    status: HttpStatus.FORBIDDEN,
+    description: 'Invalid token',
+    type: ErrorCommonDto,
+  })
   async deleteOTP(@Req() req: FastifyRequest, @Res() res: FastifyReply) {
     const userId = req.user.id;
     const response = await this.authService.deleteTemporaryPassword({
@@ -262,7 +389,40 @@ export class AuthController {
   }
 
   @Post('changePassword')
+  @HttpCode(HttpStatus.OK)
   @UseGuards(AuthGuard)
+  @ApiCookieAuth('accessToken')
+  @ApiOperation({
+    summary: 'Change password',
+    description:
+      'Changes the authenticated user password using either the current password or an active OTP.',
+  })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    description: 'Password changed',
+    type: ResponseStatusDto,
+  })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description:
+      'No token provided, account is not active, or expired OTP (Invalid credentials)',
+    type: ErrorCommonDto,
+  })
+  @ApiResponse({
+    status: HttpStatus.FORBIDDEN,
+    description: 'Invalid token or non-matching active OTP',
+    type: ErrorCommonDto,
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'User not found or invalid credentials with no active OTP',
+    type: ErrorCommonDto,
+  })
+  @ApiResponse({
+    status: HttpStatus.UNPROCESSABLE_ENTITY,
+    description: 'Zod validation error',
+    type: ErrorCommonDto,
+  })
   async changePassword(
     @Req() req: FastifyRequest,
     @Res() res: FastifyReply,

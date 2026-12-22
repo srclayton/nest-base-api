@@ -1,5 +1,6 @@
 import { HttpStatus } from '@nestjs/common';
 import { ApiProperty } from '@nestjs/swagger';
+import { userRole } from './create-user.dto';
 
 // Define uma classe para os detalhes do usuário
 export class UserDto {
@@ -23,9 +24,10 @@ export class UserDto {
 
   @ApiProperty({
     description: 'The user role',
-    example: 'admin',
+    enum: userRole,
+    example: userRole.ADMIN,
   })
-  readonly role: string;
+  readonly role: userRole;
 
   @ApiProperty({
     description: 'The user status',

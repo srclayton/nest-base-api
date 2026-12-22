@@ -4,8 +4,10 @@ export enum ErrorCodes {
   INTERNAL_SERVER_ERROR = 500,
   NOT_FOUND = 404,
   UNAUTHORIZED = 401,
+  FORBIDDEN = 403,
   CONFLICT = 409,
   UNPROCESSABLE_ENTITY = 422,
+  TOO_MANY_REQUESTS = 429,
 }
 
 export class ErrorCommonDto {
