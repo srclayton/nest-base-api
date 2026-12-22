@@ -485,13 +485,13 @@ T18 → T19 → T20
 
 **Done when**:
 
-- [ ] Login success emits `category: 'audit'`, `event: 'auth.login'`, `outcome: 'success'`, `target_user_id`, `auth_method: 'password' | 'otp'`
-- [ ] All login failure branches emit identical `category: 'audit'`, `event: 'auth.login'`, `outcome: 'failure'`, `reason: 'invalid_credentials'` (`AD-004`)
-- [ ] `forgotPassword` emits identical `category: 'audit'`, `event: 'auth.forgot_password_requested'`, `outcome: 'success'` across absent/inactive/active accounts (`AD-004`)
-- [ ] `changePassword` success emits `category: 'audit'`, `event: 'auth.password_changed'`, `outcome: 'success'`, `target_user_id`, `auth_method: 'password' | 'otp'`
-- [ ] Zero passwords, OTPs, emails, usernames, names, or tokens appear in any audit log line
-- [ ] Gate check passes: `yarn test --runInBand`
-- [ ] Test count: all new tests in `auth.controller.spec.ts` pass
+- [x] Login success emits `category: 'audit'`, `event: 'auth.login'`, `outcome: 'success'`, `target_user_id`, `auth_method: 'password' | 'otp'`
+- [x] All login failure branches emit identical `category: 'audit'`, `event: 'auth.login'`, `outcome: 'failure'`, `reason: 'invalid_credentials'` (`AD-004`)
+- [x] `forgotPassword` emits identical `category: 'audit'`, `event: 'auth.forgot_password_requested'`, `outcome: 'success'` across absent/inactive/active accounts (`AD-004`)
+- [x] `changePassword` success emits `category: 'audit'`, `event: 'auth.password_changed'`, `outcome: 'success'`, `target_user_id`, `auth_method: 'password' | 'otp'`
+- [x] Zero passwords, OTPs, emails, usernames, names, or tokens appear in any audit log line
+- [x] Gate check passes: `yarn test --runInBand`
+- [x] Test count: all new tests in `auth.controller.spec.ts` pass
 
 **Tests**: unit
 **Gate**: quick
@@ -607,7 +607,7 @@ Proof: run e2e | ✓ log-integrity (e2e) › emits valid single-line NDJSON with
 ## Handoff
 
 **Settled mid-build:** none
-**Dispatched:** Batch Worker 1 (Phase 1: T1–T5) at HEAD `f2b22e3` - returned; Batch Worker 2 (Phase 2: T6–T10) at HEAD `8b34305` - returned; Batch Worker 3 (Phase 3: T11–T17) at HEAD `004e0f4` - returned
+**Dispatched:** Batch Worker 1 (Phase 1: T1–T5) at HEAD `f2b22e3` - returned; Batch Worker 2 (Phase 2: T6–T10) at HEAD `8b34305` - returned; Batch Worker 3 (Phase 3: T11–T17) at HEAD `004e0f4` - returned; Batch Worker 4 (Phase 4: T18–T20) at HEAD `530a116` - in progress
 **Walked:** none
 
 ---
