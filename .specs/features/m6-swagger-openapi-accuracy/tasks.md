@@ -399,8 +399,8 @@ T17 → T18 → T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] `UserDto.role` declares `enum: userRole` (`['admin', 'user']`) and `example: userRole.ADMIN`
-- [ ] Build gate passes: `yarn build && yarn typecheck && yarn lint:check`
+- [x] `UserDto.role` declares `enum: userRole` (`['admin', 'user']`) and `example: userRole.ADMIN`
+- [x] Build gate passes: `yarn build && yarn typecheck && yarn lint:check`
 
 **Tests**: none
 **Gate**: build
