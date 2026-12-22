@@ -51,6 +51,7 @@ function parseNdjsonStrict(chunks: string[], streamName: string): ParsedLog[] {
 }
 
 describe('log-integrity (e2e)', () => {
+  const previousDbLogging = process.env.DB_LOGGING;
   let app: NestFastifyApplication;
   let dataSource: DataSource;
   let users: Repository<User>;
@@ -59,6 +60,7 @@ describe('log-integrity (e2e)', () => {
   let emailService: EmailService;
 
   beforeAll(async () => {
+    process.env.DB_LOGGING = 'error,warn';
     dataSource = await resetDatabase();
     users = dataSource.getRepository(User);
     app = await createTestApp();
@@ -70,6 +72,11 @@ describe('log-integrity (e2e)', () => {
   afterAll(async () => {
     if (app) await app.close();
     if (dataSource?.isInitialized) await dataSource.destroy();
+    if (previousDbLogging === undefined) {
+      delete process.env.DB_LOGGING;
+    } else {
+      process.env.DB_LOGGING = previousDbLogging;
+    }
   });
 
   beforeEach(async () => {
