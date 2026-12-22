@@ -116,8 +116,8 @@ T18 → T19 → T20
 
 **Done when**:
 
-- [ ] `.env.example` contains `SERVICE_NAME=nest-base-api`, `NODE_ENV=development`, `TRUST_PROXY=false`, and `DB_LOGGING=error,warn`
-- [ ] Gate check passes: `yarn build && yarn typecheck && yarn lint:check`
+- [x] `.env.example` contains `SERVICE_NAME=nest-base-api`, `NODE_ENV=development`, `TRUST_PROXY=false`, and `DB_LOGGING=error,warn`
+- [x] Gate check passes: `yarn build && yarn typecheck && yarn lint:check`
 
 **Tests**: none
 **Gate**: build
