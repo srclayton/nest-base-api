@@ -32,6 +32,10 @@ const STATIC_REQUIRED_ENV_KEYS = [
   'REDIS_COMMAND_TIMEOUT_MS',
   'LOG_LEVEL',
   'HEALTH_CHECK_TIMEOUT_MS',
+  'SERVICE_NAME',
+  'NODE_ENV',
+  'TRUST_PROXY',
+  'DB_LOGGING',
 ];
 
 const EPHEMERAL_JWT_KEYS = [
@@ -102,6 +106,12 @@ describe('.github/workflows/ci.yml', () => {
     expect(workflow).toMatch(
       /^\s{6}HEALTH_CHECK_TIMEOUT_MS:\s+['"]?2000['"]?\s*$/m,
     );
+    expect(workflow).toMatch(
+      /^\s{6}SERVICE_NAME:\s+['"]?nest-base-api['"]?\s*$/m,
+    );
+    expect(workflow).toMatch(/^\s{6}NODE_ENV:\s+['"]?test['"]?\s*$/m);
+    expect(workflow).toMatch(/^\s{6}TRUST_PROXY:\s+['"]?false['"]?\s*$/m);
+    expect(workflow).toMatch(/^\s{6}DB_LOGGING:\s+['"]?false['"]?\s*$/m);
 
     expect(workflow).toContain('openssl genpkey');
     expect(workflow).toContain('RSA');

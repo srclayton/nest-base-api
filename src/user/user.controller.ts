@@ -177,10 +177,13 @@ export class UserController {
     const response = await this.userService.findOne(id);
     if (response.statusCode === HttpStatus.NOT_FOUND)
       throw new NotFoundException('User not found');
+    const previousRole =
+      patchUserDto.property === 'role' ? response.data.role : undefined;
     const result = await this.userService.patch(
       id,
       patchUserDto.property,
       patchUserDto.value,
+      previousRole,
     );
     if (result.statusCode === HttpStatus.INTERNAL_SERVER_ERROR)
       throw new InternalServerErrorException('User not updated');

@@ -1,22 +1,23 @@
 import { Module } from '@nestjs/common';
-import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { APP_GUARD } from '@nestjs/core';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { UserModule } from './user/user.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { ConfigModule } from '@nestjs/config';
-import { validateEnv } from './config/env';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { TypeOrmLogLevel, validateEnv } from './config/env';
 import { RateLimitGuard } from './common/rate-limit/rate-limit.guard';
 import { RateLimitModule } from './common/rate-limit/rate-limit.module';
 import { RedisModule } from './common/redis/redis.module';
 import { LoggerModule } from './common/logging/logger.module';
-import { LoggingInterceptor } from './common/interceptors/logging/logging.interceptor';
+import { StructuredLoggerService } from './common/logging/structured-logger.service';
 import { HealthModule } from './health/health.module';
 import { AuthModule } from './auth/auth.module';
 import { JwtModule } from '@nestjs/jwt';
 import { EmailService } from './email/email.service';
 import { MailerModule } from '@nestjs-modules/mailer';
 import { AppDataSource } from './database/data-source';
+import { TypeOrmNdjsonLogger } from './database/typeorm-ndjson.logger';
 
 @Module({
   imports: [
@@ -42,9 +43,22 @@ import { AppDataSource } from './database/data-source';
         },
       },
     }),
-    TypeOrmModule.forRoot({
-      ...AppDataSource.options,
-      autoLoadEntities: true,
+    TypeOrmModule.forRootAsync({
+      inject: [ConfigService, StructuredLoggerService],
+      useFactory: (
+        configService: ConfigService,
+        structuredLogger: StructuredLoggerService,
+      ) => {
+        const dbLogging = configService.getOrThrow<TypeOrmLogLevel[] | false>(
+          'DB_LOGGING',
+        );
+        return {
+          ...AppDataSource.options,
+          autoLoadEntities: true,
+          logging: dbLogging,
+          logger: new TypeOrmNdjsonLogger(structuredLogger, dbLogging),
+        };
+      },
     }),
   ],
   controllers: [AppController],
@@ -54,10 +68,6 @@ import { AppDataSource } from './database/data-source';
     {
       provide: APP_GUARD,
       useClass: RateLimitGuard,
-    },
-    {
-      provide: APP_INTERCEPTOR,
-      useClass: LoggingInterceptor,
     },
   ],
 })

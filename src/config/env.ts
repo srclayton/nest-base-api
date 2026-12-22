@@ -20,7 +20,77 @@ const positiveInt = () =>
 export const LOG_LEVELS = ['debug', 'info', 'warn', 'error'] as const;
 export type LogLevel = (typeof LOG_LEVELS)[number];
 
+export const NODE_ENVS = ['development', 'test', 'production'] as const;
+export type NodeEnv = (typeof NODE_ENVS)[number];
+
+export const TYPEORM_LOG_LEVELS = [
+  'query',
+  'error',
+  'schema',
+  'warn',
+  'info',
+  'log',
+  'migration',
+] as const;
+export type TypeOrmLogLevel = (typeof TYPEORM_LOG_LEVELS)[number];
+
+const TYPEORM_LOG_LEVEL_SET = new Set<string>(TYPEORM_LOG_LEVELS);
+
+export function parseDbLogging(raw: string): TypeOrmLogLevel[] | false {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    throw new Error('DB_LOGGING must not be empty');
+  }
+
+  if (trimmed === 'false' || trimmed === 'none') {
+    return false;
+  }
+
+  const tokens = trimmed.split(',').map((token) => token.trim());
+  const levels: TypeOrmLogLevel[] = [];
+  const seen = new Set<string>();
+
+  for (const token of tokens) {
+    if (
+      !token ||
+      token === 'false' ||
+      token === 'none' ||
+      !TYPEORM_LOG_LEVEL_SET.has(token)
+    ) {
+      throw new Error('DB_LOGGING contains an invalid level');
+    }
+    if (!seen.has(token)) {
+      seen.add(token);
+      levels.push(token as TypeOrmLogLevel);
+    }
+  }
+
+  return levels;
+}
+
 const logLevel = () => z.string().trim().pipe(z.enum(LOG_LEVELS));
+
+const nodeEnv = () => z.string().trim().pipe(z.enum(NODE_ENVS));
+
+const strictBoolean = () =>
+  z
+    .string()
+    .trim()
+    .pipe(z.enum(['true', 'false']))
+    .transform((value) => value === 'true');
+
+const dbLogging = () =>
+  z.string().transform((value, ctx) => {
+    try {
+      return parseDbLogging(value);
+    } catch {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'invalid DB_LOGGING value',
+      });
+      return z.NEVER;
+    }
+  });
 
 const envSchema = z.object({
   DB_TYPE: nonEmptyString(),
@@ -68,6 +138,10 @@ const envSchema = z.object({
   }),
   LOG_LEVEL: logLevel(),
   HEALTH_CHECK_TIMEOUT_MS: positiveInt(),
+  SERVICE_NAME: nonEmptyString(),
+  NODE_ENV: nodeEnv(),
+  TRUST_PROXY: strictBoolean(),
+  DB_LOGGING: dbLogging(),
 });
 
 export type EnvConfig = z.infer<typeof envSchema>;

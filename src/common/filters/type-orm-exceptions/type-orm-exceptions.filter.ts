@@ -4,32 +4,55 @@ import {
   Catch,
   ConflictException,
   ExceptionFilter,
-  Logger,
+  HttpStatus,
 } from '@nestjs/common';
+import { FastifyReply, FastifyRequest } from 'fastify';
 import { QueryFailedError, TypeORMError } from 'typeorm';
-import { FastifyRequest, FastifyReply } from 'fastify';
+import { stripQueryString } from '../../interceptors/logging/logging.interceptor';
+import { StructuredLoggerService } from '../../logging/structured-logger.service';
+
+interface PgDriverError {
+  code?: string;
+  message?: string;
+}
 
 @Catch(TypeORMError, QueryFailedError)
 export class TypeOrmExceptionsFilter implements ExceptionFilter {
-  private msg: string;
+  constructor(private readonly logger: StructuredLoggerService) {}
 
   catch(exception: TypeORMError | QueryFailedError, host: ArgumentsHost): void {
-    const request: FastifyRequest = host.switchToHttp().getRequest();
-    this.msg = exception.message;
+    const http = host.switchToHttp();
+    const request = http.getRequest<FastifyRequest>();
+    const reply = http.getResponse<FastifyReply>();
+    const path = stripQueryString(request.url);
 
-    if (exception instanceof QueryFailedError) {
-      if (exception.driverError.code === '23505')
-        throw new ConflictException('Duplicate record');
-      else if (exception.driverError.code === '22001')
-        throw new BadRequestException(exception.driverError.message);
+    const driverError =
+      exception instanceof QueryFailedError
+        ? (exception.driverError as PgDriverError | undefined)
+        : undefined;
+    const code = driverError?.code;
+    const statusCode =
+      code === '23505'
+        ? HttpStatus.CONFLICT
+        : code === '22001'
+          ? HttpStatus.BAD_REQUEST
+          : reply.statusCode;
+
+    this.logger.emit('warn', exception.message, 'TypeOrmExceptionsFilter', {
+      category: 'operational',
+      event: 'db.exception',
+      outcome: 'failure',
+      method: request.method ?? 'UNKNOWN',
+      path,
+      status_code: statusCode,
+      ...(code ? { code } : {}),
+    });
+
+    if (code === '23505') {
+      throw new ConflictException('Duplicate record');
     }
-    this.loggingError(request, host.switchToHttp().getResponse());
-  }
-
-  loggingError(request: FastifyRequest, reply: FastifyReply): void {
-    Logger.warn(
-      `[RESPONSE] {${request.url}, ${request.method}} statusCode [${reply.statusCode}]
-[message: {${this.msg}}]`,
-    );
+    if (code === '22001') {
+      throw new BadRequestException(driverError?.message);
+    }
   }
 }

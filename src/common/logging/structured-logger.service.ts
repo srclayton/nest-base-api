@@ -1,17 +1,28 @@
-import { Injectable, LoggerService } from '@nestjs/common';
+import { Injectable, LoggerService, Optional } from '@nestjs/common';
 import { LogLevel } from '../../config/env';
+import { RequestContextService } from './request-context.service';
+
+export type LogCategory = 'operational' | 'audit' | 'business';
+export type LogOutcome = 'success' | 'failure';
+export type EffectiveLogLevel = LogLevel | 'fatal';
+
+export interface StructuredLoggerDefaults {
+  service?: string;
+  environment?: string;
+}
 
 const REDACTED = '[REDACTED]';
 const CIRCULAR = '[Circular]';
 
-const LEVEL_ORDER: Record<LogLevel, number> = {
+const LEVEL_ORDER: Record<EffectiveLogLevel, number> = {
   debug: 10,
   info: 20,
   warn: 30,
   error: 40,
+  fatal: 50,
 };
 
-const SENSITIVE_KEYS = new Set([
+export const SENSITIVE_KEYS = new Set([
   'password',
   'newpassword',
   'authorization',
@@ -19,11 +30,27 @@ const SENSITIVE_KEYS = new Set([
   'set-cookie',
   'accesstoken',
   'refreshtoken',
+  'access_token',
+  'refresh_token',
   'otp',
   'token',
+  'secret',
+  'apikey',
+  'x-api-key',
+  'sessionid',
+  'email',
+  'cpf',
+  'cnpj',
 ]);
 
-const RESERVED_KEYS = new Set(['timestamp', 'level', 'context', 'message']);
+const RESERVED_KEYS = new Set([
+  'timestamp',
+  'level',
+  'context',
+  'message',
+  'service',
+  'environment',
+]);
 
 export function redactSensitive(
   value: unknown,
@@ -112,10 +139,20 @@ export function normalizeContextAndMeta(optionalParams: unknown[]): {
 
 @Injectable()
 export class StructuredLoggerService implements LoggerService {
-  constructor(private readonly level: LogLevel = 'info') {}
+  private readonly defaultService: string;
+  private readonly defaultEnvironment: string;
+
+  constructor(
+    private readonly level: LogLevel = 'info',
+    @Optional() private readonly contextService?: RequestContextService,
+    defaults?: StructuredLoggerDefaults,
+  ) {
+    this.defaultService = defaults?.service ?? 'unknown';
+    this.defaultEnvironment = defaults?.environment ?? 'unknown';
+  }
 
   emit(
-    level: LogLevel,
+    level: EffectiveLogLevel,
     message: unknown,
     context?: string,
     meta?: Record<string, unknown>,
@@ -124,9 +161,13 @@ export class StructuredLoggerService implements LoggerService {
       return;
     }
 
+    const activeContext = this.contextService?.getContext();
     const entry: Record<string, unknown> = {
       timestamp: new Date().toISOString(),
       level,
+      service: activeContext?.service ?? this.defaultService,
+      environment: activeContext?.environment ?? this.defaultEnvironment,
+      category: 'operational' as LogCategory,
       context: context ?? 'Application',
       message: redactSensitive(message),
     };
@@ -140,12 +181,37 @@ export class StructuredLoggerService implements LoggerService {
       }
     }
 
-    const line = `${JSON.stringify(entry)}\n`;
-    if (level === 'warn' || level === 'error') {
+    if (activeContext) {
+      entry.request_id = activeContext.request_id;
+      entry.correlation_id = activeContext.correlation_id;
+      entry.origin = activeContext.origin;
+      entry.ip = activeContext.ip;
+      entry.actor = activeContext.actor;
+    }
+
+    const line = `${JSON.stringify(entry, (_key, val) =>
+      typeof val === 'bigint' ? val.toString() : val,
+    )}\n`;
+    if (level === 'warn' || level === 'error' || level === 'fatal') {
       process.stderr.write(line);
     } else {
       process.stdout.write(line);
     }
+  }
+
+  audit(
+    event: string,
+    outcome: LogOutcome,
+    context: string,
+    meta?: Record<string, unknown>,
+  ): void {
+    const level: LogLevel = outcome === 'success' ? 'info' : 'warn';
+    this.emit(level, event, context, {
+      ...meta,
+      category: 'audit',
+      event,
+      outcome,
+    });
   }
 
   log(message: unknown, ...optionalParams: unknown[]): void {
@@ -175,6 +241,6 @@ export class StructuredLoggerService implements LoggerService {
 
   fatal(message: unknown, ...optionalParams: unknown[]): void {
     const { context, meta } = normalizeContextAndMeta(optionalParams);
-    this.emit('error', message, context, meta);
+    this.emit('fatal', message, context, meta);
   }
 }

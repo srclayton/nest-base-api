@@ -6,6 +6,7 @@ import {
   InternalServerErrorException,
   Logger,
   NotFoundException,
+  Optional,
   Post,
   Req,
   Res,
@@ -32,6 +33,7 @@ import { User } from 'src/user/entities/user.entity';
 import { UserService } from 'src/user/user.service';
 import { ChangePasswordAuthDto } from './dto/change-password-auth.dto';
 import { ResponseLoginAuthDto } from './dto/response-login-auth.dto';
+import { StructuredLoggerService } from 'src/common/logging/structured-logger.service';
 
 const INVALID_CREDENTIALS_BODY = {
   statusCode: HttpStatus.UNAUTHORIZED,
@@ -54,7 +56,15 @@ export class AuthController {
     private readonly emailService: EmailService,
     @Inject(forwardRef(() => UserService))
     private readonly userService: UserService,
+    @Optional()
+    private readonly structuredLogger?: StructuredLoggerService,
   ) {}
+
+  private auditLoginFailure(): void {
+    this.structuredLogger?.audit('auth.login', 'failure', AuthController.name, {
+      reason: 'invalid_credentials',
+    });
+  }
 
   @Post('login')
   @RateLimit('login')
@@ -76,8 +86,10 @@ export class AuthController {
 
     signInAuthSchema.parse(signInAuthDto);
     const user = await this.authService.findUser(signInAuthDto);
-    if (!user || !user.isActive)
+    if (!user || !user.isActive) {
+      this.auditLoginFailure();
       return res.status(HttpStatus.UNAUTHORIZED).send(INVALID_CREDENTIALS_BODY);
+    }
 
     const isUserAndPasswordValid = await this.authService.comparePassword(
       signInAuthDto,
@@ -85,10 +97,12 @@ export class AuthController {
     );
     if (!isUserAndPasswordValid) {
       const otp = await this.authService.findTemporaryPassword(user);
-      if (otp.statusCode !== HttpStatus.OK)
+      if (otp.statusCode !== HttpStatus.OK) {
+        this.auditLoginFailure();
         return res
           .status(HttpStatus.UNAUTHORIZED)
           .send(INVALID_CREDENTIALS_BODY);
+      }
       const isUserAndOtpValid = await this.authService.comparePassword(
         signInAuthDto,
         {
@@ -96,10 +110,12 @@ export class AuthController {
           password: otp.message,
         },
       );
-      if (!isUserAndOtpValid)
+      if (!isUserAndOtpValid) {
+        this.auditLoginFailure();
         return res
           .status(HttpStatus.UNAUTHORIZED)
           .send(INVALID_CREDENTIALS_BODY);
+      }
     }
 
     await this.userService.touchLastLogin(user.id);
@@ -109,6 +125,10 @@ export class AuthController {
     const accessToken = await this.authService.generateAccessToken(payload);
     const refreshToken = await this.authService.generateRefreshToken(user.id);
     this.authService.setTokensInCookie(res, accessToken, refreshToken);
+    this.structuredLogger?.audit('auth.login', 'success', AuthController.name, {
+      target_user_id: user.id,
+      auth_method: isUserAndPasswordValid ? 'password' : 'otp',
+    });
     return res.status(HttpStatus.OK).send({
       statusCode: HttpStatus.OK,
       otp: !isUserAndPasswordValid ? true : false,
@@ -172,10 +192,16 @@ export class AuthController {
     const user = await this.authService.findUserForForgotPassword(
       forgotPasswordAuthDto,
     );
-    if (!user || !user.isActive)
+    if (!user || !user.isActive) {
+      this.structuredLogger?.audit(
+        'auth.forgot_password_requested',
+        'success',
+        AuthController.name,
+      );
       return res
         .status(HttpStatus.ACCEPTED)
         .send(FORGOT_PASSWORD_ACCEPTED_BODY);
+    }
 
     try {
       await this.authService.deactivateActiveTemporaryPasswords(user);
@@ -188,6 +214,11 @@ export class AuthController {
       });
       if (response.statusCode !== HttpStatus.CREATED) {
         this.logger.error('Temporary password could not be created');
+        this.structuredLogger?.audit(
+          'auth.forgot_password_requested',
+          'success',
+          AuthController.name,
+        );
         return res
           .status(HttpStatus.ACCEPTED)
           .send(FORGOT_PASSWORD_ACCEPTED_BODY);
@@ -208,6 +239,11 @@ export class AuthController {
       );
     }
 
+    this.structuredLogger?.audit(
+      'auth.forgot_password_requested',
+      'success',
+      AuthController.name,
+    );
     return res.status(HttpStatus.ACCEPTED).send(FORGOT_PASSWORD_ACCEPTED_BODY);
   }
 
@@ -276,6 +312,16 @@ export class AuthController {
     );
     if (response.statusCode !== HttpStatus.OK)
       throw new InternalServerErrorException('Password not changed');
+
+    this.structuredLogger?.audit(
+      'auth.password_changed',
+      'success',
+      AuthController.name,
+      {
+        target_user_id: user.id,
+        auth_method: isPasswordValid ? 'password' : 'otp',
+      },
+    );
 
     return res.status(HttpStatus.OK).send({
       statusCode: HttpStatus.OK,

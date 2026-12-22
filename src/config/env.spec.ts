@@ -1,4 +1,4 @@
-import { validateEnv } from './env';
+import { parseDbLogging, validateEnv } from './env';
 
 function buildValidEnv(): Record<string, string> {
   return {
@@ -34,6 +34,10 @@ function buildValidEnv(): Record<string, string> {
     REDIS_COMMAND_TIMEOUT_MS: '500',
     LOG_LEVEL: 'info',
     HEALTH_CHECK_TIMEOUT_MS: '2000',
+    SERVICE_NAME: 'nest-base-api',
+    NODE_ENV: 'test',
+    TRUST_PROXY: 'false',
+    DB_LOGGING: 'false',
   };
 }
 
@@ -238,6 +242,150 @@ describe('validateEnv', () => {
 
       expect(parsed.LOG_LEVEL).toBe(level);
       expect(parsed.HEALTH_CHECK_TIMEOUT_MS).toBe(2500);
+    }
+  });
+
+  it('parses SERVICE_NAME and NODE_ENV and rejects invalid values without exposing secrets', () => {
+    for (const envName of ['development', 'test', 'production'] as const) {
+      const env = buildValidEnv();
+      env.SERVICE_NAME = '  esquadri-api  ';
+      env.NODE_ENV = `  ${envName}  `;
+
+      const parsed = validateEnv(env);
+
+      expect(parsed.SERVICE_NAME).toBe('esquadri-api');
+      expect(parsed.NODE_ENV).toBe(envName);
+    }
+
+    const missingEnv = buildValidEnv();
+    delete missingEnv.SERVICE_NAME;
+    delete missingEnv.NODE_ENV;
+
+    let missingError: Error | undefined;
+    try {
+      validateEnv(missingEnv);
+    } catch (error) {
+      missingError = error as Error;
+    }
+
+    expect(missingError?.message).toContain('SERVICE_NAME');
+    expect(missingError?.message).toContain('NODE_ENV');
+    expect(missingError?.message).not.toContain('super-secret-db-password');
+    expect(missingError?.message).not.toContain('private-access-secret');
+
+    for (const badServiceName of ['', '   ']) {
+      const invalidEnv = buildValidEnv();
+      invalidEnv.SERVICE_NAME = badServiceName;
+      expect(() => validateEnv(invalidEnv)).toThrow('SERVICE_NAME');
+    }
+
+    for (const badNodeEnv of ['', '   ', 'staging', 'PRODUCTION', 'dev']) {
+      const invalidEnv = buildValidEnv();
+      invalidEnv.NODE_ENV = badNodeEnv;
+
+      let invalidError: Error | undefined;
+      try {
+        validateEnv(invalidEnv);
+      } catch (error) {
+        invalidError = error as Error;
+      }
+
+      expect(invalidError?.message).toContain('NODE_ENV');
+      expect(invalidError?.message).not.toContain('super-secret-db-password');
+      expect(invalidError?.message).not.toContain('private-refresh-secret');
+    }
+  });
+
+  it('parses TRUST_PROXY and DB_LOGGING and rejects invalid values', () => {
+    const trueEnv = buildValidEnv();
+    trueEnv.TRUST_PROXY = '  true  ';
+    trueEnv.DB_LOGGING = '  query, error, query, warn, migration  ';
+    const parsedTrue = validateEnv(trueEnv);
+    expect(parsedTrue.TRUST_PROXY).toBe(true);
+    expect(parsedTrue.DB_LOGGING).toEqual([
+      'query',
+      'error',
+      'warn',
+      'migration',
+    ]);
+
+    const falseEnv = buildValidEnv();
+    falseEnv.TRUST_PROXY = '  false  ';
+    falseEnv.DB_LOGGING = '  none  ';
+    const parsedFalse = validateEnv(falseEnv);
+    expect(parsedFalse.TRUST_PROXY).toBe(false);
+    expect(parsedFalse.DB_LOGGING).toBe(false);
+
+    const allLevelsEnv = buildValidEnv();
+    allLevelsEnv.DB_LOGGING = 'query,error,schema,warn,info,log,migration';
+    expect(validateEnv(allLevelsEnv).DB_LOGGING).toEqual([
+      'query',
+      'error',
+      'schema',
+      'warn',
+      'info',
+      'log',
+      'migration',
+    ]);
+
+    expect(parseDbLogging(' false ')).toBe(false);
+    expect(parseDbLogging(' none ')).toBe(false);
+
+    const missingEnv = buildValidEnv();
+    delete missingEnv.TRUST_PROXY;
+    delete missingEnv.DB_LOGGING;
+
+    let missingError: Error | undefined;
+    try {
+      validateEnv(missingEnv);
+    } catch (error) {
+      missingError = error as Error;
+    }
+
+    expect(missingError?.message).toContain('TRUST_PROXY');
+    expect(missingError?.message).toContain('DB_LOGGING');
+    expect(missingError?.message).not.toContain('super-secret-db-password');
+
+    for (const badTrustProxy of ['', '   ', '1', '0', 'yes', 'TRUE', 'FALSE']) {
+      const invalidEnv = buildValidEnv();
+      invalidEnv.TRUST_PROXY = badTrustProxy;
+
+      let invalidError: Error | undefined;
+      try {
+        validateEnv(invalidEnv);
+      } catch (error) {
+        invalidError = error as Error;
+      }
+
+      expect(invalidError?.message).toContain('TRUST_PROXY');
+      expect(invalidError?.message).not.toContain('super-secret-db-password');
+    }
+
+    for (const badDbLogging of [
+      '',
+      '   ',
+      'true',
+      'debug',
+      'QUERY',
+      'query,',
+      ',query',
+      'query,,error',
+      'false,query',
+      'none,error',
+    ]) {
+      const invalidEnv = buildValidEnv();
+      invalidEnv.DB_LOGGING = badDbLogging;
+
+      let invalidError: Error | undefined;
+      try {
+        validateEnv(invalidEnv);
+      } catch (error) {
+        invalidError = error as Error;
+      }
+
+      expect(invalidError?.message).toContain('DB_LOGGING');
+      expect(invalidError?.message).not.toContain('super-secret-db-password');
+      expect(invalidError?.message).not.toContain('private-access-secret');
     }
   });
 });

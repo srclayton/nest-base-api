@@ -68,6 +68,10 @@ jobs:
       REDIS_COMMAND_TIMEOUT_MS: '500'
       LOG_LEVEL: info
       HEALTH_CHECK_TIMEOUT_MS: '2000'
+      SERVICE_NAME: nest-base-api
+      NODE_ENV: test
+      TRUST_PROXY: 'false'
+      DB_LOGGING: 'false'
 
     steps:
       - name: Checkout repository
