@@ -204,15 +204,15 @@ T18 → T19 → T20
 
 **Done when**:
 
-- [ ] Every emitted line includes `timestamp`, `level`, `service`, `environment`, `category` (default `'operational'`), `context`, and `message`, preserving `event` and `outcome` from `meta`
-- [ ] Active `RequestContextService` attaches `request_id`, `correlation_id`, `origin`, `ip`, `actor`, and overrides `service`/`environment`
-- [ ] `fatal()` emits `level: 'fatal'` to `stderr` regardless of configured `LOG_LEVEL`
-- [ ] `BigInt` values at any depth serialize as decimal strings without throwing
-- [ ] All 18 `SENSITIVE_KEYS` redact recursively and case-insensitively to `'[REDACTED]'`
-- [ ] `audit(event, outcome, context, meta)` emits `info` (success) or `warn` (failure) with `category: 'audit'`, `event`, and `outcome`
-- [ ] Reserved keys (`timestamp`, `level`, `context`, `message`, `service`, `environment`) cannot be overwritten by `meta`
-- [ ] Gate check passes: `yarn test --runInBand`
-- [ ] Test count: all tests in `structured-logger.service.spec.ts` pass (fatal assertion intentionally updated to `'fatal'`)
+- [x] Every emitted line includes `timestamp`, `level`, `service`, `environment`, `category` (default `'operational'`), `context`, and `message`, preserving `event` and `outcome` from `meta`
+- [x] Active `RequestContextService` attaches `request_id`, `correlation_id`, `origin`, `ip`, `actor`, and overrides `service`/`environment`
+- [x] `fatal()` emits `level: 'fatal'` to `stderr` regardless of configured `LOG_LEVEL`
+- [x] `BigInt` values at any depth serialize as decimal strings without throwing
+- [x] All 18 `SENSITIVE_KEYS` redact recursively and case-insensitively to `'[REDACTED]'`
+- [x] `audit(event, outcome, context, meta)` emits `info` (success) or `warn` (failure) with `category: 'audit'`, `event`, and `outcome`
+- [x] Reserved keys (`timestamp`, `level`, `context`, `message`, `service`, `environment`) cannot be overwritten by `meta`
+- [x] Gate check passes: `yarn test --runInBand`
+- [x] Test count: all tests in `structured-logger.service.spec.ts` pass (fatal assertion intentionally updated to `'fatal'`)
 
 **Tests**: unit
 **Gate**: quick
@@ -607,7 +607,7 @@ Proof: run e2e | ✓ log-integrity (e2e) › emits valid single-line NDJSON with
 ## Handoff
 
 **Settled mid-build:** none
-**Dispatched:** Batch Worker 1 (Phase 1: T1–T5) at HEAD `f2b22e3` - returned
+**Dispatched:** Batch Worker 1 (Phase 1: T1–T5) at HEAD `f2b22e3` - returned; Batch Worker 2 (Phase 2: T6–T10) at HEAD `8b34305` - in progress
 **Walked:** none
 
 ---
