@@ -345,12 +345,12 @@ T18 → T19 → T20
 
 **Done when**:
 
-- [ ] No instance property `request` remains on `AuthGuard`
-- [ ] Overlapping async `canActivate` calls preserve each request's own `request.user` and `AsyncLocalStorage` actor
-- [ ] Active user calls `setActor` with exact keys `{ type: 'user', id, role, auth_method: 'jwt_cookie' }` (no `username`, `name`, `email`)
-- [ ] Rejected calls (missing token, absent user, inactive user) never call `setActor`
-- [ ] Gate check passes: `yarn test --runInBand`
-- [ ] Test count: all existing `auth.guard.spec.ts` tests plus new concurrency & actor tests pass
+- [x] No instance property `request` remains on `AuthGuard`
+- [x] Overlapping async `canActivate` calls preserve each request's own `request.user` and `AsyncLocalStorage` actor
+- [x] Active user calls `setActor` with exact keys `{ type: 'user', id, role, auth_method: 'jwt_cookie' }` (no `username`, `name`, `email`)
+- [x] Rejected calls (missing token, absent user, inactive user) never call `setActor`
+- [x] Gate check passes: `yarn test --runInBand`
+- [x] Test count: all existing `auth.guard.spec.ts` tests plus new concurrency & actor tests pass
 
 **Tests**: unit
 **Gate**: quick
