@@ -90,4 +90,12 @@
 - **Date**: 2026-12-21
 - **Status**: active
 
+### AD-012
+- **Decision**: For feature milestones, the primary agent acts strictly as orchestrator (`tlc-spec-driven`), delegating all code, spec, test, and commit execution to specialized sub-agents and running an independent Verifier (`author != verifier`).
+- **Reason**: User explicitly asked to keep this collaboration model in project memory (2026-12-22).
+- **Trade-off**: Higher orchestration coordination cost in exchange for clean isolation, parallel batches, and stronger independent verification.
+- **Scope**: Multi-task feature development in this repository.
+- **Date**: 2026-12-22
+- **Status**: active
+
 ## Handoff
