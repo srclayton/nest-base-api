@@ -53,6 +53,21 @@ describe('swagger config helpers', () => {
             },
           },
         },
+        '/mixed-case': {
+          get: {
+            responses: {
+              '200': {
+                description: 'OK',
+                headers: {
+                  'X-Correlation-Id': {
+                    description: 'Existing mixed-case correlation ID header',
+                    schema: { type: 'string' },
+                  },
+                },
+              },
+            },
+          },
+        },
       },
     };
 
@@ -99,5 +114,22 @@ describe('swagger config helpers', () => {
         ? createdHeaders['x-request-id'].description
         : undefined,
     ).toBe('Existing request ID header');
+
+    const mixedCaseResponse =
+      secondPass.paths['/mixed-case'].get?.responses?.['200'];
+    const mixedCaseHeaders =
+      mixedCaseResponse && 'headers' in mixedCaseResponse
+        ? mixedCaseResponse.headers
+        : {};
+    expect(Object.keys(mixedCaseHeaders ?? {})).toEqual([
+      'X-Correlation-Id',
+      'x-request-id',
+    ]);
+    expect(
+      mixedCaseHeaders?.['X-Correlation-Id'] &&
+        'description' in mixedCaseHeaders['X-Correlation-Id']
+        ? mixedCaseHeaders['X-Correlation-Id'].description
+        : undefined,
+    ).toBe('Existing mixed-case correlation ID header');
   });
 });

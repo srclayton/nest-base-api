@@ -99,11 +99,15 @@ export function applyCorrelationHeaders(
       for (const response of Object.values(operation.responses ?? {})) {
         if (!response || '$ref' in response) continue;
         const headers = response.headers ?? {};
+        const existingHeaderNames = new Set(
+          Object.keys(headers).map((key) => key.toLowerCase()),
+        );
         for (const [headerName, headerObject] of Object.entries(
           CORRELATION_RESPONSE_HEADERS,
         )) {
-          if (!(headerName in headers)) {
+          if (!existingHeaderNames.has(headerName.toLowerCase())) {
             headers[headerName] = headerObject;
+            existingHeaderNames.add(headerName.toLowerCase());
           }
         }
         response.headers = headers;

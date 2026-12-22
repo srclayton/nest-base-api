@@ -254,15 +254,17 @@ describe('openapi contract (e2e)', () => {
         'application/json'
       ]?.schema,
     ).toEqual(errorRef);
-    expect(
-      (login.responses?.['422'] as ResponseObject)?.content?.[
-        'application/json'
-      ]?.schema,
-    ).toEqual(errorRef);
+    const login422 = login.responses?.['422'] as ResponseObject | undefined;
+    expect(login422?.content?.['application/json']?.schema).toEqual(errorRef);
+    expect(login422?.description).toMatch(/Zod/i);
+    expect(login422?.description).not.toMatch(/User not found/i);
 
     const logout = getOperation(document, '/auth/logout', 'post');
     expect(logout.security).toEqual([{ accessToken: [] }]);
     expect(logout.responses?.['201']).toBeUndefined();
+    expect(
+      (logout.responses?.['200'] as ResponseObject)?.content,
+    ).toBeUndefined();
     expect(
       (logout.responses?.['200'] as ResponseObject)?.headers?.['Set-Cookie'],
     ).toBeDefined();
@@ -278,6 +280,9 @@ describe('openapi contract (e2e)', () => {
     const refreshToken = getOperation(document, '/auth/refreshToken', 'post');
     expect(refreshToken.security).toEqual([{ refreshToken: [] }]);
     expect(refreshToken.responses?.['201']).toBeUndefined();
+    expect(
+      (refreshToken.responses?.['200'] as ResponseObject)?.content,
+    ).toBeUndefined();
     expect(
       (refreshToken.responses?.['200'] as ResponseObject)?.headers?.[
         'Set-Cookie'
@@ -316,11 +321,11 @@ describe('openapi contract (e2e)', () => {
         'application/json'
       ]?.schema,
     ).toEqual({ $ref: '#/components/schemas/ResponseForgotPasswordDto' });
-    expect(
-      (forgotPassword.responses?.['422'] as ResponseObject)?.content?.[
-        'application/json'
-      ]?.schema,
-    ).toEqual(errorRef);
+    const forgot422 = forgotPassword.responses?.['422'] as
+      ResponseObject | undefined;
+    expect(forgot422?.content?.['application/json']?.schema).toEqual(errorRef);
+    expect(forgot422?.description).toMatch(/Zod/i);
+    expect(forgot422?.description).not.toMatch(/User not found/i);
 
     const deleteOTP = getOperation(document, '/auth/deleteOTP', 'post');
     expect(deleteOTP.security).toEqual([{ accessToken: [] }]);
@@ -358,6 +363,10 @@ describe('openapi contract (e2e)', () => {
         ]?.schema,
       ).toEqual(errorRef);
     }
+    const changePassword422 = changePassword.responses?.['422'] as
+      ResponseObject | undefined;
+    expect(changePassword422?.description).toMatch(/Zod/i);
+    expect(changePassword422?.description).not.toMatch(/User not found/i);
     expect(
       (changePassword.responses?.['401'] as ResponseObject)?.description,
     ).toContain('No token provided');
