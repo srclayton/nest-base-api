@@ -76,6 +76,7 @@ export class RateLimitGuard implements CanActivate {
       throw new HttpException(
         {
           statusCode: HttpStatus.TOO_MANY_REQUESTS,
+          error: 'Too Many Requests',
           message: 'Too many requests',
         },
         HttpStatus.TOO_MANY_REQUESTS,

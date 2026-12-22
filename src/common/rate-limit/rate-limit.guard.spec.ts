@@ -150,6 +150,11 @@ describe('RateLimitGuard', () => {
 
     expect(thrown).toBeInstanceOf(HttpException);
     expect(thrown?.getStatus()).toBe(HttpStatus.TOO_MANY_REQUESTS);
+    expect(thrown?.getResponse()).toEqual({
+      statusCode: HttpStatus.TOO_MANY_REQUESTS,
+      error: 'Too Many Requests',
+      message: 'Too many requests',
+    });
     expect(headerSpy).toHaveBeenCalledWith(
       'Retry-After',
       expect.stringMatching(/^[1-9]\d*$/),
@@ -191,6 +196,11 @@ describe('RateLimitGuard', () => {
 
     expect(thrown).toBeInstanceOf(HttpException);
     expect(thrown?.getStatus()).toBe(HttpStatus.TOO_MANY_REQUESTS);
+    expect(thrown?.getResponse()).toEqual({
+      statusCode: HttpStatus.TOO_MANY_REQUESTS,
+      error: 'Too Many Requests',
+      message: 'Too many requests',
+    });
     expect(headerSpy).toHaveBeenCalledWith(
       'Retry-After',
       expect.stringMatching(/^[1-9]\d*$/),

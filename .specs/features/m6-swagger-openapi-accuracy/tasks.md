@@ -112,11 +112,11 @@ T17 → T18 → T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] `RateLimitGuard` throws `{ statusCode: 429, error: 'Too Many Requests', message: 'Too many requests' }` and sets `Retry-After`
-- [ ] `rate-limit.guard.spec.ts` asserts exact `getResponse()` equality for both global and scoped handlers
-- [ ] `test/rate-limit.e2e-spec.ts` asserts `{ statusCode: 429, error: 'Too Many Requests', message: 'Too many requests' }` in login, forgotPassword, and global tests
-- [ ] Full gate passes: `yarn test --runInBand && yarn test:e2e --runInBand`
-- [ ] Test count: all existing unit + e2e tests pass (no silent deletions)
+- [x] `RateLimitGuard` throws `{ statusCode: 429, error: 'Too Many Requests', message: 'Too many requests' }` and sets `Retry-After`
+- [x] `rate-limit.guard.spec.ts` asserts exact `getResponse()` equality for both global and scoped handlers
+- [x] `test/rate-limit.e2e-spec.ts` asserts `{ statusCode: 429, error: 'Too Many Requests', message: 'Too many requests' }` in login, forgotPassword, and global tests
+- [x] Full gate passes: `yarn test --runInBand && yarn test:e2e --runInBand`
+- [x] Test count: all existing unit + e2e tests pass (no silent deletions)
 
 **Tests**: e2e
 **Gate**: full

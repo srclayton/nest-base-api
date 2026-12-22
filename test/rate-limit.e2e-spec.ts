@@ -70,6 +70,7 @@ describe('rate limiting (e2e)', () => {
     expect(blocked.statusCode).toBe(429);
     expect(JSON.parse(blocked.body)).toEqual({
       statusCode: 429,
+      error: 'Too Many Requests',
       message: 'Too many requests',
     });
     const rawRetryAfter = String(blocked.headers['retry-after'] ?? '');
@@ -106,6 +107,7 @@ describe('rate limiting (e2e)', () => {
     expect(blocked.statusCode).toBe(429);
     expect(JSON.parse(blocked.body)).toEqual({
       statusCode: 429,
+      error: 'Too Many Requests',
       message: 'Too many requests',
     });
     const rawRetryAfter = String(blocked.headers['retry-after'] ?? '');
@@ -167,6 +169,7 @@ describe('rate limiting (e2e)', () => {
     expect(blocked.statusCode).toBe(429);
     expect(JSON.parse(blocked.body)).toEqual({
       statusCode: 429,
+      error: 'Too Many Requests',
       message: 'Too many requests',
     });
     const rawRetryAfter = String(blocked.headers['retry-after'] ?? '');
