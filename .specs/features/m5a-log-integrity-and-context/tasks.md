@@ -231,9 +231,9 @@ T18 → T19 → T20
 
 **Done when**:
 
-- [ ] `LoggerModule` exports both `RequestContextService` and `StructuredLoggerService`
-- [ ] `StructuredLoggerService` receives `LOG_LEVEL`, `RequestContextService`, `{ service: SERVICE_NAME, environment: NODE_ENV }`
-- [ ] Gate check passes: `yarn build && yarn typecheck && yarn lint:check`
+- [x] `LoggerModule` exports both `RequestContextService` and `StructuredLoggerService`
+- [x] `StructuredLoggerService` receives `LOG_LEVEL`, `RequestContextService`, `{ service: SERVICE_NAME, environment: NODE_ENV }`
+- [x] Gate check passes: `yarn build && yarn typecheck && yarn lint:check`
 
 **Tests**: none
 **Gate**: build
