@@ -247,9 +247,9 @@ T17 → T18 → T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] Exports `HealthLivenessDto`, `HealthDatabaseCheckUpDto`, `HealthReadinessDto`, `HealthDatabaseCheckDownDto`, and `HealthReadinessErrorDto`
-- [ ] Field types, enums (`'ok'`, `'error'`, `'up'`, `'down'`), and `timestamp` (`format: 'date-time'`) match `HealthService` verbatim
-- [ ] Build gate passes: `yarn build && yarn typecheck && yarn lint:check`
+- [x] Exports `HealthLivenessDto`, `HealthDatabaseCheckUpDto`, `HealthReadinessDto`, `HealthDatabaseCheckDownDto`, and `HealthReadinessErrorDto`
+- [x] Field types, enums (`'ok'`, `'error'`, `'up'`, `'down'`), and `timestamp` (`format: 'date-time'`) match `HealthService` verbatim
+- [x] Build gate passes: `yarn build && yarn typecheck && yarn lint:check`
 
 **Tests**: none
 **Gate**: build
