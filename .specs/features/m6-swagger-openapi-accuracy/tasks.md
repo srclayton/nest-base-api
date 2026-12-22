@@ -378,9 +378,9 @@ T17 → T18 → T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] `property` describes allowed fields and notes `role` is restricted to admins (`AD-002`)
-- [ ] `value` declares `minLength: 3`, `maxLength: 100` and documents per-property constraints (`name`: 3–100; `email`: email format, 3–50; `role`: `'user'` or `'admin'`)
-- [ ] Build gate passes: `yarn build && yarn typecheck && yarn lint:check`
+- [x] `property` describes allowed fields and notes `role` is restricted to admins (`AD-002`)
+- [x] `value` declares `minLength: 3`, `maxLength: 100` and documents per-property constraints (`name`: 3–100; `email`: email format, 3–50; `role`: `'user'` or `'admin'`)
+- [x] Build gate passes: `yarn build && yarn typecheck && yarn lint:check`
 
 **Tests**: none
 **Gate**: build
