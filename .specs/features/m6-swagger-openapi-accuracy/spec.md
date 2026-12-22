@@ -125,7 +125,7 @@ An audit of the live OpenAPI specification served at `GET /api-json` (14 routes,
 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
-| SWAG-01 | P1: Security schemes, HTTP status codes, and headers ⭐ MVP | Tasks | In Tasks |
+| SWAG-01 | P1: Security schemes, HTTP status codes, and headers ⭐ MVP | Tasks | Implementing |
 | SWAG-02 | P1: Security schemes, HTTP status codes, and headers ⭐ MVP | Tasks | In Tasks |
 | SWAG-03 | P1: Security schemes, HTTP status codes, and headers ⭐ MVP | Tasks | In Tasks |
 | SWAG-04 | P1: Security schemes, HTTP status codes, and headers ⭐ MVP | Tasks | In Tasks |
@@ -138,7 +138,7 @@ An audit of the live OpenAPI specification served at `GET /api-json` (14 routes,
 | SWAG-11 | P2: Accurate DTO schemas, bounds, and descriptions | Tasks | In Tasks |
 | SWAG-12 | P2: Accurate DTO schemas, bounds, and descriptions | Tasks | In Tasks |
 | SWAG-13 | P2: Accurate DTO schemas, bounds, and descriptions | Tasks | In Tasks |
-| SWAG-14 | P3: Metadata, dead DTO cleanup, and OpenAPI contract test | Tasks | In Tasks |
+| SWAG-14 | P3: Metadata, dead DTO cleanup, and OpenAPI contract test | Tasks | Implementing |
 | SWAG-15 | P3: Metadata, dead DTO cleanup, and OpenAPI contract test | Tasks | Implementing |
 | SWAG-16 | P3: Metadata, dead DTO cleanup, and OpenAPI contract test | Tasks | In Tasks |
 

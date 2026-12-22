@@ -223,12 +223,12 @@ T17 → T18 → T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] `readPackageVersion()` reads `version` from `package.json` using `fs.readFileSync(path.resolve(__dirname, '../../package.json'), 'utf8')`
-- [ ] `buildSwaggerDocument()` sets `info.title` from `configService.getOrThrow('SERVICE_NAME')`, `info.version` from `readPackageVersion()`, tags (`app`, `health`, `auth`, `user`), and cookie `securitySchemes` (`accessToken`, `refreshToken`)
-- [ ] `applyCorrelationHeaders()` adds optional `x-request-id` and `x-correlation-id` request header parameters (idempotently) and response headers on every documented status
-- [ ] Unit test `reads version from package.json` passes
-- [ ] Unit test `adds correlation request and response headers without duplication` passes
-- [ ] Quick gate passes: `yarn test --runInBand`
+- [x] `readPackageVersion()` reads `version` from `package.json` using `fs.readFileSync(path.resolve(__dirname, '../../package.json'), 'utf8')`
+- [x] `buildSwaggerDocument()` sets `info.title` from `configService.getOrThrow('SERVICE_NAME')`, `info.version` from `readPackageVersion()`, tags (`app`, `health`, `auth`, `user`), and cookie `securitySchemes` (`accessToken`, `refreshToken`)
+- [x] `applyCorrelationHeaders()` adds optional `x-request-id` and `x-correlation-id` request header parameters (idempotently) and response headers on every documented status
+- [x] Unit test `reads version from package.json` passes
+- [x] Unit test `adds correlation request and response headers without duplication` passes
+- [x] Quick gate passes: `yarn test --runInBand`
 
 **Tests**: unit
 **Gate**: quick
