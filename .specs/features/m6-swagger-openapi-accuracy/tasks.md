@@ -439,9 +439,9 @@ T17 → T18 → T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] `src/main.ts` calls `SwaggerModule.setup('api', app, buildSwaggerDocument(app, configService))`
-- [ ] Inline `DocumentBuilder` import and `'NestJS API'` string are removed
-- [ ] Build gate passes: `yarn build && yarn typecheck && yarn lint:check`
+- [x] `src/main.ts` calls `SwaggerModule.setup('api', app, buildSwaggerDocument(app, configService))`
+- [x] Inline `DocumentBuilder` import and `'NestJS API'` string are removed
+- [x] Build gate passes: `yarn build && yarn typecheck && yarn lint:check`
 
 **Tests**: none
 **Gate**: build
@@ -655,7 +655,7 @@ Proof: run e2e | ✓ documents GET / with app tag, summary, and 429 Retry-After
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** none
-**Dispatched:** M6 Batch Worker 1 (Phases 1–2: T1–T9) — returned (T1–T9 complete); M6 Batch Worker 2 (Phase 3: T10–T16) — returned (T10–T16 complete)
+**Dispatched:** M6 Batch Worker 1 (Phases 1–2: T1–T9) — returned (T1–T9 complete); M6 Batch Worker 2 (Phase 3: T10–T16) — returned (T10–T16 complete); M6 Batch Worker 3 (Phase 4: T17–T23) — in progress
 **Walked:** none
 
 ---

@@ -5,10 +5,11 @@ import {
   NestFastifyApplication,
 } from '@nestjs/platform-fastify';
 import { ConfigService } from '@nestjs/config';
-import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+import { SwaggerModule } from '@nestjs/swagger';
 import { fastifyCookie } from '@fastify/cookie';
 import { AppModule } from './app.module';
 import { validateEnv } from './config/env';
+import { buildSwaggerDocument } from './config/swagger';
 import { RequestContextService } from './common/logging/request-context.service';
 import { registerRequestLoggingHooks } from './common/logging/request-logging.hooks';
 import { StructuredLoggerService } from './common/logging/structured-logger.service';
@@ -41,12 +42,7 @@ async function bootstrap() {
   app.useGlobalFilters(new ZodExceptionsFilter(logger));
   app.useGlobalFilters(new JwtExceptionsFilter(logger));
   app.useGlobalFilters(new NotFoundExceptionsFilter());
-  const swaggerConfig = new DocumentBuilder()
-    .setTitle('NestJS API')
-    .setDescription('API Documentation')
-    .build();
-  const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
-  SwaggerModule.setup('api', app, swaggerDocument);
+  SwaggerModule.setup('api', app, buildSwaggerDocument(app, configService));
   app.enableCors({
     origin: JSON.parse(configService.getOrThrow<string>('API_CORS_ORIGIN')),
     credentials: true,
