@@ -29,6 +29,11 @@ export function useTestDatabase(): void {
   if (!process.env.LOG_LEVEL?.trim()) process.env.LOG_LEVEL = 'info';
   if (!process.env.HEALTH_CHECK_TIMEOUT_MS?.trim())
     process.env.HEALTH_CHECK_TIMEOUT_MS = '2000';
+  if (!process.env.SERVICE_NAME?.trim())
+    process.env.SERVICE_NAME = 'nest-base-api';
+  if (!process.env.NODE_ENV?.trim()) process.env.NODE_ENV = 'test';
+  if (!process.env.TRUST_PROXY?.trim()) process.env.TRUST_PROXY = 'false';
+  if (!process.env.DB_LOGGING?.trim()) process.env.DB_LOGGING = 'false';
 }
 
 export async function getTestDataSource(): Promise<DataSource> {

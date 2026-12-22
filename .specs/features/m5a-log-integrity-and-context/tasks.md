@@ -136,8 +136,8 @@ T18 → T19 → T20
 
 **Done when**:
 
-- [ ] `useTestDatabase()` sets `SERVICE_NAME=nest-base-api`, `NODE_ENV=test`, `TRUST_PROXY=false`, `DB_LOGGING=false` when unset
-- [ ] Gate check passes: `yarn build && yarn typecheck && yarn lint:check`
+- [x] `useTestDatabase()` sets `SERVICE_NAME=nest-base-api`, `NODE_ENV=test`, `TRUST_PROXY=false`, `DB_LOGGING=false` when unset
+- [x] Gate check passes: `yarn build && yarn typecheck && yarn lint:check`
 
 **Tests**: none
 **Gate**: build
