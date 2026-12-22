@@ -118,8 +118,7 @@ describe('openapi contract (e2e)', () => {
       for (const response of Object.values(responses)) {
         if (!response || '$ref' in response) continue;
         const headers = response.headers as
-          | Record<string, HeaderObject>
-          | undefined;
+          Record<string, HeaderObject> | undefined;
         for (const headerName of ['x-request-id', 'x-correlation-id']) {
           expect(headers?.[headerName]).toMatchObject({
             schema: {
@@ -198,7 +197,9 @@ describe('openapi contract (e2e)', () => {
         properties: {
           status: { enum: ['error'] },
           checks: {
-            allOf: [{ $ref: '#/components/schemas/HealthDatabaseCheckDownDto' }],
+            allOf: [
+              { $ref: '#/components/schemas/HealthDatabaseCheckDownDto' },
+            ],
           },
         },
       },
