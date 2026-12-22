@@ -9,7 +9,7 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: `.specs/features/m5b-container-log-pipeline/design.md`
-**Status**: Approved
+**Status**: Done
 **Approved**: 2026-12-21 - user: "Pode iniciar, seguindo o /tlc-spec-driven . Siga a mesma premissa anterior, você é o orquestrador e deve realizar a task inteira utilizando sub-agents."
 **Build**: `yarn build; yarn typecheck; yarn lint:check`
 **Run unit**: `yarn test --runInBand --verbose src/config/container-pipeline.spec.ts`
@@ -194,9 +194,9 @@ T4 → T5 → T6
 
 **Done when**:
 
-- [ ] `docker/observability/README.md` documents `docker compose --profile observability up -d`, `auth_enabled: false` internal/local restriction, and example LogQL queries for operational, audit, and `request_id` filtering via `| json`
-- [ ] Gate check passes: `yarn build && yarn typecheck && yarn lint:check`
-- [ ] Compose validation passes: `docker compose config -q && docker compose --profile observability config -q`
+- [x] `docker/observability/README.md` documents `docker compose --profile observability up -d`, `auth_enabled: false` internal/local restriction, and example LogQL queries for operational, audit, and `request_id` filtering via `| json`
+- [x] Gate check passes: `yarn build && yarn typecheck && yarn lint:check`
+- [x] Compose validation passes: `docker compose config -q && docker compose --profile observability config -q`
 
 **Tests**: none
 **Gate**: build
@@ -268,7 +268,7 @@ Proof: run unit | ✓ container log pipeline > alloy stage.labels excludes reque
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** none
-**Dispatched:** M5b Implementation Worker (T1–T6, base `1dc32a0`) — in progress
+**Dispatched:** M5b Implementation Worker (T1–T6, base `1dc32a0`) — returned
 **Walked:** none
 
 ---

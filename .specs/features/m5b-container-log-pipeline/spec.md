@@ -166,7 +166,7 @@ Running `nest-base-api` in containers today has no production `Dockerfile`, no `
 | CONT-11 | P1: Optional Self-Hosted Loki + Alloy Observability Profile | Phase 3 | Done |
 | CONT-12 | P1: Optional Self-Hosted Loki + Alloy Observability Profile | Phase 3 | Done |
 | CONT-13 | P1: Optional Self-Hosted Loki + Alloy Observability Profile | Phase 3 | Done |
-| CONT-14 | P1: Optional Self-Hosted Loki + Alloy Observability Profile | Phase 3 | Pending |
+| CONT-14 | P1: Optional Self-Hosted Loki + Alloy Observability Profile | Phase 3 | Done |
 | CONT-15 | P1: Structural Contract Tests | Phase 1 | Done |
 | CONT-16 | P1: Structural Contract Tests | Phase 2 | Done |
 | CONT-17 | P1: Structural Contract Tests | Phase 3 | Done |
