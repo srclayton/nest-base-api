@@ -130,7 +130,7 @@ An audit of the live OpenAPI specification served at `GET /api-json` (14 routes,
 | SWAG-03 | P1: Security schemes, HTTP status codes, and headers ⭐ MVP | Tasks | In Tasks |
 | SWAG-04 | P1: Security schemes, HTTP status codes, and headers ⭐ MVP | Tasks | In Tasks |
 | SWAG-05 | P1: Security schemes, HTTP status codes, and headers ⭐ MVP | Tasks | In Tasks |
-| SWAG-06 | P1: Security schemes, HTTP status codes, and headers ⭐ MVP | Tasks | In Tasks |
+| SWAG-06 | P1: Security schemes, HTTP status codes, and headers ⭐ MVP | Tasks | Implementing |
 | SWAG-07 | P1: Uniform runtime error payloads (`ErrorCommonDto`) ⭐ MVP | Tasks | Implementing |
 | SWAG-08 | P1: Uniform runtime error payloads (`ErrorCommonDto`) ⭐ MVP | Tasks | Implementing |
 | SWAG-09 | P2: Accurate DTO schemas, bounds, and descriptions | Tasks | In Tasks |

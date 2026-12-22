@@ -202,9 +202,9 @@ T17 → T18 → T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] Exports `RETRY_AFTER_HEADER` and `ApiRateLimited()` usable on both classes and methods
-- [ ] Declares `429` with `type: ErrorCommonDto`, description `'Too many requests'`, and `headers: { 'Retry-After': ... }` (integer, `minimum: 1`)
-- [ ] Build gate passes: `yarn build && yarn typecheck && yarn lint:check`
+- [x] Exports `RETRY_AFTER_HEADER` and `ApiRateLimited()` usable on both classes and methods
+- [x] Declares `429` with `type: ErrorCommonDto`, description `'Too many requests'`, and `headers: { 'Retry-After': ... }` (integer, `minimum: 1`)
+- [x] Build gate passes: `yarn build && yarn typecheck && yarn lint:check`
 
 **Tests**: none
 **Gate**: build
