@@ -12,7 +12,7 @@ Milestones are built on `feature/<slug>` branches from `development` (see `AGENT
 | **M3 — Scale-ready** | done | The role is read from Redis with correct invalidation and a database fallback; rate limiting moves to Redis as primary store with in-memory fallback |
 | **M4 — Operations** | done | Health check, structured logs, CI |
 | **M5a — Log integrity & request context** | done | `AsyncLocalStorage` + Fastify `onRequest` hook (`request_id`, `correlation_id`, `origin`, `ip`, PII-minimal `actor`), `TRUST_PROXY`/`SERVICE_NAME`/`DB_LOGGING` in `.env` (`AD-009`), singleton race fixes in `AuthGuard` and exception filters, TypeORM NDJSON logger adapter (no plain-text SQL breaking NDJSON), monotonic `duration_ms` (`hrtime.bigint`), distinct `fatal` level, `category` (`operational`/`audit`/`business`), `BigInt`-safe serialization, and expanded secret/PII redaction (`AD-011`) |
-| **M5b — Container log pipeline** | planned | Multi-stage `Dockerfile`, Compose `api` service with `json-file` log rotation (`max-size`/`max-file`), and optional lightweight self-hosted Grafana Loki + Alloy Compose profile collecting container NDJSON streams with differentiated retention for `audit` vs `operational` (`AD-011`) |
+| **M5b — Container log pipeline** | done | Multi-stage `Dockerfile`, Compose `api` service with `json-file` log rotation (`max-size`/`max-file`), and optional lightweight self-hosted Grafana Loki + Alloy Compose profile collecting container NDJSON streams with differentiated retention for `audit` vs `operational` (`AD-011`) |
 
 ## M3 trigger
 

@@ -1,38 +1,101 @@
-# A Docker Compose must always start with the version tag.
-# We use '3' because it's the last version.
-version: '3'
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: '10m'
+    max-file: '5'
 
-# You should know that Docker Compose works with services.
-# 1 service = 1 container.
-# For example, a service, a server, a client, a database...
-# We use the keyword 'services' to start to create services.
 services:
-  # The name of our service is "database"
-  # but you can use the name of your choice.
-  # Note: This may change the commands you are going to use a little bit.
   database:
-    # Official Postgres image from DockerHub (we use the last version)
-    image: 'postgres:latest'
-
-    # By default, a Postgres database is running on the 5432 port.
-    # If we want to access the database from our computer (outside the container),
-    # we must share the port with our computer's port.
-    # The syntax is [port we want on our machine]:[port we want to retrieve in the container]
-    # Note: You are free to change your computer's port,
-    # but take into consideration that it will change the way
-    # you are connecting to your database.
+    image: postgres:16-alpine
+    restart: unless-stopped
     ports:
-      - 5432:5432
-
+      - '5432:5432'
     volumes:
+      - postgres_data:/var/lib/postgresql/data
       - ./docker/initdb:/docker-entrypoint-initdb.d
-
     environment:
-      POSTGRES_USER: encurtai # The PostgreSQL user (useful to connect to the database)
-      POSTGRES_PASSWORD: encurtai # The PostgreSQL password (useful to connect to the database)
-      POSTGRES_DB: encurtai # The PostgreSQL default database (automatically created at first launch)
+      POSTGRES_USER: encurtai
+      POSTGRES_PASSWORD: encurtai
+      POSTGRES_DB: encurtai
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'pg_isready -U $${POSTGRES_USER:-encurtai} -d $${POSTGRES_DB:-encurtai}',
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging: *default-logging
 
   redis:
-    image: 'redis:alpine'
+    image: redis:7-alpine
+    restart: unless-stopped
     ports:
-      - 6379:6379
+      - '6379:6379'
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging: *default-logging
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DB_HOST: database
+      REDIS_HOST: redis
+    ports:
+      - '${PORT:-3000}:3000'
+    depends_on:
+      database:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    labels:
+      com.example.logging: 'ndjson'
+    logging: *default-logging
+
+  loki:
+    profiles: ['observability']
+    image: grafana/loki:3.3.2
+    restart: unless-stopped
+    command: ['-config.file=/etc/loki/loki-config.yml']
+    ports:
+      - '127.0.0.1:3100:3100'
+    volumes:
+      - ./docker/observability/loki-config.yml:/etc/loki/loki-config.yml:ro
+      - loki_data:/loki
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q --spider http://127.0.0.1:3100/ready || exit 1']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    logging: *default-logging
+
+  alloy:
+    profiles: ['observability']
+    image: grafana/alloy:v1.5.1
+    restart: unless-stopped
+    command:
+      ['run', '--storage.path=/var/lib/alloy/data', '/etc/alloy/config.alloy']
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./docker/observability/alloy-config.alloy:/etc/alloy/config.alloy:ro
+    depends_on:
+      loki:
+        condition: service_healthy
+    logging: *default-logging
+
+volumes:
+  postgres_data:
+  redis_data:
+  loki_data:
