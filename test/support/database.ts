@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { ConfigService } from '@nestjs/config';
+import { SwaggerModule } from '@nestjs/swagger';
 import { Test } from '@nestjs/testing';
 import {
   FastifyAdapter,
@@ -14,6 +15,7 @@ import { TypeOrmExceptionsFilter } from '../../src/common/filters/type-orm-excep
 import { ZodExceptionsFilter } from '../../src/common/filters/zod-exceptions/zod-exceptions.filter';
 import { JwtExceptionsFilter } from '../../src/common/filters/jwt-exceptions/jwt-exceptions.filter';
 import { NotFoundExceptionsFilter } from '../../src/common/filters/not-found-exceptions/not-found-exceptions.filter';
+import { buildSwaggerDocument } from '../../src/config/swagger';
 
 const TEST_DATABASE = process.env.DB_TEST_DATABASE || 'esquadri_test';
 
@@ -94,6 +96,7 @@ export async function createTestApp(): Promise<NestFastifyApplication> {
   app.useGlobalFilters(new ZodExceptionsFilter(logger));
   app.useGlobalFilters(new JwtExceptionsFilter(logger));
   app.useGlobalFilters(new NotFoundExceptionsFilter());
+  SwaggerModule.setup('api', app, buildSwaggerDocument(app, configService));
   await app.register(fastifyCookie);
   await app.init();
   await app.getHttpAdapter().getInstance().ready();

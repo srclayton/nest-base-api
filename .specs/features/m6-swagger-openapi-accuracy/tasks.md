@@ -460,12 +460,12 @@ T17 → T18 → T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] `createTestApp()` calls `SwaggerModule.setup('api', app, buildSwaggerDocument(app, configService))`
-- [ ] `test/openapi.e2e-spec.ts` fetches `GET /api-json` via `app.inject()`
-- [ ] Passes test `defines accessToken and refreshToken cookie security schemes`
-- [ ] Passes test `sets info.title to SERVICE_NAME and info.version to package.json version`
-- [ ] Passes test `documents x-request-id and x-correlation-id request and response headers globally`
-- [ ] Full gate passes: `yarn test --runInBand && yarn test:e2e --runInBand`
+- [x] `createTestApp()` calls `SwaggerModule.setup('api', app, buildSwaggerDocument(app, configService))`
+- [x] `test/openapi.e2e-spec.ts` fetches `GET /api-json` via `app.inject()`
+- [x] Passes test `defines accessToken and refreshToken cookie security schemes`
+- [x] Passes test `sets info.title to SERVICE_NAME and info.version to package.json version`
+- [x] Passes test `documents x-request-id and x-correlation-id request and response headers globally`
+- [x] Full gate passes: `yarn test --runInBand && yarn test:e2e --runInBand`
 
 **Tests**: e2e
 **Gate**: full
