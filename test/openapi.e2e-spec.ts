@@ -361,4 +361,194 @@ describe('openapi contract (e2e)', () => {
       (changePassword.responses?.['401'] as ResponseObject)?.description,
     ).toContain('No token provided');
   });
+
+  it('documents all /user routes with 403, accurate 404/409/422, soft-delete, and 429 Retry-After', () => {
+    const errorRef = { $ref: '#/components/schemas/ErrorCommonDto' };
+    const userRoutes: Array<{
+      path: string;
+      method: 'post' | 'get' | 'patch' | 'delete';
+      has404: boolean;
+      has409: boolean;
+    }> = [
+      { path: '/user', method: 'post', has404: false, has409: true },
+      { path: '/user/{id}', method: 'get', has404: true, has409: false },
+      { path: '/user/{id}', method: 'patch', has404: true, has409: true },
+      { path: '/user/{id}', method: 'delete', has404: true, has409: true },
+    ];
+
+    for (const route of userRoutes) {
+      const op = getOperation(document, route.path, route.method);
+      expect(op.tags).toEqual(['user']);
+      expect(op.security).toEqual([{ accessToken: [] }]);
+      expect(op.summary?.trim().length).toBeGreaterThan(0);
+
+      for (const status of ['401', '403', '422', '429', '500'] as const) {
+        expect(
+          (op.responses?.[status] as ResponseObject)?.content?.[
+            'application/json'
+          ]?.schema,
+        ).toEqual(errorRef);
+      }
+
+      expect(
+        (op.responses?.['429'] as ResponseObject)?.headers?.['Retry-After'],
+      ).toMatchObject({ schema: { type: 'integer', minimum: 1 } });
+
+      const desc422 = (op.responses?.['422'] as ResponseObject)?.description;
+      expect(desc422).toMatch(/Zod/i);
+      expect(desc422).not.toMatch(/User not found/i);
+
+      if (route.has404) {
+        expect(
+          (op.responses?.['404'] as ResponseObject)?.content?.[
+            'application/json'
+          ]?.schema,
+        ).toEqual(errorRef);
+      } else {
+        expect(op.responses?.['404']).toBeUndefined();
+      }
+
+      if (route.has409) {
+        expect(
+          (op.responses?.['409'] as ResponseObject)?.content?.[
+            'application/json'
+          ]?.schema,
+        ).toEqual(errorRef);
+      } else {
+        expect(op.responses?.['409']).toBeUndefined();
+      }
+    }
+
+    const del = getOperation(document, '/user/{id}', 'delete');
+    expect(del.description).toMatch(/soft-delete/i);
+    expect(del.description).toContain('isActive: false');
+    expect(del.description).not.toMatch(/permanently remove/i);
+  });
+
+  it('aligns CreateUserDto, UserDto, and auth/user request DTO schemas with Zod', () => {
+    const schemas = document.components?.schemas ?? {};
+
+    const createUser = schemas.CreateUserDto as {
+      required?: string[];
+      properties?: Record<string, Record<string, unknown>>;
+    };
+    expect(createUser.required ?? []).not.toContain('username');
+    expect(createUser.required ?? []).not.toContain('role');
+    expect(createUser.properties?.username).toMatchObject({
+      type: 'string',
+      nullable: true,
+      minLength: 3,
+      maxLength: 50,
+    });
+    expect(createUser.properties?.name).toMatchObject({
+      type: 'string',
+      minLength: 3,
+      maxLength: 100,
+    });
+    expect(createUser.properties?.password).toMatchObject({
+      type: 'string',
+      minLength: 8,
+      maxLength: 24,
+    });
+    expect(createUser.properties?.email).toMatchObject({
+      type: 'string',
+      format: 'email',
+    });
+    expect(createUser.properties?.role).toMatchObject({
+      default: 'user',
+      example: 'user',
+    });
+    expect((createUser.properties?.role?.enum as string[]).sort()).toEqual([
+      'admin',
+      'user',
+    ]);
+    expect(createUser.properties?.role?.example).not.toBe('Admin|User');
+
+    const userDto = schemas.UserDto as {
+      properties?: Record<string, Record<string, unknown>>;
+    };
+    expect((userDto.properties?.role?.enum as string[]).sort()).toEqual([
+      'admin',
+      'user',
+    ]);
+
+    const signIn = schemas.SignInAuthDto as {
+      properties?: Record<string, Record<string, unknown>>;
+    };
+    expect(signIn.properties?.username).toMatchObject({
+      minLength: 4,
+      maxLength: 50,
+    });
+    expect(signIn.properties?.password).toMatchObject({
+      minLength: 1,
+      maxLength: 24,
+    });
+
+    const forgot = schemas.ForgotPasswordAuthDto as {
+      properties?: Record<string, Record<string, unknown>>;
+    };
+    expect(String(forgot.properties?.property?.description)).not.toMatch(
+      /property to update/i,
+    );
+    expect(forgot.properties?.value).toMatchObject({
+      minLength: 4,
+      maxLength: 50,
+    });
+    expect(String(forgot.properties?.value?.description)).toMatch(/email/i);
+
+    const changePassword = schemas.ChangePasswordAuthDto as {
+      properties?: Record<string, Record<string, unknown>>;
+    };
+    expect(changePassword.properties?.password).toMatchObject({
+      minLength: 8,
+      maxLength: 24,
+    });
+    expect(String(changePassword.properties?.password?.description)).toMatch(
+      /OTP/i,
+    );
+    expect(changePassword.properties?.newPassword).toMatchObject({
+      minLength: 8,
+      maxLength: 24,
+    });
+
+    const patchUser = schemas.PatchUserDto as {
+      properties?: Record<string, Record<string, unknown>>;
+    };
+    expect((patchUser.properties?.property?.enum as string[]).sort()).toEqual([
+      'email',
+      'name',
+      'role',
+    ]);
+    expect(String(patchUser.properties?.property?.description)).toMatch(
+      /admin/i,
+    );
+    expect(patchUser.properties?.value).toMatchObject({
+      minLength: 3,
+      maxLength: 100,
+    });
+    expect(String(patchUser.properties?.value?.description)).toMatch(/email/i);
+    expect(String(patchUser.properties?.value?.description)).toMatch(/role/i);
+
+    const responseUser = schemas.ResponseUserDto as {
+      properties?: Record<string, Record<string, unknown>>;
+    };
+    expect(responseUser.properties?.message?.example).toBe('User updated');
+  });
+
+  it('assigns at least one tag and non-empty summary to all 14 routes', () => {
+    const operations: OperationObject[] = [];
+    for (const pathItem of Object.values(document.paths ?? {})) {
+      if (!pathItem) continue;
+      for (const method of HTTP_METHODS) {
+        const op = pathItem[method];
+        if (op) operations.push(op);
+      }
+    }
+
+    expect(operations).toHaveLength(14);
+    for (const op of operations) {
+      expect(op.tags?.length).toBeGreaterThanOrEqual(1);
+      expect(op.summary?.trim().length).toBeGreaterThan(0);
+    }
+  });
 });

@@ -551,13 +551,13 @@ T17 → T18 → T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] All 4 `/user/*` routes require `accessToken`, declare `401`/`403`/`422`/`429` (`Retry-After`)/`500` with `ErrorCommonDto`
-- [ ] `POST /user` omits `404`; `GET /user/:id` omits `409`; `PATCH /user/:id` and `DELETE /user/:id` declare both `404` and `409`
-- [ ] `DELETE /user/:id` describes soft-delete (`isActive: false`); `422` describes Zod validation error (not `'User not found'`)
-- [ ] Passes test `documents all /user routes with 403, accurate 404/409/422, soft-delete, and 429 Retry-After`
-- [ ] Passes test `aligns CreateUserDto, UserDto, and auth/user request DTO schemas with Zod`
-- [ ] Passes test `assigns at least one tag and non-empty summary to all 14 routes`
-- [ ] Full gate passes: `yarn test --runInBand && yarn test:e2e --runInBand`
+- [x] All 4 `/user/*` routes require `accessToken`, declare `401`/`403`/`422`/`429` (`Retry-After`)/`500` with `ErrorCommonDto`
+- [x] `POST /user` omits `404`; `GET /user/:id` omits `409`; `PATCH /user/:id` and `DELETE /user/:id` declare both `404` and `409`
+- [x] `DELETE /user/:id` describes soft-delete (`isActive: false`); `422` describes Zod validation error (not `'User not found'`)
+- [x] Passes test `documents all /user routes with 403, accurate 404/409/422, soft-delete, and 429 Retry-After`
+- [x] Passes test `aligns CreateUserDto, UserDto, and auth/user request DTO schemas with Zod`
+- [x] Passes test `assigns at least one tag and non-empty summary to all 14 routes`
+- [x] Full gate passes: `yarn test --runInBand && yarn test:e2e --runInBand`
 
 **Tests**: e2e
 **Gate**: full

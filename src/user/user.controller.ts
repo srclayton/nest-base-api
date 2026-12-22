@@ -35,36 +35,33 @@ import { AuthService } from 'src/auth/auth.service';
 import { FastifyReply, FastifyRequest } from 'fastify';
 import { PatchUserDto } from './dto/patch-user.dto';
 import { ErrorCommonDto } from 'src/common/dto/error-common.dto';
+import { ApiRateLimited } from 'src/common/swagger/api-rate-limited.decorator';
 import { ResponseCreateUserDto } from './dto/response-create-user.dto';
 import { ResponseGetByIdUserDto } from './dto/response-get-by-id-user.dto';
 import { ResponseUserDto } from './dto/response-user.dto';
 @UseGuards(AuthGuard)
-@ApiCookieAuth()
+@ApiCookieAuth('accessToken')
 @Controller('user')
 @ApiTags('user')
-@ApiResponse({
-  status: HttpStatus.UNPROCESSABLE_ENTITY,
-  description:
-    'User not found. The response schema follows the same format as other error responses.',
-})
-@ApiResponse({
-  status: HttpStatus.CONFLICT,
-  description:
-    'User already exists. The response schema follows the same format as other error responses.',
-})
-@ApiResponse({
-  status: HttpStatus.INTERNAL_SERVER_ERROR,
-  description:
-    'User not created. The response schema follows the same format as other error responses.',
-})
-@ApiResponse({
-  status: HttpStatus.NOT_FOUND,
-  description:
-    'User not found. The response schema follows the same format as other error responses.',
-})
+@ApiRateLimited()
 @ApiResponse({
   status: HttpStatus.UNAUTHORIZED,
   description: 'Unauthorized',
+  type: ErrorCommonDto,
+})
+@ApiResponse({
+  status: HttpStatus.FORBIDDEN,
+  description: 'Forbidden resource',
+  type: ErrorCommonDto,
+})
+@ApiResponse({
+  status: HttpStatus.UNPROCESSABLE_ENTITY,
+  description: 'Zod validation error',
+  type: ErrorCommonDto,
+})
+@ApiResponse({
+  status: HttpStatus.INTERNAL_SERVER_ERROR,
+  description: 'Internal server error',
   type: ErrorCommonDto,
 })
 export class UserController {
@@ -86,6 +83,11 @@ export class UserController {
     status: HttpStatus.CREATED,
     description: 'User created',
     type: ResponseCreateUserDto,
+  })
+  @ApiResponse({
+    status: HttpStatus.CONFLICT,
+    description: 'User already exists',
+    type: ErrorCommonDto,
   })
   async create(@Body() createUserDto: CreateUserDto, @Res() res: FastifyReply) {
     const userSchema = z.object({
@@ -132,6 +134,11 @@ export class UserController {
     description: 'User found',
     type: ResponseGetByIdUserDto,
   })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'User not found',
+    type: ErrorCommonDto,
+  })
   async findOne(
     @Param('id') id: string,
     @Req() req: FastifyRequest,
@@ -163,6 +170,16 @@ export class UserController {
     status: HttpStatus.OK,
     description: 'User updated',
     type: ResponseUserDto,
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'User not found',
+    type: ErrorCommonDto,
+  })
+  @ApiResponse({
+    status: HttpStatus.CONFLICT,
+    description: 'User already exists',
+    type: ErrorCommonDto,
   })
   async update(
     @Param('id') id: string,
@@ -204,12 +221,22 @@ export class UserController {
   @ApiOperation({
     summary: 'Remove User',
     description:
-      'Deletes a specific user from the system based on the provided user ID. This operation is irreversible and will permanently remove the user from the system.',
+      'Soft-deletes a specific user by setting isActive: false. The record is retained in the database and the user can no longer authenticate.',
   })
   @ApiResponse({
     status: HttpStatus.OK,
-    description: 'User deleted',
+    description: 'User soft-deleted (isActive: false)',
     type: ResponseUserDto,
+  })
+  @ApiResponse({
+    status: HttpStatus.NOT_FOUND,
+    description: 'User not found',
+    type: ErrorCommonDto,
+  })
+  @ApiResponse({
+    status: HttpStatus.CONFLICT,
+    description: 'User is already inactive',
+    type: ErrorCommonDto,
   })
   async remove(@Param('id') id: string, @Res() res: FastifyReply) {
     this.userService.isUuid(id);
