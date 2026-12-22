@@ -484,9 +484,9 @@ T17 → T18 → T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] `GET /` declares tag `app`, non-empty `summary`, `200` string response, and `429` with `Retry-After`
-- [ ] Passes test `documents GET / with app tag, summary, and 429 Retry-After`
-- [ ] Full gate passes: `yarn test --runInBand && yarn test:e2e --runInBand`
+- [x] `GET /` declares tag `app`, non-empty `summary`, `200` string response, and `429` with `Retry-After`
+- [x] Passes test `documents GET / with app tag, summary, and 429 Retry-After`
+- [x] Full gate passes: `yarn test --runInBand && yarn test:e2e --runInBand`
 
 **Tests**: e2e
 **Gate**: full

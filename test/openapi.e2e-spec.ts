@@ -5,6 +5,7 @@ import {
   HeaderObject,
   OperationObject,
   ParameterObject,
+  ResponseObject,
 } from '@nestjs/swagger/dist/interfaces/open-api-spec.interface';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -131,5 +132,29 @@ describe('openapi contract (e2e)', () => {
     }
 
     expect(getOperation(document, '/health', 'get')).toBeDefined();
+  });
+
+  it('documents GET / with app tag, summary, and 429 Retry-After', () => {
+    const op = getOperation(document, '/', 'get');
+
+    expect(op.tags).toEqual(['app']);
+    expect(op.summary?.trim().length).toBeGreaterThan(0);
+    expect(op.security).toBeUndefined();
+
+    const okResponse = op.responses?.['200'] as ResponseObject | undefined;
+    expect(okResponse).toBeDefined();
+    expect(okResponse?.content?.['application/json']?.schema).toMatchObject({
+      type: 'string',
+      example: 'Hello World!',
+    });
+
+    const tooMany = op.responses?.['429'] as ResponseObject | undefined;
+    expect(tooMany).toBeDefined();
+    expect(tooMany?.content?.['application/json']?.schema).toEqual({
+      $ref: '#/components/schemas/ErrorCommonDto',
+    });
+    expect(tooMany?.headers?.['Retry-After']).toMatchObject({
+      schema: { type: 'integer', minimum: 1 },
+    });
   });
 });
