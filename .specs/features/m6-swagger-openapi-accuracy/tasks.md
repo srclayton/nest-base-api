@@ -91,9 +91,9 @@ T17 → T18 → T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] `ErrorCodes.FORBIDDEN === 403` and `ErrorCodes.TOO_MANY_REQUESTS === 429` are exported
-- [ ] Existing `500`, `404`, `401`, `409`, `422` members remain unchanged
-- [ ] Build gate passes: `yarn build && yarn typecheck && yarn lint:check`
+- [x] `ErrorCodes.FORBIDDEN === 403` and `ErrorCodes.TOO_MANY_REQUESTS === 429` are exported
+- [x] Existing `500`, `404`, `401`, `409`, `422` members remain unchanged
+- [x] Build gate passes: `yarn build && yarn typecheck && yarn lint:check`
 
 **Tests**: none
 **Gate**: build
@@ -655,7 +655,7 @@ Proof: run e2e | ✓ documents GET / with app tag, summary, and 429 Retry-After
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** none
-**Dispatched:** none
+**Dispatched:** M6 Batch Worker 1 (Phases 1–2: T1–T9) at `67d2b6f` — in progress
 **Walked:** none
 
 ---
