@@ -392,12 +392,12 @@ T18 → T19 → T20
 
 **Done when**:
 
-- [ ] No mutable `msg` field exists on `ZodExceptionsFilter`
-- [ ] Empty `exception.errors` falls back safely to `'Validation failed'` without throwing `TypeError`
-- [ ] Emits single-line JSON `warn` with `category: 'operational'`, `event: 'http.validation_error'`, `outcome: 'failure'`, `status_code: 422`, and query-stripped `path`
-- [ ] Still throws `UnprocessableEntityException(message)`
-- [ ] Gate check passes: `yarn test --runInBand`
-- [ ] Test count: all new tests in `zod-exceptions.filter.spec.ts` pass
+- [x] No mutable `msg` field exists on `ZodExceptionsFilter`
+- [x] Empty `exception.errors` falls back safely to `'Validation failed'` without throwing `TypeError`
+- [x] Emits single-line JSON `warn` with `category: 'operational'`, `event: 'http.validation_error'`, `outcome: 'failure'`, `status_code: 422`, and query-stripped `path`
+- [x] Still throws `UnprocessableEntityException(message)`
+- [x] Gate check passes: `yarn test --runInBand`
+- [x] Test count: all new tests in `zod-exceptions.filter.spec.ts` pass
 
 **Tests**: unit
 **Gate**: quick
