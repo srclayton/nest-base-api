@@ -78,10 +78,10 @@ T4 → T5 → T6
 
 **Done when**:
 
-- [ ] `.dockerignore` excludes `node_modules`, `dist`, `.git`, `.env`, `.env.*` (with `!.env.example`), `.specs`, `test`, `coverage`, `logs`, `*.log`, `*-debug.log*`, and `yarn-error.log*`
-- [ ] `src/config/container-pipeline.spec.ts` validates all required `.dockerignore` exclusions
-- [ ] Gate check passes: `yarn test --runInBand src/config/container-pipeline.spec.ts`
-- [ ] Test count: 1 test passing in `src/config/container-pipeline.spec.ts`
+- [x] `.dockerignore` excludes `node_modules`, `dist`, `.git`, `.env`, `.env.*` (with `!.env.example`), `.specs`, `test`, `coverage`, `logs`, `*.log`, `*-debug.log*`, and `yarn-error.log*`
+- [x] `src/config/container-pipeline.spec.ts` validates all required `.dockerignore` exclusions
+- [x] Gate check passes: `yarn test --runInBand src/config/container-pipeline.spec.ts`
+- [x] Test count: 1 test passing in `src/config/container-pipeline.spec.ts`
 
 **Tests**: unit
 **Gate**: quick
@@ -268,7 +268,7 @@ Proof: run unit | ✓ container log pipeline > alloy stage.labels excludes reque
 The feature's live state, written as it happens - a compaction gives no warning.
 
 **Settled mid-build:** none
-**Dispatched:** none
+**Dispatched:** M5b Implementation Worker (T1–T6, base `1dc32a0`) — in progress
 **Walked:** none
 
 ---
