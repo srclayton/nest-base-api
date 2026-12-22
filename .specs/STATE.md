@@ -107,3 +107,8 @@
 - **Status**: active
 
 ## Handoff
+
+- **Current branch**: `development`
+- **Milestones**: **M0–M6** are all `done` (see `ROADMAP.md` and `.specs/features/`).
+- **Decisions**: `AD-001`–`AD-013` active (`AD-005` superseded by `AD-010`).
+- **Known pending item**: Run a TypeORM schema drift check (`yarn migration:check`) against the migrated database before the next release (`AD-013`).

@@ -6,7 +6,7 @@ This repository is **nest-base-api**: a reusable NestJS base API. It is a templa
 
 - NestJS 10 on Fastify, TypeScript
 - TypeORM 0.3 + PostgreSQL
-- Redis — introduced in M3 for role cache and primary rate-limit store (with in-memory fallback)
+- Redis (role cache and primary rate-limit store, with DB/in-memory fallbacks)
 - JWT (RS256) in httpOnly cookies
 - Yarn 1.x; `yarn.lock` is the lockfile
 - Jest (unit) and Jest + supertest (e2e)
@@ -21,7 +21,7 @@ This repository is **nest-base-api**: a reusable NestJS base API. It is a templa
 | `yarn typecheck` | TypeScript type check without emit |
 | `yarn lint:check` | ESLint check with zero warnings allowed |
 | `yarn test` | unit tests |
-| `yarn test:e2e` | e2e against the PostgreSQL from `docker-compose.yml` |
+| `yarn test:e2e` | e2e against PostgreSQL and Redis from `docker-compose.yml` |
 | `yarn migration:run` | apply migrations; `synchronize` is never used |
 | `yarn migration:generate <Name>` | generate a schema migration from entity diff |
 | `yarn migration:create <Name>` | create an empty migration (data-only/non-entity) |
@@ -32,7 +32,7 @@ Copy `.env.example` to `.env` and fill the keys. Never commit `.env`.
 
 ## Conventions
 
-- **Specs live in `.specs/`.** One folder per milestone: `.specs/features/<name>/spec.md`. Acceptance criteria are EARS with `BASE-NN` IDs, and every criterion has a test.
+- **Specs live in `.specs/`.** One folder per milestone: `.specs/features/<name>/spec.md`. Acceptance criteria are EARS with `<AREA>-NN` requirement IDs (`BASE-NN`, `OPS-NN`, `CONT-NN`, `SWAG-NN`), and every criterion has a test.
 - **Decisions live in `.specs/STATE.md`** as `AD-NNN`. Read them before designing; supersede entries, never delete them.
 - **The roadmap lives in `ROADMAP.md`.** One milestone per feature branch and pull request; never bundle two milestones.
 - **Schema changes only through TypeORM migrations.** `synchronize` stays `false`. New migrations must be created via the TypeORM CLI (`yarn migration:generate <Name>` or `yarn migration:create <Name>`) with real epoch timestamps (`AD-013`), and drift can be checked with `yarn migration:check`; do not rename or rewrite historical migrations `1-initial-schema.ts` through `4-add-otp-expires-at.ts`.

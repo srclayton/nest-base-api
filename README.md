@@ -2,7 +2,7 @@
 
 Reusable NestJS base API template designed to be forked into product repositories with a fresh Git history (`AD-001`).
 
-All foundational milestones (**M0–M5b**) are implemented and verified: migrations-only PostgreSQL schema, RS256 cookie auth, RBAC, enumeration-safe auth responses, OTP expiry, Redis role cache and atomic Lua rate limiting (with safe fallbacks), fail-fast `.env` validation, health checks, NDJSON structured logging with `AsyncLocalStorage` request/actor context, audit events, multi-stage Docker setup, an optional Grafana Loki + Alloy observability profile, and GitHub Actions CI.
+All foundational milestones (**M0–M6**) are implemented and verified: migrations-only PostgreSQL schema, RS256 cookie auth, RBAC, enumeration-safe auth responses, OTP expiry, Redis role cache and atomic Lua rate limiting (with safe fallbacks), fail-fast `.env` validation, health checks, NDJSON structured logging with `AsyncLocalStorage` request/actor context, audit events, multi-stage Docker setup, an optional Grafana Loki + Alloy observability profile, accurate OpenAPI/Swagger documentation with contract tests, and GitHub Actions CI.
 
 ## Stack
 
@@ -142,6 +142,6 @@ All runtime constants live in `.env`, are documented in [.env.example](.env.exam
 ## Project Documentation
 
 - [AGENTS.md](AGENTS.md) — repository contract, conventions, and git-flow branching rules
-- [ROADMAP.md](ROADMAP.md) — milestone history (**M0–M5b**) and triggers
+- [ROADMAP.md](ROADMAP.md) — milestone history (**M0–M6**) and completed milestone notes
 - [.specs/STATE.md](.specs/STATE.md) — active architectural decisions (`AD-001`–`AD-013`)
 - [docker/observability/README.md](docker/observability/README.md) — Loki + Alloy profile and LogQL examples
