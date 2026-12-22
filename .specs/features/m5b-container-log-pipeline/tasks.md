@@ -100,11 +100,11 @@ T4 → T5 → T6
 
 **Done when**:
 
-- [ ] Builder and runtime stages both use `node:22-bookworm-slim` with `yarn install --frozen-lockfile` and `yarn install --production --frozen-lockfile`
-- [ ] Runtime sets `ENV NODE_ENV=production`, copies only `dist/` (with `package.json`, `yarn.lock`, prod `node_modules`), sets `USER node`, `EXPOSE 3000`, and `CMD ["node", "dist/main"]`
-- [ ] `HEALTHCHECK` uses Node built-in `fetch` against `http://127.0.0.1:${PORT}/health` (default `3000`), never invokes `curl`/`wget`, and no `COPY` copies `.env`, `.env.*`, `.git`, `test`, or `.specs`
-- [ ] Gate check passes: `yarn test --runInBand src/config/container-pipeline.spec.ts`
-- [ ] Test count: 4 tests passing in `src/config/container-pipeline.spec.ts`
+- [x] Builder and runtime stages both use `node:22-bookworm-slim` with `yarn install --frozen-lockfile` and `yarn install --production --frozen-lockfile`
+- [x] Runtime sets `ENV NODE_ENV=production`, copies only `dist/` (with `package.json`, `yarn.lock`, prod `node_modules`), sets `USER node`, `EXPOSE 3000`, and `CMD ["node", "dist/main"]`
+- [x] `HEALTHCHECK` uses Node built-in `fetch` against `http://127.0.0.1:${PORT}/health` (default `3000`), never invokes `curl`/`wget`, and no `COPY` copies `.env`, `.env.*`, `.git`, `test`, or `.specs`
+- [x] Gate check passes: `yarn test --runInBand src/config/container-pipeline.spec.ts`
+- [x] Test count: 5 tests passing in `src/config/container-pipeline.spec.ts` (covers C1, C2, C3, C4, C15)
 
 **Tests**: unit
 **Gate**: quick
