@@ -178,12 +178,12 @@ T18 → T19 → T20
 
 **Done when**:
 
-- [ ] `runWithContext(ctx, fn)` binds context across nested async calls and isolates overlapping concurrent executions
-- [ ] `getContext()` returns `undefined` outside any active context
-- [ ] `setActor(actor)` mutates only the active context's `actor` and is a safe no-op outside any context
-- [ ] `Actor` union supports `{ type: 'anonymous' }`, `{ type: 'system', id }`, and `{ type: 'user', id, role, auth_method: 'jwt_cookie' }` with no PII fields (`username`, `name`, `email`)
-- [ ] Gate check passes: `yarn test --runInBand`
-- [ ] Test count: all new tests in `request-context.service.spec.ts` pass
+- [x] `runWithContext(ctx, fn)` binds context across nested async calls and isolates overlapping concurrent executions
+- [x] `getContext()` returns `undefined` outside any active context
+- [x] `setActor(actor)` mutates only the active context's `actor` and is a safe no-op outside any context
+- [x] `Actor` union supports `{ type: 'anonymous' }`, `{ type: 'system', id }`, and `{ type: 'user', id, role, auth_method: 'jwt_cookie' }` with no PII fields (`username`, `name`, `email`)
+- [x] Gate check passes: `yarn test --runInBand`
+- [x] Test count: all new tests in `request-context.service.spec.ts` pass
 
 **Tests**: unit
 **Gate**: quick
@@ -607,7 +607,7 @@ Proof: run e2e | ✓ log-integrity (e2e) › emits valid single-line NDJSON with
 ## Handoff
 
 **Settled mid-build:** none
-**Dispatched:** Batch Worker 1 (Phase 1: T1–T5) at HEAD `f2b22e3` - in progress
+**Dispatched:** Batch Worker 1 (Phase 1: T1–T5) at HEAD `f2b22e3` - returned
 **Walked:** none
 
 ---
