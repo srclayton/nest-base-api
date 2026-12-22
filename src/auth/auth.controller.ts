@@ -37,6 +37,7 @@ import { StructuredLoggerService } from 'src/common/logging/structured-logger.se
 
 const INVALID_CREDENTIALS_BODY = {
   statusCode: HttpStatus.UNAUTHORIZED,
+  error: 'Unauthorized',
   message: 'Invalid credentials',
 };
 

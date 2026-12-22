@@ -135,10 +135,10 @@ T17 → T18 → T19 → T20 → T21 → T22 → T23
 
 **Done when**:
 
-- [ ] `INVALID_CREDENTIALS_BODY` equals `{ statusCode: 401, error: 'Unauthorized', message: 'Invalid credentials' }`
-- [ ] `test/auth.e2e-spec.ts` `INVALID_CREDENTIALS_BODY` includes `error: 'Unauthorized'` and all 401 login / expired-OTP changePassword tests pass
-- [ ] Full gate passes: `yarn test --runInBand && yarn test:e2e --runInBand`
-- [ ] Test count: all existing unit + e2e tests pass (no silent deletions)
+- [x] `INVALID_CREDENTIALS_BODY` equals `{ statusCode: 401, error: 'Unauthorized', message: 'Invalid credentials' }`
+- [x] `test/auth.e2e-spec.ts` `INVALID_CREDENTIALS_BODY` includes `error: 'Unauthorized'` and all 401 login / expired-OTP changePassword tests pass
+- [x] Full gate passes: `yarn test --runInBand && yarn test:e2e --runInBand`
+- [x] Test count: all existing unit + e2e tests pass (no silent deletions)
 
 **Tests**: e2e
 **Gate**: full
